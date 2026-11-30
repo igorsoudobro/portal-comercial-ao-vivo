@@ -18856,8 +18856,18 @@ function premMetas(){
     '<div class="pm-foot" style="margin-top:6px"><span id="pmColaMsg" class="pm-hint">Duas colunas: nome e valor. Os nomes não precisam ser exatos.</span>' +
     '<button class="pm-btn pm-sm" onclick="premColarMetas()">Preencher a tabela</button></div></div></details>' +
     '<table class="pm-tab" id="pmTab"><tr><th>Vendedor</th><th>Modelo</th><th style="text-align:right">Meta (R$)</th></tr>' + linhas + '</table>' +
-    '<div class="pm-foot"><span class="pm-hint">Vazio = sem meta. "Comercial total" e "Key Account" são recalculados ao salvar.</span>' +
-    '<button class="pm-btn pm-pri" onclick="premSalvarTudo()">Salvar tudo</button></div>');
+    '<div class="pm-foot"><span class="pm-hint">Vazio = sem meta. "Comercial total" e "Key Account" são recalculados ao salvar.</span></div>' +
+    /* META DE MARKETPLACE (30/11/2026, Igor): uma so para ML + TikTok + Amazon; fica FORA do Comercial total */
+    '<div class="pm-foot" style="margin-top:14px;border-top:1px solid var(--line,#E3E7EF);padding-top:12px;align-items:center">' +
+    '<span><b>Meta de Marketplace</b> <span class="pm-hint">· ML + TikTok + Amazon, faturamento das notas · não entra no Comercial total</span></span>' +
+    '<span style="width:170px"><input ' + premAttr('pmMkt', premMetaMkt(mes) != null ? fmt(premMetaMkt(mes)) : '', 'class="pm-in pm-num" placeholder="sem meta"') + '></span></div>' +
+    '<div class="pm-foot"><span></span><button class="pm-btn pm-pri" onclick="premSalvarTudo()">Salvar tudo</button></div>');
+}
+/* meta de Marketplace gravada (metas_bloco vem do banco: mes atual e o proximo) */
+function premMetaMkt(mes){
+  const o = window.PREM_MKT || {}; if(mes in o) return o[mes];
+  const r = (PREM.dados.metas_bloco || []).find(b => b.bloco === 'Marketplace' && b.mes === mes);
+  return r && r.meta != null ? Number(r.meta) : null;
 }
 /* trocar o mes redesenha so a aba Metas - o resto da tela continua como esta */
 function premMetasMes(m){ PREM.mes = m; premRedesenharPane('metas'); }
@@ -18912,6 +18922,18 @@ function premItensMetas(){
       itens.push({tabela: 'meta_bloco', op: 'upsert', chave: {bloco: 'Comercial total', mes}, valores: {modelo: '', meta: total}});
       itens.push({tabela: 'meta_bloco', op: 'upsert', chave: {bloco: 'Key Account (bloco)', mes}, valores: {modelo: 'Key Account', meta: ka}});
       txt.push('Comercial total de ' + mes + ': ' + premBRL(total) + ' · Key Account: ' + premBRL(ka));
+    }
+    /* depois do recalculo do Comercial: mudar so a de Marketplace nao regrava o Comercial total */
+    const em = document.getElementById('pmMkt');
+    if(em){
+      const t = em.value.trim(), n = t === '' ? null : premNum(t), a = premMetaMkt(mes);
+      if(t !== '' && n === null) throw new Error('Meta de Marketplace inválida (' + t + ')');
+      if(n !== a){
+        if(n === null) itens.push({tabela: 'meta_bloco', op: 'delete', chave: {bloco: 'Marketplace', mes}});
+        else itens.push({tabela: 'meta_bloco', op: 'upsert', chave: {bloco: 'Marketplace', mes}, valores: {modelo: 'Marketplace', meta: n}});
+        txt.push('Meta de Marketplace de ' + mes + ': ' + premBRL(a) + ' → ' + premBRL(n));
+        (window.PREM_MKT = window.PREM_MKT || {})[mes] = n;
+      }
     }
     return {itens, txt};
   }
@@ -22180,6 +22202,7 @@ function mgDesenhar(){
   if(MKG.erro && !pronto){ alvo.innerHTML = h + mkCard('Não consegui carregar', '', '<div class="mk-note">' + mkEsc(MKG.erro) + '</div>'); return; }
   if(!pronto){ alvo.innerHTML = h; return; }
   if(MKG.chart){ try{ MKG.chart.destroy(); }catch(e){} MKG.chart = null; }
+  try{ h += mgMetaCard(p); }catch(e){ console.error('mkgeral: meta', e); }
   h += '<div class="mk-tabs">' + MKG_ABAS.map(a => '<button data-mg="aba:' + a[0] + '" class="' + (MKG.aba === a[0] ? 'on' : '') + '">' + a[1] + '</button>').join('') + '</div>';
   try{ h += ({dre: mgCorpo, sku: mgSkus, proj: mgProj}[MKG.aba] || mgProj)(p); }
   catch(e){ console.error('mkgeral: tela', e); h += mkCard('Erro ao montar a tela', '', '<div class="mk-note">' + mkEsc(e.message) + '</div>'); }
@@ -22187,6 +22210,35 @@ function mgDesenhar(){
   alvo.innerHTML = h;
   if(MKG.aba === 'proj') try{ mgGrafico(); }catch(e){ console.error('mkgeral: grafico', e); }
   window.scrollTo(0, y);
+}
+/* META DE MARKETPLACE (30/11/2026, Igor): uma meta so para os 3 canais, gravada na Premissas > Metas
+   (meta_bloco "Marketplace"; nao entra no Comercial). Realizado = FATURAMENTO DAS NOTAS do mes do
+   fim do periodo, do dia 1 ate o fim do periodo: ML = notas do OMIE (antes de 22/10, Bling) pela data
+   da nota; TikTok e Amazon = valor das notas (antes das devolucoes). Mesma conta do e-mail. */
+function mgMetaReal(ini, fim){
+  const ml = mkErp(ini, fim).T.vnf || 0, tt = ttTot(ini, fim).lv || 0, az = azTot(ini, fim).lv || 0;
+  return {ml, tt, az, tot: ml + tt + az};
+}
+function mgMetaCard(p){
+  const mes = p.fim.slice(0, 7), meta = ((typeof METAS_D === 'object' && METAS_D && METAS_D.mkt) || {})[mes];
+  const ini = mes + '-01', fim = p.fim, R = mgMetaReal(ini, fim);
+  const nome = mkNomeMes(mes);
+  if(meta == null || !(+meta > 0))
+    return '<div class="mk-note">Meta de Marketplace de ' + nome + ': <b>não cadastrada</b> — grave em Premissas &gt; Metas (vale a partir da próxima atualização da base). ' +
+      'Realizado até ' + mkDD(fim) + ': ' + mkR(R.tot) + ' em notas.</div>';
+  const pct = R.tot / meta, falta = Math.max(0, meta - R.tot);
+  const cor = pct >= 1 ? '#1F9D6B' : (pct >= 0.8 ? '#E6A700' : '#D9534F');
+  const larg = Math.min(100, pct * 100).toFixed(1);
+  const can = [['ml', 'Mercado Livre'], ['tt', 'TikTok Shop'], ['az', 'Amazon 3P']]
+    .map(x => '<span style="white-space:nowrap"><i class="mg-dot" style="background:' + MKG_COR[x[0]][0] + '"></i>' + x[1] + ' ' + mkR(R[x[0]]) + '</span>').join(' &nbsp;·&nbsp; ');
+  return mkCard('Meta de Marketplace · ' + nome, 'faturamento das notas de 01/' + mes.slice(5) + ' até ' + mkDD(fim) + ' · ML + TikTok + Amazon',
+    '<div class="kpirow kpi-mini" style="margin:0">' +
+      mkKpi('Meta do mês', mkR(meta)) +
+      mkKpi('Realizado', mkR(R.tot), 'notas emitidas', 'accent') +
+      mkKpi('Atingimento', '<span style="color:' + cor + '">' + mkP(pct) + '</span>', pct >= 1 ? 'meta batida' : 'faltam ' + mkR(falta), pct >= 1 ? 'pos' : '') +
+    '</div>' +
+    '<div style="margin:10px 2px 4px;height:10px;border-radius:6px;background:#EEF2FC;overflow:hidden"><div style="height:100%;width:' + larg + '%;background:' + cor + '"></div></div>' +
+    '<div class="mk-note" style="margin-top:8px">' + can + '</div>');
 }
 /* aviso de origem dos custos (26/11/2026): TikTok e Amazon ja tem API - so o que nao foi liquidado usa media real */
 function mgAviso(p, C){
