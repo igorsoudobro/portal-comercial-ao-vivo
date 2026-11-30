@@ -19657,6 +19657,9 @@ try{ premRegistrar(); }catch(e){ console.error('premissas: registrar', e); }
 :is(#v-marketplace,#v-tiktok,#v-amazon,#v-mkgeral) table.dre2 td.dre-vneg{color:var(--mk-neg)}
 :is(#v-marketplace,#v-tiktok,#v-amazon,#v-mkgeral) table.dre2 td.dre-pc{min-width:128px;color:var(--mk-muted);font-weight:600}
 :is(#v-marketplace,#v-tiktok,#v-amazon,#v-mkgeral) table.dre2 td.dre-pc span{display:inline-block;min-width:50px}
+/* % de cada canal ao lado do valor (30/11/2026, Igor: "onde estao os maiores custos de cada canal") */
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-mkgeral) table.dre2 td small.dre-cpc{display:inline-block;min-width:44px;margin-left:8px;font-size:11px;font-weight:600;color:var(--mk-muted);text-align:right}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-mkgeral) table.dre2 td small.dre-cpc.alto{color:#C0392B}
 :is(#v-marketplace,#v-tiktok,#v-amazon,#v-mkgeral) table.dre2 tr.dre-tot td.dre-pc,:is(#v-marketplace,#v-tiktok,#v-amazon,#v-mkgeral) table.dre2 tr.dre-res td.dre-pc{color:inherit}
 :is(#v-marketplace,#v-tiktok,#v-amazon,#v-mkgeral) .dre-bar{display:inline-block;width:56px;height:6px;border-radius:3px;background:#E9ECF4;margin-left:8px;vertical-align:middle;overflow:hidden}
 :is(#v-marketplace,#v-tiktok,#v-amazon,#v-mkgeral) .dre-bar b{display:block;height:100%;background:var(--mk-navy);opacity:.6;border-radius:3px}
@@ -20524,11 +20527,18 @@ function mkDreHtml(o){
     if(v == null || (typeof v === 'number' && !isFinite(v))) return '<span class="dre-na">—</span>';
     return k === 'pct' ? mkP(v) : (k === 'n' ? mkN(v) : (k === 'r2' ? mkR2(v) : mkR(v)));
   };
-  const cel = (v, k, tot) => {
+  /* o.pctCols (Geral): ao lado do valor de cada canal, o % sobre a receita liquida DAQUELE canal; custo
+     acima de 10% da receita fica em vermelho para saltar aos olhos. A coluna Total ja tem o % na ultima coluna. */
+  const cel = (v, k, tot, T) => {
     const c = [tot ? 'mk-col-tot' : ''];
     if(typeof v === 'number' && v < -0.004){ if(k === '' || k === 'sub') c.push('dre-neg'); else if(k === 'tot' || k === 'pct') c.push('dre-vneg'); }
     const s = c.join(' ').trim();
-    return '<td' + (s ? ' class="' + s + '"' : '') + '>' + fmt(v, k) + '</td>';
+    let pc = '';
+    if(o.pctCols && !tot && !semPct(k) && typeof v === 'number' && Math.abs(v) > 0.004){
+      const b = o.base(T) || 0;
+      if(b) pc = '<small class="dre-cpc' + ((k === '' || k === 'sub') && v < 0 && -v / b > 0.10 ? ' alto' : '') + '">' + mkP(v / b) + '</small>';
+    }
+    return '<td' + (s ? ' class="' + s + '"' : '') + '>' + fmt(v, k) + pc + '</td>';
   };
   const ler = (fn, T) => { try{ return fn(T); }catch(e){ return null; } };
   let h = '<div class="mk-scroll" style="max-height:none"><table class="mk-dre dre2"><thead><tr><th>' + o.titulo + '</th>' +
@@ -20539,7 +20549,7 @@ function mkDreHtml(o){
     if(k === 'sec'){ h += '<tr class="dre-sec"><td colspan="' + ncol + '">' + rot + '</td></tr>'; return; }
     const vr = ler(fn, ref.T);
     const cls = 'dre-' + (k || 'lin') + (k === 'res' && typeof vr === 'number' && vr < 0 ? ' dre-res-neg' : '');
-    h += '<tr class="' + cls + '"><td>' + rot + '</td>' + cols.map(c => cel(ler(fn, c.T), k, c.tot)).join('');
+    h += '<tr class="' + cls + '"><td>' + rot + '</td>' + cols.map(c => cel(ler(fn, c.T), k, c.tot, c.T)).join('');
     if(semPct(k) || typeof vr !== 'number' || !base) h += '<td class="dre-pc"></td>';
     else { const pc = vr / base;
       h += '<td class="dre-pc"><span>' + mkP(pc) + '</span>' + (k === 'sub' ? '' : '<i class="dre-bar"><b style="width:' + Math.min(100, Math.abs(pc) * 100).toFixed(1) + '%' +
@@ -22584,9 +22594,9 @@ function mgCorpo(p){
     mkKpi('Margem de contribuição', mkR(T.mc), pc(T.mc) + ' · antes dos investimentos', T.mc >= 0 ? 'pos' : 'alerta') +
     mkKpi('Investimentos', mkR(T.inv), pc(T.inv) + ' · anúncios ' + mkR(T.ads) + ' · amostras ' + mkR(T.amo)) +
     mkKpi('Resultado após custo financeiro', mkR(T.resF), pc(T.resF) + ' da receita líquida', T.resF >= 0 ? 'pos' : 'alerta') + '</div>';
-  const tabela = mkDreHtml({titulo: 'DRE · Marketplace', L: MKG_LINHAS, base: x => x.fat,
+  const tabela = mkDreHtml({titulo: 'DRE · Marketplace', L: MKG_LINHAS, base: x => x.fat, pctCols: true,
     cols: MKG_CANAIS.map(x => ({lab: x[1], T: C[x[0]]})).concat([{lab: 'Total', T, tot: true}])});
-  h += mkCard('DRE do Marketplace · ' + mkDD(p.ini) + ' a ' + mkDD(p.fim), 'canais lado a lado · % de cada canal = sobre a receita líquida dele; última coluna = sobre a receita total',
+  h += mkCard('DRE do Marketplace · ' + mkDD(p.ini) + ' a ' + mkDD(p.fim), 'canais lado a lado · ao lado de cada valor, o % sobre a receita líquida daquele canal (em vermelho: custo acima de 10%) · última coluna = sobre a receita total',
     tabela +
     '<div class="mk-note"><b>Faturamento líquido</b> = valor das notas, sem devoluções. <b>Receita líquida</b> = faturamento + o desconto que o TikTok pagou ao comprador e repassa à Dobro no acerto (não está na nota). ' +
     '"—" = não se aplica ao canal · "falta" = o custo existe, mas ainda não temos o dado (entra como zero no total). ' +
