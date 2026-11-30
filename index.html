@@ -19574,8 +19574,8 @@ try{ premRegistrar(); }catch(e){ console.error('premissas: registrar', e); }
 :is(#v-marketplace,#v-tiktok,#v-amazon,#v-mkgeral) td.mk-t{max-width:340px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
 :is(#v-marketplace,#v-tiktok,#v-amazon,#v-mkgeral) table.mk-ger th:nth-child(2){text-align:left}
 /* SKU e Descricao congelados ao rolar para o lado (Igor, 10/11) */
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-mkgeral) table.mk-ger td:nth-child(1),:is(#v-marketplace,#v-tiktok,#v-amazon,#v-mkgeral) table.mk-ger th:nth-child(1){position:sticky;left:0;z-index:2;background:#fff;min-width:175px;max-width:175px}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-mkgeral) table.mk-ger td:nth-child(2),:is(#v-marketplace,#v-tiktok,#v-amazon,#v-mkgeral) table.mk-ger th:nth-child(2){position:sticky;left:175px;z-index:2;background:#fff;min-width:260px;max-width:260px;box-shadow:4px 0 6px -4px rgba(30,46,95,.25)}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-mkgeral) table.mk-ger td:nth-child(1),:is(#v-marketplace,#v-tiktok,#v-amazon,#v-mkgeral) table.mk-ger th:nth-child(1){position:sticky;left:0;z-index:2;background:#fff;min-width:235px;max-width:235px}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-mkgeral) table.mk-ger td:nth-child(2),:is(#v-marketplace,#v-tiktok,#v-amazon,#v-mkgeral) table.mk-ger th:nth-child(2){position:sticky;left:235px;z-index:2;background:#fff;min-width:260px;max-width:260px;box-shadow:4px 0 6px -4px rgba(30,46,95,.25)}
 :is(#v-marketplace,#v-tiktok,#v-amazon,#v-mkgeral) table.mk-ger thead th:nth-child(1),:is(#v-marketplace,#v-tiktok,#v-amazon,#v-mkgeral) table.mk-ger thead th:nth-child(2){z-index:4;background:var(--mk-soft)}
 :is(#v-marketplace,#v-tiktok,#v-amazon,#v-mkgeral) table.mk-ger tr.mk-tot td:nth-child(1),:is(#v-marketplace,#v-tiktok,#v-amazon,#v-mkgeral) table.mk-ger tr.mk-tot td:nth-child(2){background:var(--mk-soft)}
 :is(#v-marketplace,#v-tiktok,#v-amazon,#v-mkgeral) table.mk-ger tbody tr:hover td:nth-child(-n+2){background:#FAFBFE}
@@ -20134,7 +20134,7 @@ function mkGerencial(){
     th('dias0', 'Ruptura com o estoque de hoje') + th('dias', 'Ruptura após chegar o que está a caminho') + th('repor', 'Sugestão de reposição (30 dias + lead time)') +
     th('tipo', 'Tipo de anúncio') + th('ads', 'Investido') + th('imp', 'Impressões') + th('cli', 'Cliques') +
     th('ctr', 'CTR') + th('adsUn', 'Un. por Ads') + th('conv', 'Conv. por clique') + th('roas', 'ROAS') + '</tr></thead><tbody>' +
-    L.map(o => '<tr><td class="mk-sku"><b>' + mkEsc(o.s) + '</b>' + (o.sml && o.sml !== o.s ? '<small class="mk-sub">ML: ' + mkEsc(o.sml) + '</small>' : '') + '</td>' +
+    L.map(o => '<tr><td class="mk-sku">' + (typeof mgCtl === 'function' ? mgCtl('ml', String(o.s).toUpperCase(), o.t) : '') + '<b>' + mkEsc(o.s) + '</b>' + (o.sml && o.sml !== o.s ? '<small class="mk-sub">ML: ' + mkEsc(o.sml) + '</small>' : '') + '</td>' +
       '<td class="mk-t" title="' + mkEsc(o.t) + '">' + mkEsc(o.t) + '</td><td style="text-align:left;white-space:nowrap">' + mkEsc(o.fam) + '</td>' +
       '<td><span class="mk-abc ' + o.abc + '">' + o.abc + '</span></td>' +
       '<td>' + (o.r30 ? mkR(o.r30) : '—') + '</td>' +
@@ -21411,7 +21411,7 @@ function ttGerencial(){
     th('est', 'Estoque hoje') + th('q7', 'Giro 7 d') + th('q15', 'Giro 15 d') + th('q30', 'Giro 30 d') + th('med', 'Média por dia', 'média dos giros diários de 7, 15 e 30 dias') +
     th('rup', 'Previsão de ruptura', 'estoque ÷ média por dia') + th('rep', 'Sugestão de reposição', 'média por dia × 30 − estoque') + '</tr></thead><tbody>' +
     L.map(o => { const rup = o.rup == null ? '—' : '<span class="mk-chip ' + (o.rup < 7 ? 'dn' : (o.rup < 15 ? 'nt' : 'up')) + '">' + mkN(Math.round(o.rup)) + ' dias</span><small class="mk-sub">' + mkDD(mkDia(mkHoje(), Math.round(o.rup))) + '</small>';
-      return '<tr><td class="mk-sku"><b>' + mkEsc(o.sk) + '</b>' + (o.dob ? '<small class="mk-sub">' + mkEsc(o.dob) + '</small>' : '') + (o.ativo ? '' : '<small class="mk-sub">sem anúncio ativo</small>') + '</td>' +
+      return '<tr><td class="mk-sku">' + (typeof mgCtl === 'function' && o.dob ? mgCtl('tt', String(o.dob).toUpperCase(), o.d) : '') + '<b>' + mkEsc(o.sk) + '</b>' + (o.dob ? '<small class="mk-sub">' + mkEsc(o.dob) + '</small>' : '') + (o.ativo ? '' : '<small class="mk-sub">sem anúncio ativo</small>') + '</td>' +
         '<td class="mk-t" title="' + mkEsc(o.d) + '">' + mkEsc(o.d) + '</td><td style="text-align:left">' + mkEsc(o.fam) + '</td><td>' + (o.abc === '—' ? '—' : '<span class="mk-abc ' + o.abc + '">' + o.abc + '</span>') + '</td>' +
         '<td>' + mkR(o.rec) + '</td><td>' + (o.hoje == null ? '—' : mkR2(o.hoje)) + '</td><td>' + (o.pUlt == null ? '—' : mkR2(o.pUlt) + '<small class="mk-sub">' + mkDD(o.ult) + '</small>') + '</td>' +
         '<td>' + (o.sDob == null ? '—' : mkR2(o.sDob)) + '</td><td>' + (o.sTT == null ? '—' : mkR2(o.sTT)) + '</td>' +
@@ -21897,7 +21897,7 @@ function azGerencial(){
     th('q7', 'Giro 7 d') + th('q15', 'Giro 15 d') + th('q30', 'Giro 30 d') + th('med', 'Média por dia', 'média dos giros diários de 7, 15 e 30 dias') +
     th('rup', 'Previsão de ruptura', 'estoque FBA ÷ média por dia') + th('rep', 'Sugestão de reposição', 'média × 30 − estoque − a caminho') + '</tr></thead><tbody>' +
     L.map(o => { const rup = o.rup == null ? '—' : '<span class="mk-chip ' + (o.rup < 7 ? 'dn' : (o.rup < 15 ? 'nt' : 'up')) + '">' + mkN(Math.round(o.rup)) + ' dias</span><small class="mk-sub">' + mkDD(mkDia(mkHoje(), Math.round(o.rup))) + '</small>';
-      return '<tr><td class="mk-sku"><b>' + mkEsc(o.sk) + '</b>' + (o.asin ? '<small class="mk-sub">' + mkEsc(o.asin) + '</small>' : '') + '</td><td class="mk-t" title="' + mkEsc(o.d) + '">' + mkEsc(o.d) + '</td>' +
+      return '<tr><td class="mk-sku">' + (typeof mgCtl === 'function' ? mgCtl('az', o.sk, o.d) : '') + '<b>' + mkEsc(o.sk) + '</b>' + (o.asin ? '<small class="mk-sub">' + mkEsc(o.asin) + '</small>' : '') + '</td><td class="mk-t" title="' + mkEsc(o.d) + '">' + mkEsc(o.d) + '</td>' +
         '<td style="text-align:left">' + mkEsc(o.fam) + '</td><td>' + (o.abc === '—' ? '—' : '<span class="mk-abc ' + o.abc + '">' + o.abc + '</span>') + '</td><td>' + mkR(o.rec) + '</td>' +
         '<td>' + (o.est == null ? '—' : mkN(o.est)) + '</td><td>' + (o.cam ? mkN(o.cam) : '—') + '</td><td>' + mkN(o.q7) + '</td><td>' + mkN(o.q15) + '</td><td>' + mkN(o.q30) + '</td>' +
         '<td>' + (o.med ? mkN1(o.med) : '0') + '</td><td>' + rup + '</td><td>' + (o.rep ? '<b>' + mkN(o.rep) + '</b>' : '0') + '</td></tr>'; }).join('') +
@@ -22045,7 +22045,7 @@ try{ azRegistrar(); }catch(e){ console.error('amazon: registrar', e); }
 
 <script>
 /* ===================== ABA GERAL DO MARKETPLACE (ML + TikTok + Amazon) ===================== */
-const MKG = {carregando: false, erro: null, patch: false, aba: 'proj', fam: '', busca: '', ord: 'v', chart: null};
+const MKG = {carregando: false, erro: null, patch: false, ver: 'sku', aba: 'proj', fam: '', busca: '', ord: 'v', chart: null};
 const MKG_ABAS = [['proj', 'Projeção de fechamento'], ['sku', 'Por SKU'], ['dre', 'DRE']];   /* 26/11/2026 (Igor): a Projecao abre primeiro */
 const MKG_COR = {ml: ['#E6C700', 'rgba(255,230,0,.45)'], tt: ['#111111', 'rgba(17,17,17,.25)'], az: ['#FF9900', 'rgba(255,153,0,.35)']};
 const MKG_CANAIS = [['ml', 'Mercado Livre', 'ML'], ['tt', 'TikTok Shop', 'TikTok'], ['az', 'Amazon 3P', 'Amazon']];
@@ -22064,7 +22064,8 @@ function mgRegistrar(){
         const [a, v] = b.dataset.mg.split(':');
         if(a === 'atualizar') mgCarregar(true);
         else if(a === 'aba'){ MKG.aba = v; mgDesenhar(); }
-        else if(a === 'ord'){ MKG.ord = v; mgDesenhar(); } });
+        else if(a === 'ord'){ MKG.ord = v; mgDesenhar(); }
+        else if(a === 'ver'){ MKG.ver = v; MKG.fam = ''; mgDesenhar(); } });
       div.addEventListener('change', ev => { const x = ev.target;
         if(x.id === 'mgFam'){ MKG.fam = x.value; mgDesenhar(); }
         if(x.id === 'mgBusca'){ MKG.busca = x.value; mgDesenhar(); } });
@@ -22202,6 +22203,185 @@ function mgAviso(p, C){
     '<b>Custos reais das APIs</b> — Mercado Livre: tarifas, frete, Full, Ads e antecipação; ' + li.join('; ') + '.</div>';
 }
 
+/* ======================= OLHO + COMPARAR SKUs (30/11/2026, Igor) =======================
+   Em todas as tabelas gerenciais por SKU do Marketplace (Geral, Mercado Livre, TikTok e Amazon):
+   - o OLHO abre uma janela com a curva de vendas do produto no periodo que a pessoa escolher e,
+     dia a dia, unidades, valor, pedidos e ticket medio (na Geral, por canal);
+   - a CAIXA de selecao junta varios SKUs para comparar: cada um separado, somados ou Grupo A x Grupo B
+     (ex.: os SKUs de uma campanha contra outros);
+   - na Geral da para ver a tabela por FAMILIA (o olho da familia soma os SKUs dela).
+   Fonte: as mesmas linhas diarias de cada aba (MKT.d.R, TTK.d.V, AMZ.d.V) - nada novo no banco.
+   Valor: ML = receita do pedido; TikTok e Amazon = valor liquido da nota (as mesmas contas das abas). */
+const MGO = {sel: {}, rot: {}, ctx: null, codes: [], de: null, ate: null, met: 'q', vis: 'total', grupo: {}, chart: null};
+const MGO_CANAIS = {ml: 'Mercado Livre', tt: 'TikTok Shop', az: 'Amazon 3P'};
+/* a chave de cada linha diaria, igual a da tabela de onde o olho foi clicado */
+const MGO_KEY = {
+  ml: s => String((s.dob && s.dob !== s.s) ? s.dob : (s.s || '?')).toUpperCase(),
+  tt: s => String(s.p || s.c || '?').toUpperCase(),
+  az: s => String(s.c || '?').toUpperCase(),          /* Geral */
+  azp: s => String(s.p || s.c || '?').toUpperCase()   /* tabela gerencial da Amazon */
+};
+const MGO_CTX = {   /* contexto -> canais e chave de cada canal */
+  geral: {ml: 'ml', tt: 'tt', az: 'az'}, fam: {ml: 'ml', tt: 'tt', az: 'az'},
+  ml: {ml: 'ml'}, tt: {tt: 'tt'}, az: {az: 'azp'}
+};
+function mgoFamDe(canal, s){
+  const K = (typeof CALC === 'object' && CALC && CALC.skus) || {}, code = MGO_KEY[canal === 'az' ? 'az' : canal](s);
+  return (K[code] || {}).cat || (canal === 'ml' ? s.cat : s.fam) || 'Outros';
+}
+/* controles da 1a coluna: caixa + olho */
+function mgCtl(ctx, code, rot){
+  if(!code) return '';
+  const k = ctx + '|' + code; MGO.rot[k] = rot || code;
+  const on = MGO.sel[ctx] && MGO.sel[ctx].has(code);
+  return '<span class="mgo-ctl"><input type="checkbox" class="mgo-sel" data-mgsel="' + mkEsc(k) + '"' + (on ? ' checked' : '') + ' title="selecionar para comparar">' +
+    '<button type="button" class="mgo-olho" data-mgolho="' + mkEsc(k) + '" title="ver a curva de vendas"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></span>';
+}
+/* linhas diarias {canal, code, d, q, v, n} dos codigos pedidos */
+function mgoLinhas(ctx, codes){
+  const set = new Set(codes), out = [], C = MGO_CTX[ctx] || {};
+  const fonte = {ml: () => (typeof MKT === 'object' && MKT.d) ? [MKT.d.R, MKT.d.S, r => r.rec, r => r.ped] : null,
+                 tt: () => (typeof TTK === 'object' && TTK.d) ? [TTK.d.V, TTK.d.S, r => r.l, r => r.n] : null,
+                 az: () => (typeof AMZ === 'object' && AMZ.d) ? [AMZ.d.V, AMZ.d.S, r => r.l, r => r.n] : null};
+  Object.keys(C).forEach(canal => {
+    const f = fonte[canal](); if(!f) return;
+    const [R, S, val, ped] = f, key = MGO_KEY[C[canal]];
+    const memo = {};
+    const codeDe = i => { if(i in memo) return memo[i]; const s = S[i] || {}; return (memo[i] = ctx === 'fam' ? mgoFamDe(canal, s) : key(s)); };
+    R.forEach(r => { if(r.d < MGO.de || r.d > MGO.ate) return; const c = codeDe(r.i); if(!set.has(c)) return;
+      out.push({canal, code: c, d: r.d, q: +r.q || 0, v: +val(r) || 0, n: +ped(r) || 0}); });
+  });
+  return out;
+}
+function mgoAbrir(ctx, codes){
+  MGO.ctx = ctx; MGO.codes = codes.slice();
+  if(!MGO.ate){ MGO.ate = mkDia(mkHoje(), -1); MGO.de = mkDia(MGO.ate, -59); }
+  MGO.vis = codes.length > 1 ? 'sku' : (Object.keys(MGO_CTX[ctx] || {}).length > 1 ? 'canal' : 'total');
+  codes.forEach((c, i) => { if(!MGO.grupo[c]) MGO.grupo[c] = 'A'; });
+  mgoDesenhar();
+}
+function mgoSeries(L){
+  /* series do grafico/tabela conforme a visao */
+  const nome = c => MGO.rot[MGO.ctx + '|' + c] || c;
+  if(MGO.vis === 'canal') return Object.keys(MGO_CTX[MGO.ctx]).map(c => ({id: c, rot: MGO_CANAIS[c], cor: MKG_COR[c][0], f: x => x.canal === c}));
+  if(MGO.vis === 'sku') return MGO.codes.map((c, i) => ({id: c, rot: nome(c), cor: MGO_PAL[i % MGO_PAL.length], f: x => x.code === c}));
+  if(MGO.vis === 'grupo') return ['A', 'B'].map((g, i) => ({id: g, rot: 'Grupo ' + g + ' (' + MGO.codes.filter(c => MGO.grupo[c] === g).length + ')',
+    cor: i ? '#D9534F' : '#2A3E7E', f: x => MGO.grupo[x.code] === g}));
+  return [{id: 'tot', rot: 'Total', cor: '#2A3E7E', f: () => true}];
+}
+const MGO_PAL = ['#2A3E7E', '#D9534F', '#1F9D6B', '#E6A700', '#7C5CDB', '#00A3BF', '#E0629A', '#5B6475'];
+function mgoDesenhar(){
+  let box = document.getElementById('mgoBox');
+  if(!box){ box = document.createElement('div'); box.id = 'mgoBox'; document.body.appendChild(box);
+    box.addEventListener('click', ev => {
+      if(ev.target === box || ev.target.closest('[data-mgo="fechar"]')){ mgoFechar(); return; }
+      const b = ev.target.closest('[data-mgo]'); if(!b) return;
+      const [a, v] = b.dataset.mgo.split(':');
+      if(a === 'vis') MGO.vis = v; else if(a === 'met') MGO.met = v;
+      else if(a === 'per'){ MGO.ate = mkDia(mkHoje(), -1); MGO.de = v === 'mes' ? mkHoje().slice(0, 8) + '01' : (v === 'ano' ? mkHoje().slice(0, 5) + '01-01' : mkDia(MGO.ate, -(+v - 1))); }
+      else if(a === 'grp'){ MGO.grupo[v] = MGO.grupo[v] === 'A' ? 'B' : 'A'; }
+      else if(a === 'tirar'){ MGO.codes = MGO.codes.filter(c => c !== v); if(!MGO.codes.length){ mgoFechar(); return; } if(MGO.codes.length < 2 && (MGO.vis === 'sku' || MGO.vis === 'grupo')) MGO.vis = 'total'; }
+      else return;
+      mgoDesenhar(); });
+    box.addEventListener('change', ev => { const x = ev.target;
+      if(x.id === 'mgoDe' && x.value){ MGO.de = x.value; mgoDesenhar(); } if(x.id === 'mgoAte' && x.value){ MGO.ate = x.value; mgoDesenhar(); } });
+    document.addEventListener('keydown', ev => { if(ev.key === 'Escape' && box.style.display !== 'none') mgoFechar(); });
+  }
+  const L = mgoLinhas(MGO.ctx, MGO.codes), S = mgoSeries(L);
+  const dias = []; for(let x = MGO.de; x <= MGO.ate; x = mkDia(x, 1)) dias.push(x);
+  const P = {}; dias.forEach(x => P[x] = {q: 0, v: 0, n: 0, s: {}});
+  L.forEach(x => { const o = P[x.d]; if(!o) return; o.q += x.q; o.v += x.v; o.n += x.n;
+    S.forEach(s => { if(s.f(x)){ const t = o.s[s.id] || (o.s[s.id] = {q: 0, v: 0}); t.q += x.q; t.v += x.v; } }); });
+  const T = dias.reduce((a, x) => (a.q += P[x].q, a.v += P[x].v, a.n += P[x].n, a), {q: 0, v: 0, n: 0});
+  const nd = dias.length, met = MGO.met, fmt = v => met === 'q' ? mkN(v) : mkR(v);
+  const multi = Object.keys(MGO_CTX[MGO.ctx]).length > 1;
+  const titulo = MGO.codes.length === 1 ? (MGO.rot[MGO.ctx + '|' + MGO.codes[0]] || MGO.codes[0]) : MGO.codes.length + ' ' + (MGO.ctx === 'fam' ? 'famílias' : 'SKUs') + ' comparados';
+  const sub = (MGO.ctx === 'fam' ? 'família' : (MGO.codes.length === 1 ? MGO.codes[0] : '')) + ' · ' +
+    (multi ? 'Mercado Livre + TikTok Shop + Amazon 3P' : MGO_CANAIS[Object.keys(MGO_CTX[MGO.ctx])[0]]);
+  const bt = (k, lab, on) => '<button type="button" data-mgo="' + k + '" class="' + (on ? 'on' : '') + '">' + lab + '</button>';
+  let h = '<div class="mgo-card" role="dialog" aria-modal="true"><div class="mgo-h"><div><h3>' + mkEsc(titulo) + '</h3><small>' + mkEsc(sub) + '</small></div>' +
+    '<button type="button" class="mgo-x" data-mgo="fechar" title="fechar (Esc)">✕</button></div>';
+  if(MGO.codes.length > 1) h += '<div class="mgo-chips">' + MGO.codes.map((c, i) => '<span class="mgo-chip">' +
+    (MGO.vis === 'grupo' ? '<button type="button" class="mgo-g ' + MGO.grupo[c] + '" data-mgo="grp:' + mkEsc(c) + '" title="trocar de grupo">' + MGO.grupo[c] + '</button>' : '<i style="background:' + MGO_PAL[i % MGO_PAL.length] + '"></i>') +
+    mkEsc(MGO.rot[MGO.ctx + '|' + c] || c) + '<button type="button" class="mgo-tirar" data-mgo="tirar:' + mkEsc(c) + '" title="tirar da comparação">×</button></span>').join('') + '</div>';
+  h += '<div class="mgo-bar"><label>De <input type="date" id="mgoDe" value="' + MGO.de + '"></label><label>até <input type="date" id="mgoAte" value="' + MGO.ate + '"></label>' +
+    '<span class="mgo-seg">' + [['7', '7 d'], ['30', '30 d'], ['60', '60 d'], ['90', '90 d'], ['mes', 'Mês'], ['ano', 'Ano']].map(([k, l]) => bt('per:' + k, l, false)).join('') + '</span>' +
+    '<span class="mgo-seg">' + bt('met:q', 'Unidades', met === 'q') + bt('met:v', 'Valor', met === 'v') + '</span>' +
+    '<span class="mgo-seg">' + bt('vis:total', 'Total', MGO.vis === 'total') + (multi ? bt('vis:canal', 'Por canal', MGO.vis === 'canal') : '') +
+    (MGO.codes.length > 1 ? bt('vis:sku', 'Cada ' + (MGO.ctx === 'fam' ? 'família' : 'SKU'), MGO.vis === 'sku') + bt('vis:grupo', 'Grupo A × B', MGO.vis === 'grupo') : '') + '</span></div>';
+  if(MGO.vis === 'grupo') h += '<div class="mgo-dica">Clique na letra de cada ' + (MGO.ctx === 'fam' ? 'família' : 'SKU') + ' para mandar para o Grupo A ou B (ex.: os SKUs da campanha no A, os outros no B).</div>';
+  h += '<div class="kpirow kpi-mini mgo-kpis">' + mkKpi('Unidades', mkN(T.q), mkN1(T.q / Math.max(1, nd)) + ' por dia em ' + nd + ' dias') +
+    mkKpi('Valor', mkR(T.v), mkR(T.v / Math.max(1, nd)) + ' por dia') + mkKpi('Pedidos', mkN(T.n), mkN1(T.n / Math.max(1, nd)) + ' por dia') +
+    mkKpi('Ticket médio', T.n ? mkR2(T.v / T.n) : '—', 'valor ÷ pedidos · ' + (T.q ? mkR2(T.v / T.q) + ' por unidade' : '')) + '</div>';
+  /* resumo por serie (canal, SKU ou grupo) */
+  if(S.length > 1){
+    const tot = s => dias.reduce((a, x) => { const t = P[x].s[s.id]; if(t){ a.q += t.q; a.v += t.v; } return a; }, {q: 0, v: 0});
+    h += '<div class="mgo-res">' + S.map(s => { const t = tot(s); return '<div><i style="background:' + s.cor + '"></i><b>' + mkEsc(s.rot) + '</b><span>' +
+      mkN(t.q) + ' un · ' + mkR(t.v) + (T.v ? ' · ' + mkP(t.v / T.v) : '') + '</span></div>'; }).join('') + '</div>';
+  }
+  h += '<div class="mgo-graf"><canvas id="mgoCanvas"></canvas></div>';
+  const colS = S.length > 1;
+  h += '<div class="mgo-tab"><table><thead><tr><th>Dia</th>' + (colS ? S.map(s => '<th><i style="background:' + s.cor + '"></i>' + mkEsc(s.rot) + '</th>').join('') : '') +
+    '<th>Unidades</th><th>Valor</th><th>Pedidos</th><th>Ticket médio</th></tr></thead><tbody>' +
+    dias.slice().reverse().map(x => { const o = P[x], dow = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'][new Date(x + 'T12:00:00').getDay()];
+      return '<tr' + (o.q ? '' : ' class="mgo-zero"') + '><td>' + mkDD(x) + ' <small>' + dow + '</small></td>' +
+        (colS ? S.map(s => '<td>' + (o.s[s.id] ? fmt(o.s[s.id][met]) : '<span class="mgo-z">0</span>') + '</td>').join('') : '') +
+        '<td>' + mkN(o.q) + '</td><td>' + mkR(o.v) + '</td><td>' + mkN(o.n) + '</td><td>' + (o.n ? mkR2(o.v / o.n) : '—') + '</td></tr>'; }).join('') +
+    '</tbody><tfoot><tr><td>Total</td>' + (colS ? S.map(s => '<td>' + fmt(dias.reduce((a, x) => a + ((P[x].s[s.id] || {})[met] || 0), 0)) + '</td>').join('') : '') +
+    '<td>' + mkN(T.q) + '</td><td>' + mkR(T.v) + '</td><td>' + mkN(T.n) + '</td><td>' + (T.n ? mkR2(T.v / T.n) : '—') + '</td></tr></tfoot></table></div>' +
+    '<div class="mk-note">Valor: Mercado Livre = receita do pedido; TikTok e Amazon = valor líquido da nota (as mesmas contas das abas). Pedidos: ML = pedidos; TikTok e Amazon = notas. ' +
+    'Ticket médio = valor ÷ pedidos. Os dados vão até onde cada aba tem venda carregada.</div></div>';
+  box.innerHTML = h; box.style.display = 'flex'; document.body.classList.add('mgo-aberto');
+  if(MGO.chart){ try{ MGO.chart.destroy(); }catch(e){} MGO.chart = null; }
+  const cv = document.getElementById('mgoCanvas');
+  if(cv && typeof Chart !== 'undefined'){
+    const ds = S.map(s => ({label: s.rot, data: dias.map(x => ((P[x].s[s.id] || {})[met]) || 0), borderColor: s.cor, backgroundColor: s.cor + (S.length > 1 && MGO.vis === 'canal' ? 'CC' : '33'),
+      fill: S.length === 1, tension: .25, pointRadius: nd > 60 ? 0 : 2, borderWidth: 2, stack: MGO.vis === 'canal' ? 's' : undefined}));
+    MGO.chart = new Chart(cv, {type: MGO.vis === 'canal' ? 'bar' : 'line', data: {labels: dias.map(mkDD), datasets: ds},
+      options: {maintainAspectRatio: false, interaction: {mode: 'index', intersect: false},
+        plugins: {legend: {display: S.length > 1, position: 'bottom', labels: {boxWidth: 12}},
+          tooltip: {callbacks: {label: k => k.dataset.label + ': ' + fmt(k.raw)}}},
+        scales: {x: {stacked: MGO.vis === 'canal', ticks: {maxTicksLimit: 12}}, y: {stacked: MGO.vis === 'canal', beginAtZero: true, ticks: {callback: v => met === 'q' ? mkN(v) : mkR(v)}}}}});
+  }
+}
+function mgoFechar(){ const b = document.getElementById('mgoBox'); if(b) b.style.display = 'none'; document.body.classList.remove('mgo-aberto');
+  if(MGO.chart){ try{ MGO.chart.destroy(); }catch(e){} MGO.chart = null; } }
+/* barra flutuante da selecao */
+function mgoBarra(){
+  let b = document.getElementById('mgoSelBar');
+  const tot = Object.keys(MGO.sel).reduce((a, k) => a + MGO.sel[k].size, 0);
+  if(!tot){ if(b) b.remove(); return; }
+  if(!b){ b = document.createElement('div'); b.id = 'mgoSelBar'; document.body.appendChild(b);
+    b.addEventListener('click', ev => { const x = ev.target.closest('[data-mgob]'); if(!x) return;
+      const [a, ctx] = x.dataset.mgob.split(':');
+      if(a === 'comp'){ mgoAbrir(ctx, [...MGO.sel[ctx]]); }
+      if(a === 'limpar'){ MGO.sel = {}; document.querySelectorAll('.mgo-sel:checked').forEach(c => c.checked = false); mgoBarra(); } }); }
+  const ctxs = Object.keys(MGO.sel).filter(k => MGO.sel[k].size);
+  const nome = {geral: 'SKUs (Geral)', fam: 'famílias (Geral)', ml: 'SKUs do Mercado Livre', tt: 'SKUs do TikTok', az: 'SKUs da Amazon'};
+  b.innerHTML = ctxs.map(k => '<span><b>' + MGO.sel[k].size + '</b> ' + nome[k] + '</span><button type="button" data-mgob="comp:' + k + '"' + (MGO.sel[k].size ? '' : ' disabled') + '>Comparar</button>').join('') +
+    '<button type="button" class="mgo-limpar" data-mgob="limpar:">Limpar seleção</button>';
+}
+document.addEventListener('click', ev => {
+  const o = ev.target.closest && ev.target.closest('[data-mgolho]');
+  if(o){ ev.preventDefault(); ev.stopPropagation(); const i = o.dataset.mgolho.indexOf('|'); mgoAbrir(o.dataset.mgolho.slice(0, i), [o.dataset.mgolho.slice(i + 1)]); return; }
+}, true);
+document.addEventListener('change', ev => {
+  const c = ev.target; if(!c || !c.dataset || !c.dataset.mgsel) return;
+  const i = c.dataset.mgsel.indexOf('|'), ctx = c.dataset.mgsel.slice(0, i), code = c.dataset.mgsel.slice(i + 1);
+  const s = MGO.sel[ctx] || (MGO.sel[ctx] = new Set()); if(c.checked) s.add(code); else s.delete(code);
+  mgoBarra();
+});
+/* visao por familia da Geral: soma os SKUs de cada familia */
+function mgPorFamilia(L){
+  const F = {};
+  L.forEach(o => { const f = F[o.fam] || (F[o.fam] = {k: o.fam, t: o.fam, fam: o.fam, n: 0, q: 0, v: 0, ml: {q: 0, v: 0}, tt: {q: 0, v: 0}, az: {q: 0, v: 0},
+      dias: new Array(30).fill(0), g: {7: {tot: 0, ml: 0, tt: 0, az: 0}, 15: {tot: 0, ml: 0, tt: 0, az: 0}, 30: {tot: 0, ml: 0, tt: 0, az: 0}}});
+    f.n++; f.q += o.q; f.v += o.v; ['ml', 'tt', 'az'].forEach(c => { f[c].q += o[c].q; f[c].v += o[c].v; });
+    o.dias.forEach((x, i) => f.dias[i] += x);
+    [7, 15, 30].forEach(n => ['tot', 'ml', 'tt', 'az'].forEach(c => f.g[n][c] += o.g[n][c] || 0)); });
+  return Object.values(F).map(f => (f.g7 = f.g[7].tot / 7, f.g30 = f.g[30].tot / 30, f));
+}
+
 /* ---------------- POR SKU (26/11/2026) ---------------- */
 /* periodo: as mesmas contas das abas (mkPorSku / ttPorSku / azPorSku). Chave = codigo Dobro do SKU */
 function mgSkuPeriodo(ini, fim){
@@ -22240,12 +22420,14 @@ function mgSkus(p){
   Object.keys(Dd.R).forEach(k => { if(!P[k]){ const K = (typeof CALC === 'object' && CALC && CALC.skus) || {};
     P[k] = {k, t: (K[k] || {}).prod || k, fam: (K[k] || {}).cat || 'Outros', q: 0, v: 0, ml: {q: 0, v: 0}, tt: {q: 0, v: 0}, az: {q: 0, v: 0}}; } });
   /* nome/familia vindos dos canais: completa pelo que aparecer nas janelas */
-  const L = Object.values(P), tot = L.reduce((a, o) => (a.v += o.v, a.q += o.q, a), {v: 0, q: 0});
+  let L = Object.values(P); const tot = L.reduce((a, o) => (a.v += o.v, a.q += o.q, a), {v: 0, q: 0});
   const ord = MKG.ord === 'q' ? 'q' : (MKG.ord === 'g7' || MKG.ord === 'g30' ? MKG.ord : 'v');
   const soma = (o, can, n) => o ? o[can].slice(30 - n).reduce((a, x) => a + x, 0) : 0;
   L.forEach(o => { const d = Dd.R[o.k]; o.dias = d ? d.ml.map((x, i) => x + d.tt[i] + d.az[i]) : new Array(30).fill(0);
     o.g = {}; [7, 15, 30].forEach(n => { o.g[n] = {tot: 0}; ['ml', 'tt', 'az'].forEach(c => { const q = soma(d, c, n); o.g[n][c] = q; o.g[n].tot += q; }); });
     o.g7 = o.g[7].tot / 7; o.g30 = o.g[30].tot / 30; });
+  const famV = MKG.ver === 'fam';
+  if(famV) L = mgPorFamilia(L);
   /* curva ABC pelo faturamento do periodo (sobre todos, antes do filtro) */
   const porV = L.slice().sort((a, b) => b.v - a.v); let ac = 0;
   porV.forEach(o => { const ant = ac; ac += o.v; o.acum = tot.v ? ac / tot.v : 0; o.abc = !(o.v > 0) ? '—' : (ant / (tot.v || 1) < 0.8 ? 'A' : (ant / (tot.v || 1) < 0.95 ? 'B' : 'C')); });
@@ -22272,6 +22454,7 @@ function mgSkus(p){
   let h = '<div class="mg-filtros"><label>Família <select id="mgFam"><option value="">Todas (' + L.length + ')</option>' +
     fams.map(f => '<option value="' + mkEsc(f) + '"' + (f === MKG.fam ? ' selected' : '') + '>' + mkEsc(f) + ' (' + L.filter(o => o.fam === f).length + ')</option>').join('') + '</select></label>' +
     '<input id="mgBusca" placeholder="buscar SKU ou nome" value="' + mkEsc(MKG.busca) + '">' +
+    '<span class="mgo-ver">' + [['sku', 'Por SKU'], ['fam', 'Por família']].map(([k, l]) => '<button type="button" data-mg="ver:' + k + '" class="' + (MKG.ver === k ? 'on' : '') + '">' + l + '</button>').join('') + '</span>' +
     '<span class="mg-leg">' + ['ml', 'tt', 'az'].map(c => '<i style="background:' + MKG_COR[c][0] + '"></i>' + MKG_NOME[c]).join('') + '</span></div>';
   h += '<div class="kpirow kpi-mini">' + mkKpi('SKUs vendidos', mkN(L.filter(o => o.v > 0).length), 'no período · ' + mkN(L.length) + ' com venda em 30 dias') +
     mkKpi('Curva A', mkN(n.A), '80% da venda') + mkKpi('Curva B', mkN(n.B), 'próximos 15%') + mkKpi('Curva C', mkN(n.C), 'últimos 5%') +
@@ -22282,7 +22465,7 @@ function mgSkus(p){
     '<th>Canais</th><th>Curva</th><th>% acum.</th><th title="unidades por dia nos últimos 30 dias, até ontem">Vendas 30 dias</th>' +
     th('g7', 'Giro 7 d', 'unidades por dia nos últimos 7 dias') + '<th title="unidades por dia nos últimos 15 dias">Giro 15 d</th>' + th('g30', 'Giro 30 d', 'unidades por dia nos últimos 30 dias') +
     '<th title="giro de 7 dias contra o de 30 dias">7 d × 30 d</th></tr></thead><tbody>' +
-    vis.map(o => '<tr><td class="mg-prod"><b>' + mkEsc(o.t) + '</b><small>' + mkEsc(o.k) + '</small></td><td>' + mkEsc(o.fam) + '</td><td>' + mkR(o.v) + '</td><td>' + mkN(o.q) + '</td>' +
+    vis.map(o => '<tr><td class="mg-prod"><div class="mgo-cel">' + mgCtl(famV ? 'fam' : 'geral', o.k, o.t) + '<div><b>' + mkEsc(o.t) + '</b><small>' + (famV ? mkN(o.n) + ' SKUs' : mkEsc(o.k)) + '</small></div></div></td><td>' + mkEsc(o.fam) + '</td><td>' + mkR(o.v) + '</td><td>' + mkN(o.q) + '</td>' +
       '<td>' + mix(o) + '</td><td>' + (o.abc === '—' ? '<span class="mg-na">—</span>' : '<span class="mk-abc ' + o.abc + '">' + o.abc + '</span>') + '</td><td>' + (o.v > 0 ? mkP(o.acum) : '') + '</td>' +
       '<td>' + mgSpark(o.dias) + '</td>' + g(o, 7) + g(o, 15) + g(o, 30) + '<td>' + tend(o) + '</td></tr>').join('') +
     '<tr class="mk-tot"><td>Total' + (vis.length < L.length ? ' (filtro)' : '') + '</td><td></td><td>' + mkR(vis.reduce((a, o) => a + o.v, 0)) + '</td><td>' + mkN(vis.reduce((a, o) => a + o.q, 0)) + '</td><td></td><td></td><td></td><td></td>' +
@@ -22383,6 +22566,51 @@ function mgCorpo(p){
 #v-mkgeral .mg-filtros label{font-size:11px;font-weight:800;color:var(--mk-muted);text-transform:uppercase;letter-spacing:.04em;display:flex;align-items:center;gap:8px}
 #v-mkgeral .mg-filtros select,#v-mkgeral .mg-filtros input{border:1.5px solid var(--mk-line);border-radius:9px;padding:7px 10px;font:inherit;font-size:13px;text-transform:none;letter-spacing:0;color:var(--ink);background:#fff}
 #v-mkgeral .mg-filtros input{min-width:220px}
+#v-mkgeral .mgo-ver{display:inline-flex;background:#F4F6FB;border-radius:10px;padding:3px;gap:2px}
+#v-mkgeral .mgo-ver button{border:none;background:transparent;border-radius:8px;padding:6px 12px;font:inherit;font-size:12.5px;font-weight:700;color:var(--mk-muted);cursor:pointer}
+#v-mkgeral .mgo-ver button.on{background:var(--mk-navy);color:#fff}
+.mgo-cel{display:flex;align-items:center;gap:2px}
+#mgoBox{position:fixed;inset:0;z-index:9000;background:rgba(17,24,51,.55);display:none;align-items:flex-start;justify-content:center;padding:28px 16px;overflow:auto}
+#mgoBox .mgo-card{background:#fff;border-radius:16px;width:min(1180px,100%);padding:18px 20px 16px;box-shadow:0 20px 60px rgba(0,0,0,.3);font-family:inherit}
+#mgoBox .mgo-h{display:flex;align-items:flex-start;gap:12px;margin-bottom:10px}
+#mgoBox .mgo-h h3{margin:0;font-family:'Barlow Condensed',sans-serif;font-size:26px;color:#2A3E7E;line-height:1.1}
+#mgoBox .mgo-h small{color:#6b7385;font-size:12px}
+#mgoBox .mgo-x{margin-left:auto;border:none;background:#EEF2FB;color:#2A3E7E;border-radius:10px;width:36px;height:36px;font-size:16px;cursor:pointer}
+#mgoBox .mgo-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:6px 0 12px}
+#mgoBox .mgo-bar label{font-size:11px;font-weight:800;color:#6b7385;text-transform:uppercase;display:flex;gap:6px;align-items:center}
+#mgoBox .mgo-bar input{border:1.5px solid #E4E7F2;border-radius:8px;padding:6px 8px;font:inherit;font-size:13px}
+#mgoBox .mgo-seg{display:inline-flex;background:#F4F6FB;border-radius:10px;padding:3px;gap:2px}
+#mgoBox .mgo-seg button{border:none;background:transparent;border-radius:8px;padding:6px 11px;font:inherit;font-size:12.5px;font-weight:700;color:#6b7385;cursor:pointer}
+#mgoBox .mgo-seg button.on{background:#2A3E7E;color:#fff}
+#mgoBox .mgo-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+#mgoBox .mgo-chip{display:inline-flex;align-items:center;gap:6px;background:#F4F6FB;border-radius:999px;padding:4px 6px 4px 10px;font-size:12px;font-weight:600;color:#1f2a44}
+#mgoBox .mgo-chip i,#mgoBox .mgo-res i,#mgoBox th i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+#mgoBox .mgo-tirar{border:none;background:none;color:#9aa1b5;cursor:pointer;font-size:15px;line-height:1}
+#mgoBox .mgo-g{border:none;border-radius:6px;width:22px;height:20px;font-weight:800;font-size:11px;cursor:pointer;color:#fff;background:#2A3E7E}
+#mgoBox .mgo-g.B{background:#D9534F}
+#mgoBox .mgo-dica{font-size:12px;color:#6b7385;margin:-4px 0 10px}
+#mgoBox .mgo-res{display:flex;flex-wrap:wrap;gap:8px 18px;margin:4px 0 10px;font-size:12.5px}
+#mgoBox .mgo-res div{display:flex;gap:6px;align-items:center}
+#mgoBox .mgo-res span{color:#6b7385}
+#mgoBox .mgo-graf{position:relative;width:100%;height:280px;margin:6px 0 12px}
+#mgoBox .mgo-tab{max-height:340px;overflow:auto;border:1px solid #EEF0F6;border-radius:12px}
+#mgoBox .mgo-tab table{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px;font-variant-numeric:tabular-nums}
+#mgoBox .mgo-tab th{position:sticky;top:0;background:#2A3E7E;color:#fff;font-size:11px;text-transform:uppercase;letter-spacing:.04em;padding:8px 10px;text-align:right;white-space:nowrap}
+#mgoBox .mgo-tab th:first-child,#mgoBox .mgo-tab td:first-child{text-align:left}
+#mgoBox .mgo-tab td{padding:6px 10px;border-bottom:1px solid #F0F2F7;text-align:right;white-space:nowrap}
+#mgoBox .mgo-tab td small{color:#9aa1b5}
+#mgoBox .mgo-tab tr.mgo-zero td{color:#b4bacb}
+#mgoBox .mgo-tab .mgo-z{color:#c9cedb}
+#mgoBox .mgo-tab tfoot td{position:sticky;bottom:0;background:#EEF2FB;font-weight:800;color:#2A3E7E}
+body.mgo-aberto{overflow:hidden}
+.mgo-ctl{display:inline-flex;align-items:center;gap:4px;margin-right:8px;vertical-align:middle}
+.mgo-ctl input{width:15px;height:15px;margin:0;cursor:pointer;accent-color:#2A3E7E}
+.mgo-olho{border:1px solid #D5DCEF;background:#fff;color:#2A3E7E;border-radius:8px;width:28px;height:26px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.mgo-olho:hover{background:#2A3E7E;color:#fff;border-color:#2A3E7E}
+#mgoSelBar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:8000;background:#1d2c5c;color:#fff;border-radius:14px;padding:10px 14px;
+  display:flex;gap:12px;align-items:center;flex-wrap:wrap;box-shadow:0 10px 30px rgba(0,0,0,.3);font-size:13px}
+#mgoSelBar button{border:none;border-radius:9px;padding:7px 12px;font:inherit;font-weight:800;cursor:pointer;background:#D8C733;color:#1d2c5c}
+#mgoSelBar button.mgo-limpar{background:transparent;color:#cfd6ea;font-weight:600;text-decoration:underline}
 #v-mkgeral .mg-leg{margin-left:auto;display:flex;gap:14px;font-size:12px;color:var(--mk-muted);align-items:center}
 #v-mkgeral .mg-leg i,#v-mkgeral .mg-dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 #v-mkgeral table.mg-sku td.mg-prod{text-align:left;max-width:300px;white-space:normal}
