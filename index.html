@@ -24014,7 +24014,8 @@ function rdSeed(d){
   const enc = (D, ix) => (k, v) => { v = v == null ? '' : String(v); const m = ix[k]; if(!m.has(v)){ m.set(v, D[k].length); D[k].push(v); } return m.get(v); };
   const D = mk(), IX = {}; Object.keys(D).forEach(k => { IX[k] = new Map(); }); const E = enc(D, IX);
   const ads = d.ads;
-  const rows = d.viol.map(r => { const a = ads[r[1]]; return [r[0], E('titulo', a[2]), E('canal', a[1]), E('url', a[3]), E('seller', a[0]), r[2], r[3], E('sku', a[4]), E('curva', curvaDe(a[4]))]; });
+  /* 30/11/2026: 1 linha por linha da planilha (o 6o campo e o link da outra pagina do mesmo anuncio) */
+  const rows = d.viol.map(r => { const a = ads[r[1]]; return [r[0], E('titulo', a[2]), E('canal', a[1]), E('url', r[5] || a[3]), E('seller', a[0]), r[2], r[3], E('sku', a[4]), E('curva', curvaDe(a[4]))]; });
   /* Mapa Sellers = "mapa"; o resto (Mercos, cadastro B2B, validacao manual...) = "mapaExtra", como no Radar original */
   const mapa = {}, clientes = {}, mapaExtra = {};
   Object.keys(d.sellers || {}).forEach(s => {
@@ -24028,8 +24029,8 @@ function rdSeed(d){
   let total = null;
   if(d.ult){
     const TD = mk(); TD.status = []; const TX = {}; Object.keys(TD).forEach(k => { TX[k] = new Map(); }); const T = enc(TD, TX);
-    const linha = (ai, pma, pr, st) => { const a = ads[ai]; return [0, T('titulo', a[2]), T('canal', a[1]), T('url', a[3]), T('seller', a[0]), pma, pr, T('sku', a[4]), T('curva', curvaDe(a[4])), T('status', ST[st])]; };
-    const trows = d.viol.filter(r => r[0] === d.ult.ci).map(r => linha(r[1], r[2], r[3], 1)).concat(d.ult.rows.map(r => linha(r[0], r[1], r[2], r[3] === 0 ? 0 : 2)));
+    const linha = (ai, pma, pr, st, url) => { const a = ads[ai]; return [0, T('titulo', a[2]), T('canal', a[1]), T('url', url || a[3]), T('seller', a[0]), pma, pr, T('sku', a[4]), T('curva', curvaDe(a[4])), T('status', ST[st])]; };
+    const trows = d.viol.filter(r => r[0] === d.ult.ci).map(r => linha(r[1], r[2], r[3], 1, r[5])).concat(d.ult.rows.map(r => linha(r[0], r[1], r[2], r[3] === 0 ? 0 : 2, r[6])));
     total = {dates: [dates[d.ult.ci]], dict: TD, rows: trows};
   }
   const ult = d.coletas[d.coletas.length - 1];
