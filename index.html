@@ -20197,68 +20197,93 @@ function mkGerencial(){
   return h;
 }
 
-/* ---------------- PROJECAO DO MES (Igor, 09/11/2026) ----------------
+/* ---------------- PROJECAO DO MES (Igor, 09/11/2026; regra nova 03/12/2026) ----------------
+   03/12/2026 (Igor: "O passado tem que ser o realizado, o projetado futuro tem que ser o ritmo de pedidos"):
+   realizado = NOTAS do OMIE do mes ate agora (mesma conta da Meta de Marketplace - o dia de hoje entra com
+   as notas ja emitidas); futuro = ritmo de PEDIDOS (valor pago, ~ valor da nota) de hoje ao fim do mes;
+   + pedidos ja feitos e ainda SEM NOTA (dos ultimos 7 dias do mes passado em diante) - viram nota este mes.
    proj(dia) = base x fator do dia da semana x fator do evento (x tendencia, se ligada)
-   base   = media liquida diaria dos ultimos 28 dias completos (ate ontem)
+   base   = media diaria dos pedidos dos ultimos 28 dias completos (ate ontem), sem o efeito dos eventos
    semana = media de cada dia da semana / media geral, ultimas 12 semanas (data do PEDIDO)
-   evento = premissas abaixo, medidas no ML de 2025 (vortex.fato_venda_d2c, data da NOTA)
+   evento = premissas abaixo (2025, ML) - editaveis na aba
    faixa  = +-1,28 desvio dos erros diarios dos ultimos 28 dias (80% de confianca) */
 const MKT_EVENTOS = [
   {id: 'ss', nome: '11.11 (Dia dos Solteiros)', de: '-11-11', ate: '-11-13', mult: 1.55,
    fonte: '2025: 11 a 13/11 venderam 55% acima da média de novembro'},
-  {id: 'bf', nome: 'Semana da Black Friday', de: '-11-23', ate: '-11-27', mult: 1.25,
-   fonte: '2025: semana da Black Friday (24 a 28/11) +25% sobre a média de novembro'},
+  {id: 'bf', nome: 'Black Friday (semana + Cyber Monday)', de: '-11-23', ate: '-11-30', bf: true, mult: 1.25,
+   fonte: '2025: semana da Black Friday (24 a 28/11) +25% sobre a média de novembro · a data muda todo ano (4ª sexta de novembro)'},
+  {id: 'dd', nome: '12.12', de: '-12-10', ate: '-12-12', mult: 1.2,
+   fonte: '2025: 10 a 12/12 venderam ~20% acima dos dias comuns de dezembro (base pequena: o ML era ~R$ 40 mil/mês)'},
   {id: 'nt', nome: 'Natal: fim do prazo de entrega', de: '-12-20', ate: '-12-31', mult: 0.15,
    fonte: '2025: 20 a 31/12 caíram ~85% — pela data da nota; pode ser pausa de faturamento, ajuste se o Full seguiu vendendo'}
 ];
+/* janela do evento no ano: Black Friday = 4a sexta de novembro, da segunda anterior a Cyber Monday (03/12/2026) */
+function mkEvJan(e, ano){
+  if(!e.bf) return [ano + e.de, ano + e.ate];
+  const d1 = new Date(+ano, 10, 1, 12), sexta = 1 + ((5 - d1.getDay() + 7) % 7) + 21;
+  const bf = ano + '-11-' + String(sexta).padStart(2, '0');
+  return [mkDia(bf, -4), mkDia(bf, 3)];
+}
+function mkEvTxt(e, ano){ const j = mkEvJan(e, ano); return j[0].slice(8, 10) + '/' + j[0].slice(5, 7) + ' a ' + j[1].slice(8, 10) + '/' + j[1].slice(5, 7); }
+/* notas do ERP por dia (todas as origens) e pedidos ainda sem nota */
+function mkNotaDia(){
+  const N = {}; (MKT.d.erp_dia || []).forEach(x => N[x[0]] = (N[x[0]] || 0) + (+x[3] || 0)); return N;
+}
 function mkProjCalc(){
   const d = MKT.d, hoje = mkHoje(), ontem = mkDia(hoje, -1), ano = hoje.slice(0, 4), mes = hoje.slice(0, 7);
-  const v = x => (d.T[x] || {}).rec || 0;
-  let b = 0; for(let i = 0; i < 28; i++) b += v(mkDia(ontem, -i)); const base = b / 28;
+  const evDe = x => { let f = 1, quem = null; MKT_EVENTOS.forEach(e => { const m = MKT.ev[e.id] != null ? MKT.ev[e.id] : e.mult;
+    const j = mkEvJan(e, x.slice(0, 4)); if(x >= j[0] && x <= j[1]){ f *= m; quem = e.nome; } }); return {f, quem}; };
+  const ped = x => (d.T[x] || {}).preco || (d.T[x] || {}).rec || 0;          /* pedidos do dia (valor pago) */
+  const v = ped;
+  /* base: so dias COMUNS (dia de evento fica fora - a Black Friday nao infla o ritmo de dezembro) */
+  let b = 0, nb = 0; for(let i = 0; i < 28; i++){ const x = mkDia(ontem, -i); if(evDe(x).quem) continue; b += v(x); nb++; } const base = nb ? b / nb : 0;
   const W = [0, 0, 0, 0, 0, 0, 0], N = [0, 0, 0, 0, 0, 0, 0]; let tot = 0;
-  for(let i = 0; i < 84; i++){ const x = mkDia(ontem, -i), w = new Date(x + 'T12:00:00').getDay(); W[w] += v(x); N[w]++; tot += v(x); }
-  const media84 = tot / 84, fdw = W.map((s2, w) => (N[w] && media84) ? (s2 / N[w]) / media84 : 1);
+  let n84 = 0; for(let i = 0; i < 84; i++){ const x = mkDia(ontem, -i), w = new Date(x + 'T12:00:00').getDay(); if(evDe(x).quem) continue; W[w] += v(x); N[w]++; tot += v(x); n84++; }
+  const media84 = tot / Math.max(1, n84), fdw = W.map((s2, w) => (N[w] && media84) ? (s2 / N[w]) / media84 : 1);
   let a14 = 0, p14 = 0; for(let i = 0; i < 14; i++){ a14 += v(mkDia(ontem, -i)); p14 += v(mkDia(ontem, -14 - i)); }
   const tendRaw = p14 ? a14 / p14 : 1, tend = Math.min(1.2, Math.max(0.85, Math.sqrt(tendRaw)));
-  const evDe = x => { let f = 1, quem = null; MKT_EVENTOS.forEach(e => { const m = MKT.ev[e.id] != null ? MKT.ev[e.id] : e.mult;
-    if(x >= ano + e.de && x <= ano + e.ate){ f *= m; quem = e.nome; } }); return {f, quem}; };
   const prev = x => { const w = new Date(x + 'T12:00:00').getDay(), e = evDe(x); return base * fdw[w] * e.f * (MKT.tend ? tend : 1); };
-  /* erro: quanto o modelo (sem evento) errou nos ultimos 28 dias */
-  const er = []; for(let i = 0; i < 28; i++){ const x = mkDia(ontem, -i), w = new Date(x + 'T12:00:00').getDay(), q = base * fdw[w]; if(q) er.push(v(x) / q - 1); }
+  const er = []; for(let i = 0; i < 28; i++){ const x = mkDia(ontem, -i), w = new Date(x + 'T12:00:00').getDay(), q = base * fdw[w]; if(q && !evDe(x).quem) er.push(v(x) / q - 1); }
   const mu = er.reduce((a, c) => a + c, 0) / Math.max(1, er.length);
   const sd = Math.sqrt(er.reduce((a, c) => a + (c - mu) * (c - mu), 0) / Math.max(1, er.length - 1));
+  const NT = mkNotaDia(), nt = x => NT[x] || 0;
+  /* pedidos ja feitos sem nota: do dia 1 - 7 ate ontem (mais velhos que isso nao viram nota) */
+  const ini7 = mkDia(mes + '-01', -7); let pend = 0, nPend = 0;
+  (d.nota_dia || []).forEach(x => { if((x[1] === 'sem_nota' || x[1] === 'nao_consultado') && x[0] >= ini7 && x[0] < hoje){ pend += +x[3] || 0; nPend += +x[2] || 0; } });
   const fim = new Date(+ano, +mes.slice(5, 7), 0).toLocaleDateString('sv');
   const dias = []; let real = 0, proj = 0;
   for(let x = mes + '-01'; x <= fim; x = mkDia(x, 1)){
-    if(x < hoje){ dias.push({x, real: v(x), proj: null}); real += v(x); }
-    else { const q = prev(x); dias.push({x, real: x === hoje ? v(x) : null, proj: q, ev: evDe(x).quem}); proj += q; }
+    if(x < hoje){ dias.push({x, real: nt(x), proj: null}); real += nt(x); }
+    else { const q = prev(x), r = x === hoje ? nt(x) : 0, pe = x === hoje ? pend : 0;
+      real += r; proj += q + pe;
+      dias.push({x, real: x === hoje ? r : null, proj: r + q + pe, ev: [evDe(x).quem, pe ? mkR(pe) + ' de pedidos já feitos sem nota' : ''].filter(Boolean).join(' · ')}); }
   }
   const nRest = dias.filter(o => o.proj != null).length;
   const faixa = 1.28 * sd * base * Math.sqrt(nRest);
   const mesAnt = (() => { const m = new Date(mes + '-01T12:00:00'); m.setMonth(m.getMonth() - 1); return m.toLocaleDateString('sv').slice(0, 7); })();
-  let tAnt = 0; d.dias.forEach(x => { if(x.slice(0, 7) === mesAnt) tAnt += v(x); });
-  return {mes, base, fdw, tendRaw, tend, real, proj, total: real + proj, faixa, nRest, dias, tAnt, mesAnt, sd};
+  let tAnt = 0; Object.keys(NT).forEach(x => { if(x.slice(0, 7) === mesAnt) tAnt += NT[x]; });
+  return {mes, base, fdw, tendRaw, tend, real, proj, total: real + proj, faixa, nRest, dias, tAnt, mesAnt, sd, pend, nPend};
 }
 function mkProjecao(){
   const P = mkProjCalc(); MKT.projCalc = P;
   const dn = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
   let h = '<div id="mkProjCard"></div>' + '<div class="kpirow">' +
-    mkKpi('Realizado até ontem', mkR(P.real), 'líquido de ' + mkNomeMes(P.mes)) +
-    mkKpi('Projeção dos ' + P.nRest + ' dias restantes', mkR(P.proj), 'a partir de hoje (o dia de hoje entra inteiro na projeção)') +
+    mkKpi('Realizado até agora', mkR(P.real), 'notas de ' + mkNomeMes(P.mes) + ' emitidas (OMIE)') +
+    mkKpi('Projeção dos ' + P.nRest + ' dias restantes', mkR(P.proj), 'ritmo de pedidos a partir de hoje + ' + mkR(P.pend) + ' de ' + mkN(P.nPend) + ' pedidos já feitos sem nota') +
     mkKpi('Fechamento projetado', mkR(P.total), 'faixa provável ' + mkR(P.total - P.faixa) + ' a ' + mkR(P.total + P.faixa) + ' (80%)', 'accent') +
     mkKpi('vs ' + mkNomeMes(P.mesAnt), mkVar(P.total, P.tAnt), mkR(P.tAnt) + ' no mês passado') + '</div>';
   h += mkCard('Projeção de ' + mkNomeMes(P.mes) + ' dia a dia', 'barras azuis = realizado · claras = projeção · faixa amarela = datas comemorativas',
     '<div style="padding:14px;height:260px"><canvas id="mkGProj"></canvas></div>');
   h += mkCard('Premissas da projeção', 'mude os multiplicadores e a projeção refaz na hora',
     '<table><tbody>' +
-    '<tr><td>Ritmo base</td><td>' + mkR(P.base) + ' por dia</td><td style="text-align:left">média do líquido dos últimos 28 dias completos</td></tr>' +
+    '<tr><td>Ritmo base</td><td>' + mkR(P.base) + ' por dia</td><td style="text-align:left">média dos pedidos (valor pago) dos últimos 28 dias completos, sem o efeito das datas comemorativas</td></tr>' +
     '<tr><td>Dia da semana</td><td>' + P.fdw.map((f, w) => dn[w] + ' ' + f.toFixed(2).replace('.', ',')).join(' · ') + '</td><td style="text-align:left">últimas 12 semanas, pela data do pedido</td></tr>' +
     '<tr><td><label><input type="checkbox" id="mkTend"' + (MKT.tend ? ' checked' : '') + '> Aplicar tendência</label></td><td>últimos 14 dias ' + mkVar(P.tendRaw, 1).replace('vs', '') + ' sobre os 14 anteriores → fator ' + P.tend.toFixed(2).replace('.', ',') + '</td><td style="text-align:left">desligada por padrão: o crescimento de set/out ainda não sabemos se continua</td></tr>' +
-    MKT_EVENTOS.map(e => '<tr><td>' + mkEsc(e.nome) + ' <small style="color:var(--muted)">(' + e.de.slice(4, 6) + '/' + e.de.slice(1, 3) + ' a ' + e.ate.slice(4, 6) + '/' + e.ate.slice(1, 3) + ')</small></td>' +
+    MKT_EVENTOS.map(e => '<tr><td>' + mkEsc(e.nome) + ' <small style="color:var(--muted)">(' + mkEvTxt(e, P.mes.slice(0, 4)) + ')</small></td>' +
       '<td>× <input id="mkEv_' + e.id + '" value="' + String(MKT.ev[e.id] != null ? MKT.ev[e.id] : e.mult).replace('.', ',') + '" style="width:60px;border:1.5px solid var(--mk-line);border-radius:8px;padding:4px 6px;text-align:right"></td>' +
       '<td style="text-align:left">' + mkEsc(e.fonte) + '</td></tr>').join('') +
     '</tbody></table>' +
-    '<div class="mk-note warn">A projeção é uma estimativa: usa só o histórico de vendas do ML. Não sabe de campanha nova, mudança de preço, Ads ou ruptura de estoque — se um produto forte zerar no Full, a venda real fica abaixo.</div>');
+    '<div class="mk-note warn">Realizado = notas emitidas (igual à Meta de Marketplace); daqui para frente = ritmo de pedidos. Pedido dos últimos dias do mês que só tiver nota em janeiro entra aqui mesmo assim. A projeção é uma estimativa: usa só o histórico de vendas do ML. Não sabe de campanha nova, mudança de preço, Ads ou ruptura de estoque — se um produto forte zerar no Full, a venda real fica abaixo.</div>');
   return h;
 }
 
@@ -21185,7 +21210,12 @@ function ttGeral(p){
   const hoje = mkHoje(), ontem = mkDia(hoje, -1), dia = x => TTK.d.D[x] || {pv: 0, lv: 0};
   /* 26/11/2026 (Igor): reembolso do TikTok e receita total tambem na Visao geral (mesma conta da DRE) */
   let rg = null, rga = null; try{ rg = ttDreCalc(p.ini, p.fim); rga = ttDreCalc(pa.ini, pa.fim); }catch(e){ console.error('tiktok: receita', e); }
-  let h = '<div class="kpirow">' +
+  /* 02/12/2026 (Igor: "Sim, troca"): saida do Bling - notas do OMIE (cat. 1.01.51) e, para pedido ainda sem nota,
+     o pedido da API do TikTok (colunas 10 e 11 do 'dia' do tiktok_pacote) */
+  const sn = (TTK.d.dia || []).filter(x => x[0] >= p.ini && x[0] <= p.fim).reduce((a, x) => (a.n += +x[10] || 0, a.v += +x[11] || 0, a), {n: 0, v: 0});
+  let h = (Math.abs(sn.v) >= 1 ? '<div class="mk-note warn">⚠ ' + mkN(sn.n) + ' pedido(s) do período ainda <b>sem nota fiscal</b> (' + mkR(sn.v) +
+      '): entram pelo valor do pedido na API do TikTok, com imposto estimado, até a nota ser emitida no OMIE. Desde 27/11/2026 as notas saem pelo OMIE (a Dobro saiu do Bling).</div>' : '') +
+    '<div class="kpirow">' +
     mkKpi('Faturamento bruto', mkR(t.bv), mkVar(t.bv, ta.bv) + ' vs período anterior<br>preço de tabela dos itens') +
     mkKpi('Descontos', mkR(t.dv), mkP(t.bv ? t.dv / t.bv : 0) + ' do bruto') +
     mkKpi('Faturamento líquido', mkR(t.lv - t.vd), mkVar(t.lv - t.vd, ta.lv - ta.vd) + ' vs período anterior<br>valor das notas, sem devoluções') +
@@ -21624,20 +21654,23 @@ try{ ttRegistrar(); }catch(e){ console.error('tiktok: registrar', e); }
 const MXP = {ev: {}, tend: {}, jan: {}, redesenha: {}};
 const MXP_EVENTOS = [
   {id: 'ss', nome: '11.11 (Dia dos Solteiros)', de: '-11-11', ate: '-11-13', ref: 1.55},
-  {id: 'bf', nome: 'Semana da Black Friday', de: '-11-23', ate: '-11-27', ref: 1.25},
+  {id: 'bf', nome: 'Black Friday (semana + Cyber Monday)', de: '-11-23', ate: '-11-30', bf: true, ref: 1.25},
+  {id: 'dd', nome: '12.12', de: '-12-10', ate: '-12-12', ref: 1.2},
   {id: 'nt', nome: 'Natal: fim do prazo de entrega', de: '-12-20', ate: '-12-31', ref: 0.15}
 ];
 /* multiplicador do evento medido no proprio canal no ano anterior: media diaria da janela / media diaria do mes */
 function mxpMedeEvento(D, e, ano){
-  const py = ano - 1, m = e.de.slice(1, 3), ini = py + '-' + m + '-01';
+  /* 03/12/2026: janela do ano (Black Friday muda de data) e a media do mes SEM os dias dos outros eventos */
+  const py = ano - 1, m = e.de.slice(1, 3), ini = py + '-' + m + '-01', J = mkEvJan(e, py);
+  const outro = x => MXP_EVENTOS.some(o => o.id !== e.id && (j => x >= j[0] && x <= j[1])(mkEvJan(o, py)));
   const fim = new Date(py, +m, 0).toLocaleDateString('sv');
   const dias = Object.keys(D).filter(x => D[x] && D[x].lv > 0).sort();
   if(!dias.length || dias[0] > ini) return {mult: e.ref, fonte: 'sem venda do canal em ' + py + ' — usa a referência medida no ML de 2025'};
   let tw = 0, nw = 0, tm = 0, nm = 0;
-  for(let x = ini; x <= fim; x = mkDia(x, 1)){ const v = (D[x] || {}).lv || 0; tm += v; nm++; if(x >= py + e.de && x <= py + e.ate){ tw += v; nw++; } }
+  for(let x = ini; x <= fim; x = mkDia(x, 1)){ const v = (D[x] || {}).lv || 0; if(x >= J[0] && x <= J[1]){ tw += v; nw++; } else if(!outro(x)){ tm += v; nm++; } }
   if(!(tm > 0) || !nw) return {mult: e.ref, fonte: 'sem venda do canal em ' + py + ' — usa a referência medida no ML de 2025'};
   const mult = Math.round((tw / nw) / (tm / nm) * 100) / 100, dif = Math.round((mult - 1) * 100);
-  return {mult, fonte: py + ': ' + e.de.slice(4, 6) + ' a ' + e.ate.slice(4, 6) + '/' + m + ' venderam ' + Math.abs(dif) + '% ' + (dif >= 0 ? 'acima' : 'abaixo') + ' da média do mês no canal'};
+  return {mult, fonte: py + ': ' + mkEvTxt(e, py) + ' venderam ' + Math.abs(dif) + '% ' + (dif >= 0 ? 'acima' : 'abaixo') + ' dos dias comuns do mês no canal'};
 }
 function mxpCalc(D, canal){
   const hoje = mkHoje(), ontem = mkDia(hoje, -1), ano = hoje.slice(0, 4), mes = hoje.slice(0, 7);
@@ -21647,23 +21680,27 @@ function mxpCalc(D, canal){
   const corte = ult < ontem ? ult : ontem;          /* ultimo dia "fechado" com nota */
   const evs = MXP_EVENTOS.map(e => Object.assign({}, e, mxpMedeEvento(D, e, +ano)));
   const mult = e => { const k = canal + '_' + e.id; return MXP.ev[k] != null ? MXP.ev[k] : e.mult; };
-  const evDe = x => { let f = 1, quem = null; const a = x.slice(0, 4); evs.forEach(e => { if(x >= a + e.de && x <= a + e.ate){ f *= mult(e); quem = e.nome; } }); return {f, quem}; };
+  const evDe = x => { let f = 1, quem = null; evs.forEach(e => { const j = mkEvJan(e, x.slice(0, 4)); if(x >= j[0] && x <= j[1]){ f *= mult(e); quem = e.nome; } }); return {f, quem}; };
   const limpo = x => { const f = evDe(x).f; return f > 0.05 ? v(x) / f : v(x); };   /* dia comum equivalente */
   const J = MXP.jan[canal] || 28;   /* janela do ritmo base: 28 dias (padrao, como no ML), 14 ou 7 */
-  let b = 0; for(let i = 0; i < J; i++) b += limpo(mkDia(corte, -i)); const base = b / J;
-  const W = [0, 0, 0, 0, 0, 0, 0], N = [0, 0, 0, 0, 0, 0, 0]; let tot = 0;
-  for(let i = 0; i < 84; i++){ const x = mkDia(corte, -i), w = new Date(x + 'T12:00:00').getDay(), q = limpo(x); W[w] += q; N[w]++; tot += q; }
-  const media84 = tot / 84, fdw = W.map((s, w) => (N[w] && media84) ? (s / N[w]) / media84 : 1);
+  /* 03/12/2026: a base e o dia da semana usam so dias COMUNS (dia de evento fica fora, como no ML) */
+  let b = 0, nb = 0; for(let i = 0; i < J; i++){ const x = mkDia(corte, -i); if(evDe(x).quem) continue; b += v(x); nb++; } const base = nb ? b / nb : 0;
+  const W = [0, 0, 0, 0, 0, 0, 0], N = [0, 0, 0, 0, 0, 0, 0]; let tot = 0, n84 = 0;
+  for(let i = 0; i < 84; i++){ const x = mkDia(corte, -i), w = new Date(x + 'T12:00:00').getDay(); if(evDe(x).quem) continue; const q = v(x); W[w] += q; N[w]++; tot += q; n84++; }
+  const media84 = tot / Math.max(1, n84), fdw = W.map((s, w) => (N[w] && media84) ? (s / N[w]) / media84 : 1);
   let a14 = 0, p14 = 0; for(let i = 0; i < 14; i++){ a14 += limpo(mkDia(corte, -i)); p14 += limpo(mkDia(corte, -14 - i)); }
   const tendRaw = p14 ? a14 / p14 : 1, tend = Math.min(1.2, Math.max(0.85, Math.sqrt(tendRaw)));
   const prev = x => { const w = new Date(x + 'T12:00:00').getDay(); return base * fdw[w] * evDe(x).f * (MXP.tend[canal] ? tend : 1); };
-  const er = []; for(let i = 0; i < J; i++){ const x = mkDia(corte, -i), w = new Date(x + 'T12:00:00').getDay(), q = base * fdw[w]; if(q) er.push(limpo(x) / q - 1); }
+  const er = []; for(let i = 0; i < J; i++){ const x = mkDia(corte, -i), w = new Date(x + 'T12:00:00').getDay(), q = base * fdw[w]; if(q && !evDe(x).quem) er.push(v(x) / q - 1); }
   const mu = er.reduce((a, c) => a + c, 0) / Math.max(1, er.length);
   const sd = Math.sqrt(er.reduce((a, c) => a + (c - mu) * (c - mu), 0) / Math.max(1, er.length - 1));
   const fim = new Date(+ano, +mes.slice(5, 7), 0).toLocaleDateString('sv');
   const dias = []; let real = 0, proj = 0;
   for(let x = mes + '-01'; x <= fim; x = mkDia(x, 1)){
     if(x <= corte){ dias.push({x, real: v(x), proj: null}); real += v(x); }
+    else if(x === hoje){   /* 03/12/2026: o que ja tem nota hoje e realizado (igual a Meta); projeta so o que falta do dia */
+      const r = v(x), q = prev(x); real += r; proj += Math.max(0, q - r);
+      dias.push({x, real: r || null, proj: Math.max(q, r), ev: evDe(x).quem}); }
     else { const q = prev(x); dias.push({x, real: x <= hoje && v(x) ? v(x) : null, proj: q, ev: evDe(x).quem}); proj += q; }
   }
   const nRest = dias.filter(o => o.proj != null).length;
@@ -21682,7 +21719,7 @@ function mxpCard(D, canal, nomeCanal, canvasId){
   const P = mxpCalc(D, canal), dn = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
   MXP['calc_' + canal] = P;
   let h = '<div id="mxpCard_' + canal + '"></div><div class="kpirow">' +
-    mkKpi('Realizado até ' + mkDD(P.corte), mkR(P.real), 'líquido das notas de ' + mkNomeMes(P.mes)) +
+    mkKpi(P.atrasado ? 'Realizado até ' + mkDD(P.corte) : 'Realizado até agora', mkR(P.real), 'líquido das notas de ' + mkNomeMes(P.mes)) +
     mkKpi('Projeção dos ' + P.nRest + ' dias restantes', mkR(P.proj), P.atrasado ? 'as notas vão só até ' + mkDD(P.corte) + ' — o resto é projetado' : 'a partir de hoje (o dia de hoje entra inteiro na projeção)') +
     mkKpi('Fechamento projetado', mkR(P.total), 'faixa provável ' + mkR(Math.max(0, P.total - P.faixa)) + ' a ' + mkR(P.total + P.faixa) + ' (80%)', 'accent') +
     mkKpi('vs ' + mkNomeMes(P.mesAnt), mkVar(P.total, P.tAnt), mkR(P.tAnt) + ' no mês passado') + '</div>';
@@ -21690,10 +21727,10 @@ function mxpCard(D, canal, nomeCanal, canvasId){
     '<div style="padding:14px;height:260px"><canvas id="' + canvasId + '"></canvas></div>');
   h += mkCard('Premissas da projeção', 'mude os multiplicadores e a projeção refaz na hora',
     '<table><tbody>' +
-    '<tr><td>Ritmo base</td><td>' + mkR(P.base) + ' por dia &nbsp;<select data-mxp="jan:' + canal + '">' + [28, 14, 7].map(n => '<option value="' + n + '"' + (P.J === n ? ' selected' : '') + '>' + n + ' dias</option>').join('') + '</select></td><td style="text-align:left">média do líquido dos ' + P.J + ' dias até ' + mkDD(P.corte) + ', sem o efeito das datas comemorativas</td></tr>' +
+    '<tr><td>Ritmo base</td><td>' + mkR(P.base) + ' por dia &nbsp;<select data-mxp="jan:' + canal + '">' + [28, 14, 7].map(n => '<option value="' + n + '"' + (P.J === n ? ' selected' : '') + '>' + n + ' dias</option>').join('') + '</select></td><td style="text-align:left">média do líquido dos dias comuns entre os ' + P.J + ' dias até ' + mkDD(P.corte) + ' (dia de data comemorativa fica fora)</td></tr>' +
     '<tr><td>Dia da semana</td><td>' + P.fdw.map((f, w) => dn[w] + ' ' + f.toFixed(2).replace('.', ',')).join(' · ') + '</td><td style="text-align:left">últimas 12 semanas, pela data da nota</td></tr>' +
     '<tr><td><label><input type="checkbox" data-mxp="tend:' + canal + '"' + (MXP.tend[canal] ? ' checked' : '') + '> Aplicar tendência</label></td><td>últimos 14 dias ' + mkVar(P.tendRaw, 1).replace('vs', '') + ' sobre os 14 anteriores → fator ' + P.tend.toFixed(2).replace('.', ',') + '</td><td style="text-align:left">desligada por padrão</td></tr>' +
-    P.evs.map(e => '<tr><td>' + mkEsc(e.nome) + ' <small style="color:var(--muted)">(' + e.de.slice(4, 6) + '/' + e.de.slice(1, 3) + ' a ' + e.ate.slice(4, 6) + '/' + e.ate.slice(1, 3) + ')</small></td>' +
+    P.evs.map(e => '<tr><td>' + mkEsc(e.nome) + ' <small style="color:var(--muted)">(' + mkEvTxt(e, P.mes.slice(0, 4)) + ')</small></td>' +
       '<td>× <input data-mxp="ev:' + canal + '_' + e.id + '" value="' + String(P.mult(e)).replace('.', ',') + '" style="width:60px;border:1.5px solid var(--mk-line);border-radius:8px;padding:4px 6px;text-align:right"></td>' +
       '<td style="text-align:left">' + mkEsc(e.fonte) + '</td></tr>').join('') +
     '</tbody></table>' +
@@ -22553,15 +22590,15 @@ function mgProjCalc(){
 function mgProj(){
   const {P, T} = mgProjCalc(), hoje = mkHoje();
   let h = '<div class="kpirow">' +
-    mkKpi('Realizado', mkR(T.real), 'líquido de ' + mkNomeMes(T.mes) + ' até ontem (TikTok e Amazon: até a última nota)') +
-    mkKpi('Projeção dos dias restantes', mkR(T.proj), 'a partir de hoje, ' + mkDD(hoje) + ' (o dia de hoje entra inteiro)') +
+    mkKpi('Realizado', mkR(T.real), 'notas de ' + mkNomeMes(T.mes) + ' até agora · igual à Meta de Marketplace') +
+    mkKpi('Projeção dos dias restantes', mkR(T.proj), 'ritmo de pedidos de hoje, ' + mkDD(hoje) + ', ao fim do mês' + (P.ml.pend ? ' + ' + mkR(P.ml.pend) + ' de pedidos do ML já feitos sem nota' : '')) +
     mkKpi('Fechamento projetado', mkR(T.total), 'faixa provável ' + mkR(Math.max(0, T.total - T.faixa)) + ' a ' + mkR(T.total + T.faixa) + ' (80%)', 'accent') +
     mkKpi('vs ' + mkNomeMes(T.mesAnt), mkVar(T.total, T.tAnt), mkR(T.tAnt) + ' no mês passado') + '</div>';
-  const lin = c => { const x = P[c], corte = c === 'ml' ? mkDia(hoje, -1) : x.corte;
+  const lin = c => { const x = P[c], corte = x.atrasado ? x.corte : hoje;
     return '<tr><td><i class="mg-dot" style="background:' + MKG_COR[c][0] + '"></i>' + MKG_NOME[c] + '</td><td>' + mkR(x.real) + '<small class="mk-sub">até ' + mkDD(corte) + (x.atrasado ? ' (notas atrasadas)' : '') + '</small></td>' +
       '<td>' + mkR(x.proj) + '<small class="mk-sub">' + x.nRest + ' dias · ' + mkR(x.base) + '/dia</small></td><td><b>' + mkR(x.total) + '</b><small class="mk-sub">' + mkR(Math.max(0, x.total - x.faixa)) + ' a ' + mkR(x.total + x.faixa) + '</small></td>' +
       '<td>' + mkP(T.total ? x.total / T.total : 0) + '</td><td>' + mkR(x.tAnt) + '</td><td>' + mkVar(x.total, x.tAnt) + '</td></tr>'; };
-  h += mkCard('Fechamento de ' + mkNomeMes(T.mes) + ' por canal', 'faturamento líquido (notas; ML: receita dos pedidos) · sem o reembolso do TikTok · cada canal com a projeção (e as premissas) da própria aba',
+  h += mkCard('Fechamento de ' + mkNomeMes(T.mes) + ' por canal', 'realizado = notas emitidas (igual à Meta) · daqui para frente = ritmo de pedidos · sem o reembolso do TikTok · cada canal com a projeção (e as premissas) da própria aba',
     '<div class="mk-scroll"><table class="mk-dre mg-proj"><thead><tr><th>Canal</th><th>Realizado</th><th>Projeção restante</th><th>Fechamento projetado</th><th>% do total</th><th>' + mkNomeMes(T.mesAnt) + '</th><th>vs mês passado</th></tr></thead><tbody>' +
     ['ml', 'tt', 'az'].map(lin).join('') +
     '<tr class="mk-tot"><td>Total</td><td>' + mkR(T.real) + '</td><td>' + mkR(T.proj) + '</td><td>' + mkR(T.total) + '<small class="mk-sub">' + mkR(Math.max(0, T.total - T.faixa)) + ' a ' + mkR(T.total + T.faixa) + '</small></td><td>100%</td><td>' + mkR(T.tAnt) + '</td><td>' + mkVar(T.total, T.tAnt) + '</td></tr>' +
@@ -22815,8 +22852,9 @@ function relRegistrar(){
   if(nav && nav.children.length && typeof buildNav === 'function'){ try{ buildNav(); }catch(e){} }
 }
 function relMeses(){
+  /* ultimos 12 meses (01/12/2026): antes era so o ano corrente - em janeiro o fechamento de dezembro sumia da lista */
   const h = new Date(), out = [];
-  for(let m = h.getMonth(); m >= 0; m--) out.push(h.getFullYear() + '-' + String(m + 1).padStart(2, '0'));
+  for(let k = 0; k < 12; k++){ const d = new Date(h.getFullYear(), h.getMonth() - k, 1); out.push(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0')); }
   return out;
 }
 async function vRelatorios(){
@@ -22876,7 +22914,7 @@ async function relEntrar(){
 }
 async function relPedir(tipo){
   if(REL.enviando[tipo]) return;
-  const mes = REL.mes || relMeses()[0];
+  const mes = REL.mes || relMesPadrao();
   if(tipo === 'email'){
     const c = (REL.d && REL.d.email) || {};
     const quem = c.liberado ? (c.para || []).concat(c.cc || []).join(', ') : 'só você (ensaio — o e-mail ainda não foi liberado)';
@@ -23088,12 +23126,15 @@ function relClique(ev){
   else if(acao === 'au_desce') relMoverAuto(val, 1);
   else if(['au_editar', 'au_liga', 'au_teste', 'au_apagar'].includes(acao)) relAcaoAuto(acao, val);
 }
+function relMesPadrao(){ const m = relMeses(); return m[1] || m[0]; }
 function relDesenhar(){
   const alvo = document.getElementById('v-relatorios'); if(!alvo) return;
   let h = '<div class="rl-hero"><span class="rl-chip">Admin</span><h2>Gerar relatórios</h2>' +
     '<p>Fechamento pelo Portal Ao Vivo (os mesmos números do Portal). Só gera quando você clicar. O fechamento oficial do dia 05 continua saindo como sempre.</p></div>';
   if(!relToken()){ alvo.innerHTML = h + relTelaLogin(); return; }
-  const meses = relMeses(); if(!REL.mes) REL.mes = meses[0];
+  /* 01/12/2026 (Igor gerou o Word de 'dezembro' sem querer): o mes que ja vem marcado e o ULTIMO FECHADO -
+     o fechamento e sempre do mes que acabou; o em andamento continua na lista para quem quiser */
+  const meses = relMeses(); if(!REL.mes) REL.mes = relMesPadrao();
   if(REL.erro) h += '<div class="rl-erro">' + relEsc(REL.erro) + '</div>';
   if(REL.msg) h += '<div class="rl-ok">' + relEsc(REL.msg) + '</div>';
   h += '<div class="rl-bar"><label for="relMes">Mês</label><select id="relMes">' +
