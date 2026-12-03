@@ -19892,6 +19892,7 @@ function mkMudou(ev){
   else if(t.id === 'mkFam') MKT.fam = t.value;
   else if(t.id === 'mkLt') MKT.lt = Math.max(0, +t.value || 0);
   else if(t.id === 'mkTend') MKT.tend = t.checked;
+  else if(t.id === 'mkRupOn') MKT.semRuptura = !t.checked;
   else if(t.id.indexOf('mkEv_') === 0) MKT.ev[t.id.slice(5)] = Math.max(0, +String(t.value).replace(',', '.') || 0);
   else if(t.id === 'mkLead') MKT.lead = Math.max(1, +t.value || 15);
   else if(t.id === 'mkRitmo') MKT.ritmo = +t.value || 30;
@@ -20214,8 +20215,8 @@ const MKT_EVENTOS = [
    fonte: '2025: semana da Black Friday (24 a 28/11) +25% sobre a média de novembro · a data muda todo ano (4ª sexta de novembro)'},
   {id: 'dd', nome: '12.12', de: '-12-12', ate: '-12-12', mult: 2.0,
    fonte: '2026: o 11.11 dobrou a venda NO DIA (R$ 32 mil × ~R$ 16 mil dos dias vizinhos); o 12.12 de 2025 não serve (o ML vendia ~R$ 1,3 mil/dia)'},
-  {id: 'nt', nome: 'Natal: fim do prazo de entrega', de: '-12-20', ate: '-12-31', mult: 0.15,
-   fonte: '2025: 20 a 31/12 caíram ~85% — pela data da nota; pode ser pausa de faturamento, ajuste se o Full seguiu vendendo'}
+  {id: 'nt', nome: 'Natal: fim do prazo de entrega', de: '-12-20', ate: '-12-31', mult: 0.35, curva: true,
+   fonte: '2025: 20 a 31/12 venderam ~68% menos que 1 a 19/12 (notas do ML, Full + próprio) — 0,35 aprovado pelo Igor em 03/12/2026'}
 ];
 /* atraso pedido -> nota no ML (OMIE), por valor, pedidos de 25/10 a 30/11/2026: dia 0, +1, +2, +3 */
 const MKT_LAG_NOTA = [0.805, 0.15, 0.035, 0.01];
@@ -20227,25 +20228,91 @@ function mkEvJan(e, ano){
   return [mkDia(bf, -4), mkDia(bf, 3)];
 }
 function mkEvTxt(e, ano){ const j = mkEvJan(e, ano); return j[0].slice(8, 10) + '/' + j[0].slice(5, 7) + ' a ' + j[1].slice(8, 10) + '/' + j[1].slice(5, 7); }
+/* CURVA DO MES DO ANO ANTERIOR (03/12/2026, Igor: "share por dia no mesmo mes do ano anterior").
+   fator(dia) = media de 7 dias (centrada) do MESMO dia no ano anterior / MEDIANA desses valores no mes do ano
+   anterior (o "dia tipico" do mes). Ou seja: so a DISTRIBUICAO do mes (o dia que vende mais, a queda do Natal);
+   o NIVEL vem do ritmo atual, que vale para o dia tipico - o ano anterior nao entra no tamanho (o ML de 2025
+   crescia rapido e era 10x menor; com a media do mes no lugar da mediana, a 1a quinzena de dez ia a x1,45).
+   A media de 7 dias tira o dia da semana (quem cuida dele e o fator atual) e o ruido. Dia de evento com
+   multiplicador (11.11, Black Friday, 12.12) fica fora da media de 7 dias; o Natal fica (ele E a curva).
+   serie(dia) = valor do dia (0 se nao vendeu). evMA(dia) = dia de evento com multiplicador. Fator entre 0,2 e 2,5.
+   Sem venda no mes do ano anterior (ou com menos de 20 dias vendendo) = sem curva. */
+function mkAnoAnt(x){ return (+x.slice(0, 4) - 1) + x.slice(4); }
+function mkCurvaAA(serie, evBase, evMA, hoje){
+  const memo = {}, mesMed = {};
+  const ma = y => { if(memo[y] != null) return memo[y]; let s = 0, n = 0;
+    for(let k = -3; k <= 3; k++){ const z = mkDia(y, k); if(evMA(z)) continue; s += serie(z) || 0; n++; }
+    return memo[y] = n ? s / n : (serie(y) || 0); };
+  const med = m => { if(mesMed[m] != null) return mesMed[m];
+    const fim = new Date(+m.slice(0, 4), +m.slice(5, 7), 0).toLocaleDateString('sv'), vs = []; let com = 0;
+    for(let y = m + '-01'; y <= fim; y = mkDia(y, 1)){ vs.push(ma(y)); if(serie(y) > 0) com++; }
+    vs.sort((a, b) => a - b); const h = vs.length >> 1, mediana = vs.length % 2 ? vs[h] : (vs[h - 1] + vs[h]) / 2;
+    return mesMed[m] = (com >= 20 && vs.length) ? mediana : 0; };
+  const mH = mkAnoAnt(hoje).slice(0, 7), base = med(mH);
+  const f = x => { const y = mkAnoAnt(x), b = med(y.slice(0, 7)); return b > 0 ? Math.min(2.5, Math.max(0.2, ma(y) / b)) : 1; };
+  return {ok: base > 0, base, f};
+}
+/* o dia cai numa data comemorativa da lista? comCurva = conta tambem as que a curva substitui (Natal) */
+function mkEhEv(lista, y, comCurva){ return lista.some(e => { if(e.curva && !comCurva) return false; const j = mkEvJan(e, y.slice(0, 4)); return y >= j[0] && y <= j[1]; }); }
+/* curva do ML (cache por dia) - o TikTok usa quando o proprio canal era pequeno demais no ano anterior */
+function mkCurvaML(){
+  if(!(typeof MKT === 'object' && MKT.d && MKT.d.erp_dia)) return null;
+  const hoje = mkHoje(); if(MKT._curva && MKT._curva.hoje === hoje) return MKT._curva.cv;
+  const AA = {}; (MKT.d.aa_dia || []).forEach(x => AA[x[0]] = +x[1] || 0);
+  const NT = mkNotaDia(), serie = y => y < '2026-01-02' ? (AA[y] || 0) : (NT[y] || 0);
+  const cv = mkCurvaAA(serie, y => mkEhEv(MKT_EVENTOS, y, true), y => mkEhEv(MKT_EVENTOS, y, false), hoje); MKT._curva = {hoje, cv}; return cv;
+}
 /* notas do ERP por dia (todas as origens) e pedidos ainda sem nota */
 function mkNotaDia(){
   const N = {}; (MKT.d.erp_dia || []).forEach(x => N[x[0]] = (N[x[0]] || 0) + (+x[3] || 0)); return N;
 }
+/* RUPTURA DO FULL NA PROJECAO (03/12/2026, Igor: plano dos 4 fatores, etapa 2 - "estoque").
+   Para cada inventario do Full: giro diario = unidades vendidas nos dias COMUNS dos ultimos 28 (sem data
+   comemorativa, como a base da projecao); preco = valor pago por unidade nos ultimos 30 dias. De hoje ao fim do mes
+   o giro anda junto com a projecao (g = projecao do dia / ritmo base - curva, dia da semana, 12.12...); quando o
+   acumulado passa do estoque (disponivel + a caminho), o que falta vira PERDA e sai da projecao do dia.
+   Nao supoe reposicao nem troca de anuncio (Igor, 03/12/2026). So o Full: venda por envio proprio sai do CD. */
+function mkRupturaFull(hoje, fim, g, ehEv){
+  const d = MKT.d, ontem = mkDia(hoje, -1), porDia = {}, lista = [];
+  const S = {}; (d.saida_dia || []).forEach(x => { const o = S[x[1]] || (S[x[1]] = {}); const c = o[x[0]] || (o[x[0]] = {u: 0, p: 0});
+    c.u += +x[2] || 0; c.p += (+x[4] || +x[3] || 0); });
+  /* 03/12/2026: o mesmo SKU tem varios anuncios no Full (catalogo + classico); quando um zera, a venda passa para o
+     outro. Por isso estoque e giro sao somados por SKU do vendedor (sem SKU = o proprio inventario). */
+  const G = {};
+  (d.estoque || []).forEach(x => {
+    const det = x[8] || {}, disp = +x[6] || 0, k = x[1] || x[0], o = G[k] || (G[k] = {inv: [], sku: x[1] || '', t: x[2], est: 0});
+    o.inv.push(x[0]); o.est += disp + (+det.transfer || 0) + (+det.inbound || 0) + (+det.in_transfer || 0);
+  });
+  Object.keys(G).forEach(k => { const x = G[k], est = x.est;
+    let un = 0, n = 0, u30 = 0, p30 = 0;
+    for(let i = 0; i < 30; i++){ const y = mkDia(ontem, -i); let cu = 0, cp = 0;
+      x.inv.forEach(iv => { const c = (S[iv] || {})[y]; if(c){ cu += c.u; cp += c.p; } });
+      u30 += cu; p30 += cp; if(i < 28 && !ehEv(y)){ un += cu; n++; } }
+    const u = n ? un / n : 0; if(!(u > 0) || !(u30 > 0)) return;
+    const pu = p30 / u30; let cum = 0, perda = 0, zera = null;
+    for(let y = hoje; y <= fim; y = mkDia(y, 1)){ const need = u * g(y), antes = cum; cum += need;
+      if(cum > est){ const falta = antes >= est ? need : cum - est, v = falta * pu; if(!zera) zera = y; porDia[y] = (porDia[y] || 0) + v; perda += v; } }
+    if(perda > 0) lista.push({inv: x.inv.join(', '), sku: x.sku, t: x.t, est, u, zera, perda, dias: u > 0 ? est / u : null});
+  });
+  lista.sort((a, b) => b.perda - a.perda);
+  return {porDia, lista, perda: lista.reduce((a, o) => a + o.perda, 0)};
+}
 function mkProjCalc(){
   const d = MKT.d, hoje = mkHoje(), ontem = mkDia(hoje, -1), ano = hoje.slice(0, 4), mes = hoje.slice(0, 7);
-  const evDe = x => { let f = 1, quem = null; MKT_EVENTOS.forEach(e => { const m = MKT.ev[e.id] != null ? MKT.ev[e.id] : e.mult;
+  const CV = mkCurvaML(), comCurva = !!(CV && CV.ok);
+  const evDe = x => { let f = 1, quem = null; MKT_EVENTOS.forEach(e => { if(e.curva && comCurva) return; const m = MKT.ev[e.id] != null ? MKT.ev[e.id] : e.mult;
     const j = mkEvJan(e, x.slice(0, 4)); if(x >= j[0] && x <= j[1]){ f *= m; quem = e.nome; } }); return {f, quem}; };
   const ped = x => (d.T[x] || {}).preco || (d.T[x] || {}).rec || 0;          /* pedidos do dia (valor pago) */
   const v = ped;
   /* base: so dias COMUNS (dia de evento fica fora - a Black Friday nao infla o ritmo de dezembro) */
-  let b = 0, nb = 0; for(let i = 0; i < 28; i++){ const x = mkDia(ontem, -i); if(evDe(x).quem) continue; b += v(x); nb++; } const base = nb ? b / nb : 0;
+  let b = 0, nb = 0; for(let i = 0; i < 28; i++){ const x = mkDia(ontem, -i); if(mkEhEv(MKT_EVENTOS, x, true)) continue; b += v(x); nb++; } const base = nb ? b / nb : 0;
   const W = [0, 0, 0, 0, 0, 0, 0], N = [0, 0, 0, 0, 0, 0, 0]; let tot = 0;
-  let n84 = 0; for(let i = 0; i < 84; i++){ const x = mkDia(ontem, -i), w = new Date(x + 'T12:00:00').getDay(); if(evDe(x).quem) continue; W[w] += v(x); N[w]++; tot += v(x); n84++; }
+  let n84 = 0; for(let i = 0; i < 84; i++){ const x = mkDia(ontem, -i), w = new Date(x + 'T12:00:00').getDay(); if(mkEhEv(MKT_EVENTOS, x, true)) continue; W[w] += v(x); N[w]++; tot += v(x); n84++; }
   const media84 = tot / Math.max(1, n84), fdw = W.map((s2, w) => (N[w] && media84) ? (s2 / N[w]) / media84 : 1);
   let a14 = 0, p14 = 0; for(let i = 0; i < 14; i++){ a14 += v(mkDia(ontem, -i)); p14 += v(mkDia(ontem, -14 - i)); }
   const tendRaw = p14 ? a14 / p14 : 1, tend = Math.min(1.2, Math.max(0.85, Math.sqrt(tendRaw)));
-  const prev = x => { const w = new Date(x + 'T12:00:00').getDay(), e = evDe(x); return base * fdw[w] * e.f * (MKT.tend ? tend : 1); };
-  const er = []; for(let i = 0; i < 28; i++){ const x = mkDia(ontem, -i), w = new Date(x + 'T12:00:00').getDay(), q = base * fdw[w]; if(q && !evDe(x).quem) er.push(v(x) / q - 1); }
+  const prev = x => { const w = new Date(x + 'T12:00:00').getDay(), e = evDe(x); return base * fdw[w] * e.f * (comCurva ? CV.f(x) : 1) * (MKT.tend ? tend : 1); };
+  const er = []; for(let i = 0; i < 28; i++){ const x = mkDia(ontem, -i), w = new Date(x + 'T12:00:00').getDay(), q = base * fdw[w]; if(q && !mkEhEv(MKT_EVENTOS, x, true)) er.push(v(x) / q - 1); }
   const mu = er.reduce((a, c) => a + c, 0) / Math.max(1, er.length);
   const sd = Math.sqrt(er.reduce((a, c) => a + (c - mu) * (c - mu), 0) / Math.max(1, er.length - 1));
   const NT = mkNotaDia(), nt = x => NT[x] || 0;
@@ -20262,10 +20329,11 @@ function mkProjCalc(){
     const rest = LAG.slice(a).reduce((s2, w) => s2 + w, 0);
     for(let k = a; k < LAG.length; k++){ const y = mkDia(x[0], k); PD[y] = (PD[y] || 0) + val * LAG[k] / rest; } } });
   const fim = new Date(+ano, +mes.slice(5, 7), 0).toLocaleDateString('sv');
+  const RU = MKT.semRuptura ? {porDia: {}, lista: [], perda: 0} : mkRupturaFull(hoje, fim, x => base > 0 ? prev(x) / base : 1, x => mkEhEv(MKT_EVENTOS, x, true));
   const dias = []; let real = 0, proj = 0;
   for(let x = mes + '-01'; x <= fim; x = mkDia(x, 1)){
     if(x < hoje){ dias.push({x, real: nt(x), proj: null}); real += nt(x); }
-    else { const q = prev(x), r = x === hoje ? nt(x) : 0, pe = PD[x] || 0;
+    else { const q = Math.max(0, prev(x) - (RU.porDia[x] || 0)), r = x === hoje ? nt(x) : 0, pe = PD[x] || 0;
       real += r; proj += q + pe;
       dias.push({x, real: x === hoje ? r : null, proj: r + q + pe, ev: [evDe(x).quem, pe ? mkR(pe) + ' de pedidos já feitos sem nota' : ''].filter(Boolean).join(' · ')}); }
   }
@@ -20273,7 +20341,31 @@ function mkProjCalc(){
   const faixa = 1.28 * sd * base * Math.sqrt(nRest);
   const mesAnt = (() => { const m = new Date(mes + '-01T12:00:00'); m.setMonth(m.getMonth() - 1); return m.toLocaleDateString('sv').slice(0, 7); })();
   let tAnt = 0; Object.keys(NT).forEach(x => { if(x.slice(0, 7) === mesAnt) tAnt += NT[x]; });
-  return {mes, base, fdw, tendRaw, tend, real, proj, total: real + proj, faixa, nRest, dias, tAnt, mesAnt, sd, pend, nPend};
+  return {mes, base, fdw, tendRaw, tend, real, proj, total: real + proj, faixa, nRest, dias, tAnt, mesAnt, sd, pend, nPend, curva: comCurva ? CV : null, rupt: RU};
+}
+/* quadro da ruptura do Full na projecao (03/12/2026) - usado na aba Mercado Livre e na Geral */
+function mkRupToggle(el){
+  MKT.semRuptura = !el.checked;
+  if(el.closest('#v-mkgeral') && typeof mgDesenhar === 'function') mgDesenhar();
+}
+function mkRupturaCard(P){
+  const R = P.rupt || {lista: [], perda: 0}, L = R.lista.slice(0, 12);
+  const chk = '<label style="font-weight:400"><input type="checkbox" id="mkRupOn" onchange="mkRupToggle(this)"' + (MKT.semRuptura ? '' : ' checked') + '> descontar a ruptura da projeção</label>';
+  if(MKT.semRuptura) return mkCard('Estoque do Full até o fim do mês', 'ruptura desligada — a projeção supõe estoque infinito', '<div class="mk-note">' + chk + '</div>');
+  if(!R.lista.length) return mkCard('Estoque do Full até o fim do mês', 'nenhum SKU zera no Full até o fim do mês no ritmo projetado', '<div class="mk-note">' + chk + '</div>');
+  return mkCard('Estoque do Full até o fim do mês: −' + mkR(R.perda) + ' na projeção', R.lista.length + ' SKU(s) zeram no Full antes do fim do mês no ritmo projetado (sem contar reposição)',
+    '<div class="mk-scroll"><table><thead><tr><th style="text-align:left">SKU</th><th style="text-align:left">Anúncio</th><th>Estoque (disp. + a caminho)</th><th>Giro/dia</th><th>Zera em</th><th>Venda que se perde</th></tr></thead><tbody>' +
+    L.map(o => '<tr><td style="text-align:left">' + mkEsc(o.sku || o.inv) + '</td><td style="text-align:left">' + mkEsc(String(o.t || '').slice(0, 60)) + '</td><td>' + mkN(o.est) + '</td><td>' + o.u.toFixed(1).replace('.', ',') + '</td><td>' + mkDD(o.zera) + '</td><td>' + mkR(o.perda) + '</td></tr>').join('') +
+    '</tbody></table></div><div class="mk-note">' + chk + ' · giro = unidades por dia nos dias comuns dos últimos 28 (sem Black Friday), acelerado pela projeção de cada dia (curva do mês, 12.12). Mandar estoque para o Full devolve essa venda — a projeção não supõe reposição nem que o cliente troque de anúncio.</div>');
+}
+/* linha "Curva do mes" das premissas (03/12/2026): fator medio dos dias que faltam, do menor ao maior */
+function mkCurvaLinha(P, fonte){
+  if(!P.curva) return '<tr><td>Curva do mês (ano anterior)</td><td>sem dado do ano anterior</td><td style="text-align:left">vale só o ritmo + dia da semana + datas</td></tr>';
+  const fs = P.dias.filter(o => o.proj != null).map(o => P.curva.f(o.x)); if(!fs.length) return '';
+  const md = fs.reduce((a, c) => a + c, 0) / fs.length, mn = Math.min.apply(null, fs), mx = Math.max.apply(null, fs);
+  const f2 = v => '×' + v.toFixed(2).replace('.', ',');
+  return '<tr><td>Curva do mês (ano anterior)</td><td>' + f2(md) + ' em média nos dias que faltam (de ' + f2(mn) + ' a ' + f2(mx) + ')</td>' +
+    '<td style="text-align:left">como o mês se distribuiu no ano anterior: cada dia = média de 7 dias em volta do mesmo dia ÷ o dia típico do mês (mediana). O tamanho vem do ritmo atual' + (fonte ? ' · curva ' + mkEsc(fonte) : '') + '. A queda do Natal sai daqui.</td></tr>';
 }
 function mkProjecao(){
   const P = mkProjCalc(); MKT.projCalc = P;
@@ -20285,12 +20377,14 @@ function mkProjecao(){
     mkKpi('vs ' + mkNomeMes(P.mesAnt), mkVar(P.total, P.tAnt), mkR(P.tAnt) + ' no mês passado') + '</div>';
   h += mkCard('Projeção de ' + mkNomeMes(P.mes) + ' dia a dia', 'barras azuis = realizado · claras = projeção · faixa amarela = datas comemorativas',
     '<div style="padding:14px;height:260px"><canvas id="mkGProj"></canvas></div>');
+  h += mkRupturaCard(P);
   h += mkCard('Premissas da projeção', 'mude os multiplicadores e a projeção refaz na hora',
     '<table><tbody>' +
     '<tr><td>Ritmo base</td><td>' + mkR(P.base) + ' por dia</td><td style="text-align:left">média dos pedidos (valor pago) dos últimos 28 dias completos, sem o efeito das datas comemorativas</td></tr>' +
     '<tr><td>Dia da semana</td><td>' + P.fdw.map((f, w) => dn[w] + ' ' + f.toFixed(2).replace('.', ',')).join(' · ') + '</td><td style="text-align:left">últimas 12 semanas, pela data do pedido</td></tr>' +
+    mkCurvaLinha(P, '') +
     '<tr><td><label><input type="checkbox" id="mkTend"' + (MKT.tend ? ' checked' : '') + '> Aplicar tendência</label></td><td>últimos 14 dias ' + mkVar(P.tendRaw, 1).replace('vs', '') + ' sobre os 14 anteriores → fator ' + P.tend.toFixed(2).replace('.', ',') + '</td><td style="text-align:left">desligada por padrão: o crescimento de set/out ainda não sabemos se continua</td></tr>' +
-    MKT_EVENTOS.map(e => '<tr><td>' + mkEsc(e.nome) + ' <small style="color:var(--muted)">(' + mkEvTxt(e, P.mes.slice(0, 4)) + ')</small></td>' +
+    MKT_EVENTOS.filter(e => !(e.curva && P.curva)).map(e => '<tr><td>' + mkEsc(e.nome) + ' <small style="color:var(--muted)">(' + mkEvTxt(e, P.mes.slice(0, 4)) + ')</small></td>' +
       '<td>× <input id="mkEv_' + e.id + '" value="' + String(MKT.ev[e.id] != null ? MKT.ev[e.id] : e.mult).replace('.', ',') + '" style="width:60px;border:1.5px solid var(--mk-line);border-radius:8px;padding:4px 6px;text-align:right"></td>' +
       '<td style="text-align:left">' + mkEsc(e.fonte) + '</td></tr>').join('') +
     '</tbody></table>' +
@@ -21667,11 +21761,12 @@ const MXP_EVENTOS = [
   {id: 'ss', nome: '11.11 (Dia dos Solteiros)', de: '-11-11', ate: '-11-13', ref: 1.55},
   {id: 'bf', nome: 'Black Friday (semana + Cyber Monday)', de: '-11-23', ate: '-11-30', bf: true, ref: 1.25},
   {id: 'dd', nome: '12.12', de: '-12-12', ate: '-12-12', ref: 2.0},
-  {id: 'nt', nome: 'Natal: fim do prazo de entrega', de: '-12-20', ate: '-12-31', ref: 0.15}
+  {id: 'nt', nome: 'Natal: fim do prazo de entrega', de: '-12-20', ate: '-12-31', ref: 0.35, fixo: true, curva: true}
 ];
 /* multiplicador do evento medido no proprio canal no ano anterior: media diaria da janela / media diaria do mes */
 function mxpMedeEvento(D, e, ano){
   /* 03/12/2026: janela do ano (Black Friday muda de data) e a media do mes SEM os dias dos outros eventos */
+  if(e.fixo) return {mult: e.ref, fonte: 'fixo nos 3 canais (Igor, 03/12/2026): no ML de 2025, 20 a 31/12 venderam ~68% menos que 1 a 19/12'};
   const py = ano - 1, m = e.de.slice(1, 3), ini = py + '-' + m + '-01', J = mkEvJan(e, py);
   const outro = x => MXP_EVENTOS.some(o => o.id !== e.id && (j => x >= j[0] && x <= j[1])(mkEvJan(o, py)));
   const fim = new Date(py, +m, 0).toLocaleDateString('sv');
@@ -21694,18 +21789,27 @@ function mxpCalc(D, canal){
   const corte = ult < ontem ? ult : ontem;          /* ultimo dia "fechado" com nota */
   const evs = MXP_EVENTOS.map(e => Object.assign({}, e, mxpMedeEvento(D, e, +ano)));
   const mult = e => { const k = canal + '_' + e.id; return MXP.ev[k] != null ? MXP.ev[k] : e.mult; };
-  const evDe = x => { let f = 1, quem = null; evs.forEach(e => { const j = mkEvJan(e, x.slice(0, 4)); if(x >= j[0] && x <= j[1]){ f *= mult(e); quem = e.nome; } }); return {f, quem}; };
+  let comCurva = false;   /* decidido depois da base - ver CURVA abaixo */
+  const evDe = x => { let f = 1, quem = null; evs.forEach(e => { if(e.curva && comCurva) return; const j = mkEvJan(e, x.slice(0, 4)); if(x >= j[0] && x <= j[1]){ f *= mult(e); quem = e.nome; } }); return {f, quem}; };
   const limpo = x => { const f = evDe(x).f; return f > 0.05 ? v(x) / f : v(x); };   /* dia comum equivalente */
   const J = MXP.jan[canal] || 28;   /* janela do ritmo base: 28 dias (padrao, como no ML), 14 ou 7 */
   /* 03/12/2026: a base e o dia da semana usam so dias COMUNS (dia de evento fica fora, como no ML) */
-  let b = 0, nb = 0; for(let i = 0; i < J; i++){ const x = mkDia(corte, -i); if(evDe(x).quem) continue; b += v(x); nb++; } const base = nb ? b / nb : 0;
+  const fora = x => mkEhEv(MXP_EVENTOS, x, true);   /* qualquer data comemorativa (Natal incluido) fica fora da base */
+  let b = 0, nb = 0; for(let i = 0; i < J; i++){ const x = mkDia(corte, -i); if(fora(x)) continue; b += v(x); nb++; } const base = nb ? b / nb : 0;
   const W = [0, 0, 0, 0, 0, 0, 0], N = [0, 0, 0, 0, 0, 0, 0]; let tot = 0, n84 = 0;
-  for(let i = 0; i < 84; i++){ const x = mkDia(corte, -i), w = new Date(x + 'T12:00:00').getDay(); if(evDe(x).quem) continue; const q = v(x); W[w] += q; N[w]++; tot += q; n84++; }
+  for(let i = 0; i < 84; i++){ const x = mkDia(corte, -i), w = new Date(x + 'T12:00:00').getDay(); if(fora(x)) continue; const q = v(x); W[w] += q; N[w]++; tot += q; n84++; }
   const media84 = tot / Math.max(1, n84), fdw = W.map((s, w) => (N[w] && media84) ? (s / N[w]) / media84 : 1);
   let a14 = 0, p14 = 0; for(let i = 0; i < 14; i++){ a14 += limpo(mkDia(corte, -i)); p14 += limpo(mkDia(corte, -14 - i)); }
   const tendRaw = p14 ? a14 / p14 : 1, tend = Math.min(1.2, Math.max(0.85, Math.sqrt(tendRaw)));
-  const prev = x => { const w = new Date(x + 'T12:00:00').getDay(); return base * fdw[w] * evDe(x).f * (MXP.tend[canal] ? tend : 1); };
-  const er = []; for(let i = 0; i < J; i++){ const x = mkDia(corte, -i), w = new Date(x + 'T12:00:00').getDay(), q = base * fdw[w]; if(q && !evDe(x).quem) er.push(v(x) / q - 1); }
+  /* CURVA DO MES DO ANO ANTERIOR (03/12/2026): a do proprio canal; se ele vendia < 20% do ritmo de hoje no ano
+     anterior (TikTok em 2025), a do Mercado Livre. Sem curva, fica o Natal x0,35. */
+  const own = mkCurvaAA(y => v(y), fora, y => mkEhEv(MXP_EVENTOS, y, false), hoje);
+  let CV = null, cvFonte = '';
+  if(own.ok && own.base >= 0.2 * base){ CV = own; cvFonte = 'do próprio canal'; }
+  else { const ml = (typeof mkCurvaML === 'function') ? mkCurvaML() : null; if(ml && ml.ok){ CV = ml; cvFonte = 'do Mercado Livre (o canal era pequeno demais no ano anterior)'; } }
+  comCurva = !!CV;
+  const prev = x => { const w = new Date(x + 'T12:00:00').getDay(); return base * fdw[w] * evDe(x).f * (CV ? CV.f(x) : 1) * (MXP.tend[canal] ? tend : 1); };
+  const er = []; for(let i = 0; i < J; i++){ const x = mkDia(corte, -i), w = new Date(x + 'T12:00:00').getDay(), q = base * fdw[w]; if(q && !fora(x)) er.push(v(x) / q - 1); }
   const mu = er.reduce((a, c) => a + c, 0) / Math.max(1, er.length);
   const sd = Math.sqrt(er.reduce((a, c) => a + (c - mu) * (c - mu), 0) / Math.max(1, er.length - 1));
   const fim = new Date(+ano, +mes.slice(5, 7), 0).toLocaleDateString('sv');
@@ -21721,7 +21825,7 @@ function mxpCalc(D, canal){
   const faixa = 1.28 * sd * base * Math.sqrt(nRest);
   const mesAnt = (() => { const m = new Date(mes + '-01T12:00:00'); m.setMonth(m.getMonth() - 1); return m.toLocaleDateString('sv').slice(0, 7); })();
   let tAnt = 0; Object.keys(D).forEach(x => { if(x.slice(0, 7) === mesAnt) tAnt += v(x); });
-  return {J, mes, base, fdw, tendRaw, tend, real, proj, total: real + proj, faixa, nRest, dias, tAnt, mesAnt, corte, atrasado: ult < ontem, evs, mult};
+  return {curva: CV, cvFonte, J, mes, base, fdw, tendRaw, tend, real, proj, total: real + proj, faixa, nRest, dias, tAnt, mesAnt, corte, atrasado: ult < ontem, evs, mult};
 }
 /* botao do cartao (vai na linha de KPIs da Visao geral) */
 function mxpBotao(attr, aberto, cor){
@@ -21743,8 +21847,9 @@ function mxpCard(D, canal, nomeCanal, canvasId){
     '<table><tbody>' +
     '<tr><td>Ritmo base</td><td>' + mkR(P.base) + ' por dia &nbsp;<select data-mxp="jan:' + canal + '">' + [28, 14, 7].map(n => '<option value="' + n + '"' + (P.J === n ? ' selected' : '') + '>' + n + ' dias</option>').join('') + '</select></td><td style="text-align:left">média do líquido dos dias comuns entre os ' + P.J + ' dias até ' + mkDD(P.corte) + ' (dia de data comemorativa fica fora)</td></tr>' +
     '<tr><td>Dia da semana</td><td>' + P.fdw.map((f, w) => dn[w] + ' ' + f.toFixed(2).replace('.', ',')).join(' · ') + '</td><td style="text-align:left">últimas 12 semanas, pela data da nota</td></tr>' +
+    mkCurvaLinha(P, P.cvFonte) +
     '<tr><td><label><input type="checkbox" data-mxp="tend:' + canal + '"' + (MXP.tend[canal] ? ' checked' : '') + '> Aplicar tendência</label></td><td>últimos 14 dias ' + mkVar(P.tendRaw, 1).replace('vs', '') + ' sobre os 14 anteriores → fator ' + P.tend.toFixed(2).replace('.', ',') + '</td><td style="text-align:left">desligada por padrão</td></tr>' +
-    P.evs.map(e => '<tr><td>' + mkEsc(e.nome) + ' <small style="color:var(--muted)">(' + mkEvTxt(e, P.mes.slice(0, 4)) + ')</small></td>' +
+    P.evs.filter(e => !(e.curva && P.curva)).map(e => '<tr><td>' + mkEsc(e.nome) + ' <small style="color:var(--muted)">(' + mkEvTxt(e, P.mes.slice(0, 4)) + ')</small></td>' +
       '<td>× <input data-mxp="ev:' + canal + '_' + e.id + '" value="' + String(P.mult(e)).replace('.', ',') + '" style="width:60px;border:1.5px solid var(--mk-line);border-radius:8px;padding:4px 6px;text-align:right"></td>' +
       '<td style="text-align:left">' + mkEsc(e.fonte) + '</td></tr>').join('') +
     '</tbody></table>' +
@@ -22619,6 +22724,7 @@ function mgProj(){
     '</tbody></table></div>');
   h += mkCard('Projeção de ' + mkNomeMes(T.mes) + ' dia a dia', 'barras cheias = realizado · claras = projeção · empilhado por canal',
     '<div style="padding:14px;height:300px"><canvas id="mgGProj"></canvas></div>');
+  try{ h += mkRupturaCard(P.ml); }catch(e){ console.error('mkgeral: ruptura', e); }
   h += '<div class="mk-note warn">A projeção soma a de cada aba: Mercado Livre (ritmo dos últimos 28 dias, dia da semana e datas comemorativas da aba Mercado Livre); TikTok Shop e Amazon (mesmo modelo, com os multiplicadores medidos no próprio canal). ' +
     'Para mudar uma premissa (janela do ritmo, tendência, multiplicador da Black Friday), abra a projeção na aba do canal — esta tela acompanha. Não sabe de campanha nova, mudança de preço, Ads ou ruptura de estoque.</div>';
   return h;
