@@ -20212,11 +20212,13 @@ const MKT_EVENTOS = [
    fonte: '2025: 11 a 13/11 venderam 55% acima da média de novembro'},
   {id: 'bf', nome: 'Black Friday (semana + Cyber Monday)', de: '-11-23', ate: '-11-30', bf: true, mult: 1.25,
    fonte: '2025: semana da Black Friday (24 a 28/11) +25% sobre a média de novembro · a data muda todo ano (4ª sexta de novembro)'},
-  {id: 'dd', nome: '12.12', de: '-12-10', ate: '-12-12', mult: 1.2,
-   fonte: '2025: 10 a 12/12 venderam ~20% acima dos dias comuns de dezembro (base pequena: o ML era ~R$ 40 mil/mês)'},
+  {id: 'dd', nome: '12.12', de: '-12-12', ate: '-12-12', mult: 2.0,
+   fonte: '2026: o 11.11 dobrou a venda NO DIA (R$ 32 mil × ~R$ 16 mil dos dias vizinhos); o 12.12 de 2025 não serve (o ML vendia ~R$ 1,3 mil/dia)'},
   {id: 'nt', nome: 'Natal: fim do prazo de entrega', de: '-12-20', ate: '-12-31', mult: 0.15,
    fonte: '2025: 20 a 31/12 caíram ~85% — pela data da nota; pode ser pausa de faturamento, ajuste se o Full seguiu vendendo'}
 ];
+/* atraso pedido -> nota no ML (OMIE), por valor, pedidos de 25/10 a 30/11/2026: dia 0, +1, +2, +3 */
+const MKT_LAG_NOTA = [0.805, 0.15, 0.035, 0.01];
 /* janela do evento no ano: Black Friday = 4a sexta de novembro, da segunda anterior a Cyber Monday (03/12/2026) */
 function mkEvJan(e, ano){
   if(!e.bf) return [ano + e.de, ano + e.ate];
@@ -20247,14 +20249,23 @@ function mkProjCalc(){
   const mu = er.reduce((a, c) => a + c, 0) / Math.max(1, er.length);
   const sd = Math.sqrt(er.reduce((a, c) => a + (c - mu) * (c - mu), 0) / Math.max(1, er.length - 1));
   const NT = mkNotaDia(), nt = x => NT[x] || 0;
-  /* pedidos ja feitos sem nota: do dia 1 - 7 ate ontem (mais velhos que isso nao viram nota) */
-  const ini7 = mkDia(mes + '-01', -7); let pend = 0, nPend = 0;
-  (d.nota_dia || []).forEach(x => { if((x[1] === 'sem_nota' || x[1] === 'nao_consultado') && x[0] >= ini7 && x[0] < hoje){ pend += +x[3] || 0; nPend += +x[2] || 0; } });
+  /* pedidos ja feitos sem nota: do dia 1 - 7 ate ontem. 03/12/2026 (Igor: "distribua entre os dias, com a media que
+     demora pra cair a nota"): cada dia de pedido vai para os dias seguintes pelo atraso medido pedido -> nota
+     (25/10 a 30/11, por valor): 80,5% no mesmo dia, 15% no dia seguinte, 3,5% em 2 dias, 1% em 3 dias. Pedido que ja
+     tem a idade a fica com o resto da curva (k >= a); mais velho que 3 dias (atrasado fora do normal) = 1/3 hoje,
+     amanha e depois. */
+  const LAG = MKT_LAG_NOTA, ini7 = mkDia(mes + '-01', -7); let pend = 0, nPend = 0; const PD = {};
+  (d.nota_dia || []).forEach(x => { if((x[1] === 'sem_nota' || x[1] === 'nao_consultado') && x[0] >= ini7 && x[0] < hoje){
+    const val = +x[3] || 0; pend += val; nPend += +x[2] || 0;
+    const a = Math.round((new Date(hoje + 'T12:00:00') - new Date(x[0] + 'T12:00:00')) / 86400000);
+    if(a >= LAG.length){ for(let k = 0; k < 3; k++){ const y = mkDia(hoje, k); PD[y] = (PD[y] || 0) + val / 3; } return; }
+    const rest = LAG.slice(a).reduce((s2, w) => s2 + w, 0);
+    for(let k = a; k < LAG.length; k++){ const y = mkDia(x[0], k); PD[y] = (PD[y] || 0) + val * LAG[k] / rest; } } });
   const fim = new Date(+ano, +mes.slice(5, 7), 0).toLocaleDateString('sv');
   const dias = []; let real = 0, proj = 0;
   for(let x = mes + '-01'; x <= fim; x = mkDia(x, 1)){
     if(x < hoje){ dias.push({x, real: nt(x), proj: null}); real += nt(x); }
-    else { const q = prev(x), r = x === hoje ? nt(x) : 0, pe = x === hoje ? pend : 0;
+    else { const q = prev(x), r = x === hoje ? nt(x) : 0, pe = PD[x] || 0;
       real += r; proj += q + pe;
       dias.push({x, real: x === hoje ? r : null, proj: r + q + pe, ev: [evDe(x).quem, pe ? mkR(pe) + ' de pedidos já feitos sem nota' : ''].filter(Boolean).join(' · ')}); }
   }
@@ -21655,7 +21666,7 @@ const MXP = {ev: {}, tend: {}, jan: {}, redesenha: {}};
 const MXP_EVENTOS = [
   {id: 'ss', nome: '11.11 (Dia dos Solteiros)', de: '-11-11', ate: '-11-13', ref: 1.55},
   {id: 'bf', nome: 'Black Friday (semana + Cyber Monday)', de: '-11-23', ate: '-11-30', bf: true, ref: 1.25},
-  {id: 'dd', nome: '12.12', de: '-12-10', ate: '-12-12', ref: 1.2},
+  {id: 'dd', nome: '12.12', de: '-12-12', ate: '-12-12', ref: 2.0},
   {id: 'nt', nome: 'Natal: fim do prazo de entrega', de: '-12-20', ate: '-12-31', ref: 0.15}
 ];
 /* multiplicador do evento medido no proprio canal no ano anterior: media diaria da janela / media diaria do mes */
@@ -21668,7 +21679,10 @@ function mxpMedeEvento(D, e, ano){
   if(!dias.length || dias[0] > ini) return {mult: e.ref, fonte: 'sem venda do canal em ' + py + ' — usa a referência medida no ML de 2025'};
   let tw = 0, nw = 0, tm = 0, nm = 0;
   for(let x = ini; x <= fim; x = mkDia(x, 1)){ const v = (D[x] || {}).lv || 0; if(x >= J[0] && x <= J[1]){ tw += v; nw++; } else if(!outro(x)){ tm += v; nm++; } }
-  if(!(tm > 0) || !nw) return {mult: e.ref, fonte: 'sem venda do canal em ' + py + ' — usa a referência medida no ML de 2025'};
+  if(!(tm > 0) || !nw) return {mult: e.ref, fonte: 'sem venda do canal em ' + py + ' — usa a referência medida no ML'};
+  /* 03/12/2026: canal pequeno demais no ano anterior (media do mes < 20% do ritmo de hoje) = medida e ruido - usa a do ML */
+  let r28 = 0; const h0 = mkHoje(); for(let i = 1; i <= 28; i++) r28 += (D[mkDia(h0, -i)] || {}).lv || 0;
+  if(tm / nm < 0.2 * r28 / 28) return {mult: e.ref, fonte: 'em ' + py + ' o canal vendia ' + mkR(tm / nm) + '/dia — pouco para medir; usa a referência do ML'};
   const mult = Math.round((tw / nw) / (tm / nm) * 100) / 100, dif = Math.round((mult - 1) * 100);
   return {mult, fonte: py + ': ' + mkEvTxt(e, py) + ' venderam ' + Math.abs(dif) + '% ' + (dif >= 0 ? 'acima' : 'abaixo') + ' dos dias comuns do mês no canal'};
 }
