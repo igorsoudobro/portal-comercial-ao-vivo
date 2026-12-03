@@ -2,6 +2,28 @@
 <html lang="pt-BR">
 <head>
 <script>
+/* ===== DONO ATUAL VE AS VENDAS ANTIGAS (03/12/2026) ===== */
+(function(){
+  let _ref = null, _map = null;
+  const norm = cn => String(cn || '').replace(/\D/g, '').replace(/^0+/, '');
+  window.donoDe = function(r){
+    try{
+      const C = (typeof CARTEIRA !== 'undefined' && Array.isArray(CARTEIRA)) ? CARTEIRA : null;
+      if(!C || !r || !r.cn) return null;
+      if(C !== _ref){ _ref = C; _map = {}; C.forEach(c => { if(c && c.cn && c.v) _map[norm(c.cn)] = c.v; }); }
+      return _map[norm(r.cn)] || null;
+    }catch(e){ return null; }
+  };
+  /* a nota e visivel se quem vendeu OU o dono atual do cliente esta no VEND_VIS */
+  window.visLin = function(r){
+    if(VEND_VIS.has(r.v)) return true;
+    const d = donoDe(r);
+    return !!(d && VEND_VIS.has(d));
+  };
+})();
+</script>
+
+<script>
 /* ===== CACHE LOCAL DOS ARQUIVOS GRANDES (07/11/2026) =====================
    O Portal baixa do SharePoint, a cada abertura, a base do ano (2,7 MB), o
    pacote da rodada (1,7 MB) e 2025 (2,5 MB). O Graph devolve antes a DATA de
@@ -3185,7 +3207,7 @@ function buildFilters(){
                                                          : !!SESSION.isAdmin;
   if(_podeBarra){
     const univ = SESSION.isAdmin ? ROWS
-               : ROWS.filter(r => !VEND_VIS || !VEND_VIS.size || VEND_VIS.has(r.v));
+               : ROWS.filter(r => !VEND_VIS || !VEND_VIS.size || visLin(r));
     const vends=['(todos)',...[...new Set(univ.map(r=>r.v))].sort()];
     const mods=['(todos)',...[...new Set(univ.map(r=>r.mo))].sort()];
     const regs=['(todos)',...[...new Set(univ.map(r=>r.reg))].filter(Boolean).sort()];
@@ -3710,7 +3732,7 @@ window.vendedoresVisiveis = function(){
    e e idempotente: refaz so quando a lista de opcoes mudaria. */
 function prepararFiltrosSupervisor(){
   if(!ehSupervisor()) return;
-  const base = ROWS.filter(r => VEND_VIS.has(r.v));
+  const base = ROWS.filter(r => visLin(r));
   const opcoes = [
     ['admVend',  base.map(r => r.v)],
     ['admMod',   base.map(r => r.mo)],
@@ -3776,9 +3798,9 @@ window.linhas = function(){
        && (r.d < FILTER.diaDe || r.d > FILTER.diaAte)) return false;
     // O recorte por vendedor vem PRIMEIRO e vale para todo nao-admin: o filtro
     // nunca amplia o que a pessoa pode ver, so recorta dentro dele.
-    if(!SESSION.isAdmin && !VEND_VIS.has(r.v)) return false;
+    if(!SESSION.isAdmin && !visLin(r)) return false;
     if(!filtra) return true;
-    if(!multiOK(FILTER.vend, r.v))  return false;
+    if(!multiOK(FILTER.vend, r.v) && (SESSION.isAdmin || !multiOK(FILTER.vend, donoDe(r))))  return false;
     if(!multiOK(FILTER.mod,  r.mo)) return false;
     if(!multiOK(FILTER.reg,  r.reg))return false;
     if(!multiOK(FILTER.uf,   r.uf)) return false;
@@ -7581,7 +7603,7 @@ window.verNaoCompraram = function(){
   const ano = {};
   ROWS.forEach(r => {
     if(!r.venda || !r.cn) return;
-    if(!SESSION.isAdmin && !VEND_VIS.has(r.v)) return;
+    if(!SESSION.isAdmin && !visLin(r)) return;
     ano[r.cn] = (ano[r.cn] || 0) + r.fat;
   });
   const arr = carteiraDoFiltro().filter(c => !compraram.has(c.cn)).map(c => {
@@ -9946,11 +9968,12 @@ function notasFiltradas(){
     const m = Dd.Mes[r[CIN.m]];
     if(!ms.has(m)) return;
     const v = Dd.Vendedor[r[CIN.v]];
-    if(!SESSION.isAdmin && !VEND_VIS.has(v)) return;
+    const _dn = donoDe({cn: Dd.CNPJ[r[CIN.cn]]});
+    if(!SESSION.isAdmin && !VEND_VIS.has(v) && !(_dn && VEND_VIS.has(_dn))) return;
     const mo = Dd.Modelo[r[CIN.mo]], ca = Dd.CanalSeg[r[CIN.ca]];
     const reg = Dd.Regiao[r[CIN.r]], uf = Dd.Estado[r[CIN.uf]];
     if(filtra){
-      if(!multiOK(FILTER.vend, v))   return;
+      if(!multiOK(FILTER.vend, v) && (SESSION.isAdmin || !multiOK(FILTER.vend, _dn)))   return;
       if(!multiOK(FILTER.mod,  mo))  return;
       if(!multiOK(FILTER.reg,  reg)) return;
       if(!multiOK(FILTER.uf,   uf))  return;
@@ -16350,7 +16373,7 @@ function anoTrocar(ano){
      propria, refeita no refresh pelo prepararFiltrosSupervisor. */
   try{
     const univ = (SESSION && SESSION.isAdmin) ? ROWS
-               : ROWS.filter(r => !VEND_VIS || !VEND_VIS.size || VEND_VIS.has(r.v));
+               : ROWS.filter(r => !VEND_VIS || !VEND_VIS.size || visLin(r));
     [['admVend', 'v'], ['admMod', 'mo'], ['admReg', 'reg'],
      ['admUf', 'uf'], ['admCanal', 'ca']].forEach(([id, f]) => {
       const s = el(id);
