@@ -19715,7 +19715,7 @@ try{ premRegistrar(); }catch(e){ console.error('premissas: registrar', e); }
 </style>
 <script>
 /* ===================== ABA MARKETPLACE (Mercado Livre) ===================== */
-const MKT = {d: null, carregando: false, erro: null, aba: 'geral', per: '30', ord: 'rec', fam: '', gs: {k: 'dias', dir: 1}, proj: false, tend: false, ev: {}, base: 'meli', lt: 5,
+const MKT = {d: null, carregando: false, erro: null, aba: 'geral', per: '30', ord: 'rec', fam: '', gs: {k: 'dias', dir: 1}, proj: false, tend: false, ev: {}, base: 'omie' /* 04/12/2026 Igor: o Portal bate com as notas do OMIE */, lt: 5,
              agrupar: false, lead: 15, ritmo: 30, mes: null, busca: '', charts: {}, patch: false};
 const MKT_ABAS = [['geral','Visão geral'],['gerencial','Tabela gerencial por SKU'],['skus','Venda por SKU'],
                   ['estoque','Estoque & ruptura'],['envios','Envios'],['margem','DRE'],['financas','Finanças'],['ads','Ads'],
@@ -20034,6 +20034,12 @@ function mkGeral(){
   const o = dia(ontem);
   const nd = Math.round((new Date(p.fim + 'T12:00:00') - new Date(p.ini + 'T12:00:00')) / 86400000) + 1;
   const bruto = t.preco + t.canc, brutoA = ta.preco + ta.canc, cup = t.preco - t.rec;
+  /* SO NOTAS (04/12/2026, Igor: "os numeros do portal precisam bater com" o relatorio do OMIE): faturamento,
+     hoje/ontem, media e o grafico vem das NOTAS pela data da nota (erp_dia). Bruto, cancelamento, pedidos e
+     unidades continuam sendo os do painel do ML (pedidos). */
+  const NT = {}; (d.erp_dia || []).forEach(x => { const o = NT[x[0]] || (NT[x[0]] = {n: 0, v: 0}); o.n += +x[2] || 0; o.v += +x[3] || 0; });
+  const ntP = (a, b) => { const r = {n: 0, v: 0}; Object.keys(NT).forEach(k => { if(k >= a && k <= b){ r.n += NT[k].n; r.v += NT[k].v; } }); return r; };
+  const nt = ntP(p.ini, p.fim), nta = ntP(pa.ini, pa.fim), ntd = x => NT[x] || {n: 0, v: 0};
   const u = d.ult_pedido ? new Date(d.ult_pedido) : null, hU = u ? u.toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'}) : '?';
   const velho = u && (Date.now() - u.getTime()) > 2 * 3600000;
   let h = '';
@@ -20041,17 +20047,17 @@ function mkGeral(){
   h += '<div class="kpirow">' +
     mkKpi('Faturamento bruto', mkR(bruto), mkVar(bruto, brutoA) + ' vs período anterior<br>preço cheio, como no painel do ML') +
     mkKpi('Cancelamento', mkR(t.canc), mkP(bruto ? t.canc / bruto : 0) + ' do bruto') +
-    mkKpi('Faturamento líquido', mkR(t.rec), mkVar(t.rec, ta.rec) + ' vs período anterior<br>preço − descontos e cupons pagos pela Dobro (' + mkR(cup) + ')', 'accent') +
-    mkKpi('Pedidos', mkN(t.ped), mkVar(t.ped, ta.ped) + ' · ' + mkN(t.q) + ' un') +
+    mkKpi('Faturamento líquido (notas)', mkR(nt.v), mkVar(nt.v, nta.v) + ' vs período anterior<br>' + mkN(nt.n) + ' notas do OMIE pela data da nota · pedidos do ML: ' + mkR(t.rec), 'accent') +
+    mkKpi('Pedidos', mkN(t.ped), mkVar(t.ped, ta.ped) + ' · ' + mkN(t.q) + ' un · pedidos do ML') +
     mkKpi('Unidades', mkN(t.q), mkVar(t.q, ta.q) + ' · ' + mkN1(t.ped ? t.q / t.ped : 0) + ' por pedido') +
-    mkKpi('Ticket médio', mkR2(t.ped ? t.rec / t.ped : 0), 'antes ' + mkR2(ta.ped ? ta.rec / ta.ped : 0)) +
+    mkKpi('Ticket médio', mkR2(nt.n ? nt.v / nt.n : 0), 'por nota · antes ' + mkR2(nta.n ? nta.v / nta.n : 0)) +
     '</div>';
   h += '<div class="mk-cmp">' +
-    mkKpi('Vendas hoje', mkR(dia(hoje).rec), mkN(dia(hoje).ped) + ' pedidos · até ' + hU +
+    mkKpi('Notas hoje', mkR(ntd(hoje).v), mkN(ntd(hoje).n) + ' notas · pedidos do ML hoje: ' + mkR(dia(hoje).rec) + ' (até ' + hU + ')' +
       (velho ? '<br><b style="color:var(--mk-warn)">⚠ o banco recebeu pedidos do ML só até ' + hU + ' (sincroniza de ~4 em 4 h)</b>' : '')) +
-    mkKpi('Vendas ontem', mkR(o.rec), mkN(o.ped) + ' pedidos · ' + mkVar(o.rec, dia(mkDia(ontem, -1)).rec) + ' vs D-1 · ' +
-      mkVar(o.rec, dia(mkDia(ontem, -7)).rec) + ' vs D-7 · ' + mkVar(o.rec, dia(mesAntD).rec) + ' vs ' + mkDD(mesAntD)) +
-    mkKpi('Média por dia', mkR(t.rec / Math.max(1, nd)), 'líquido ÷ ' + nd + ' dias do período · antes ' + mkR(ta.rec / Math.max(1, nd))) +
+    mkKpi('Notas ontem', mkR(ntd(ontem).v), mkN(ntd(ontem).n) + ' notas · ' + mkVar(ntd(ontem).v, ntd(mkDia(ontem, -1)).v) + ' vs D-1 · ' +
+      mkVar(ntd(ontem).v, ntd(mkDia(ontem, -7)).v) + ' vs D-7 · ' + mkVar(ntd(ontem).v, ntd(mesAntD).v) + ' vs ' + mkDD(mesAntD)) +
+    mkKpi('Média por dia', mkR(nt.v / Math.max(1, nd)), 'notas ÷ ' + nd + ' dias do período · antes ' + mkR(nta.v / Math.max(1, nd))) +
     '<div class="kpi" style="display:flex;flex-direction:column;justify-content:center;gap:8px"><div class="lab">Projeção do mês</div>' +
       '<button data-mk="proj" style="background:var(--mk-navy);color:#fff;border:none;border-radius:10px;padding:10px 12px;font-weight:700;cursor:pointer">' +
       (MKT.proj ? 'Fechar projeção' : '📈 Ver projeção') + '</button></div>' +
@@ -20059,7 +20065,7 @@ function mkGeral(){
   h += mkAtalhosF2(p);
   if(MKT.proj) h += mkProjecao();
   h += mkCardOmie(p);
-  h += mkCard('Faturamento líquido por dia', 'barras = líquido (preço − descontos pagos pela Dobro) · linha = média móvel de 7 dias', '<div style="padding:14px;height:280px"><canvas id="mkGDia"></canvas></div>');
+  h += mkCard('Faturamento líquido por dia', 'barras = valor das notas do OMIE pela data da nota (igual ao relatório do OMIE) · linha = média móvel de 7 dias', '<div style="padding:14px;height:280px"><canvas id="mkGDia"></canvas></div>');
   /* mapa de calor dia da semana x hora (90 dias) */
   const H = {}; let mx = 0;
   (d.hora || []).forEach(x => { H[x[0] + '|' + x[1]] = {ped: +x[2], rec: +x[3]}; mx = Math.max(mx, +x[2]); });
@@ -20832,7 +20838,8 @@ function mkGraficos(){
   const c1 = document.getElementById('mkGDia');
   if(c1){
     const p = mkPeriodo(), xs = [], ys = [], mm = [];
-    for(let x = p.ini; x <= p.fim; x = mkDia(x, 1)){ xs.push(x); ys.push((d.T[x] || {}).rec || 0); }
+    const NT = mkNotaDia();   /* 04/12/2026: notas, nao pedidos */
+    for(let x = p.ini; x <= p.fim; x = mkDia(x, 1)){ xs.push(x); ys.push(NT[x] || 0); }
     ys.forEach((v, i) => { let s = 0, n = 0; for(let j = Math.max(0, i - 6); j <= i; j++){ s += ys[j]; n++; } mm.push(s / n); });
     MKT.charts.dia = new Chart(c1, {type: 'bar', data: {labels: xs.map(mkDD), datasets: [
       {type: 'line', label: 'Média 7 dias', data: mm, borderColor: '#D8C733', backgroundColor: '#D8C733', pointRadius: 0, tension: .3, borderWidth: 2},
@@ -22320,7 +22327,7 @@ function vMkGeral(){ if(!(MKT.d && TTK.d && AMZ.d) && !MKG.carregando && !MKG.er
 function mgCanal(c, ini, fim){
   let o;
   if(c === 'ml'){
-    const b = MKT.base; MKT.base = 'meli';                 /* a Geral usa sempre a base MELI (a padrao da aba do ML) */
+    const b = MKT.base; MKT.base = 'omie';                 /* 04/12/2026 (Igor): base OMIE = notas, igual ao relatorio do OMIE */
     let T; try{ T = mkDreCalc(ini, fim).T; } finally { MKT.base = b; }
     o = {nota: T.fatLiq, reemb: null, fat: T.fatLiq, imp: T.imp, cmv: T.cmv, tax: T.tar, fr: T.env, arm: T.armaz, out: T.outras, ads: T.adsTot, amo: null, antec: T.antec, ped: T.ped};
   } else if(c === 'tt'){
@@ -22781,7 +22788,7 @@ function mgCorpo(p){
     '<div class="mk-note"><b>Faturamento líquido</b> = valor das notas, sem devoluções. <b>Receita líquida</b> = faturamento + o desconto que o TikTok pagou ao comprador e repassa à Dobro no acerto (não está na nota). ' +
     '"—" = não se aplica ao canal · "falta" = o custo existe, mas ainda não temos o dado (entra como zero no total). ' +
     'Comissões e tarifas: ML = tarifa de venda; TikTok = comissão + SFP + afiliados + taxa por item; Amazon = comissão + Amazon for All. Frete: TikTok = frete das vendas; Amazon = taxa FBA + etiqueta DBA. ' +
-    'Mercado Livre na base MELI, igual à aba dele (Ads, Full e outras cobranças vêm por mês na fatura; num período parcial entram proporcionais aos dias).</div>');
+    'Mercado Livre pelas notas do OMIE (base OMIE da aba dele) (Ads, Full e outras cobranças vêm por mês na fatura; num período parcial entram proporcionais aos dias).</div>');
   /* varios meses: resultado de cada canal por mes */
   const meses = Object.keys(mkMesesFrac(p)).sort();
   if(meses.length > 1){
