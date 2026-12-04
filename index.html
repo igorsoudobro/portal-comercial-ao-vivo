@@ -19757,6 +19757,49 @@ function mkCard(t, sub, corpo){
   return '<div class="card"><div class="card-h"><h3>' + t + '</h3>' + (sub ? '<span class="hint">' + sub + '</span>' : '') +
          '</div>' + corpo + '</div>';
 }
+/* FATURADO x VENDIDO (04/12/2026, Igor): botao ao lado do titulo do grafico diario em cada canal.
+   Faturado = notas pela data da nota; Vendido = pedidos pela data do pedido; Comparar = um dentro do outro
+   (barra clara = vendido, escura por dentro = faturado) para ver o gap de cada dia. A escolha vale para os 3 canais. */
+window.MKV = window.MKV || {modo: 'fat', draw: {}};
+const MKV_HINT = {
+  fat: 'barras = notas faturadas, pela data da nota (igual ao relatório do OMIE) · linha = média de 7 dias',
+  comp: 'barra clara = vendido (pedidos) · barra escura por dentro = faturado (notas) · passe o mouse para ver a diferença do dia'};
+function mkVendTitulo(t, vendTxt){
+  const b = (k, lab) => '<button type="button" data-vm="' + k + '" onclick="mkVendSet(this.dataset.vm)" style="border:none;border-radius:7px;padding:4px 11px;font-weight:700;font-size:12px;cursor:pointer;' +
+    (MKV.modo === k ? 'background:var(--mk-navy,#2A3E7E);color:#fff' : 'background:transparent;color:#6b7280') + '">' + lab + '</button>';
+  return t + ' <span class="mk-vtog" data-vend="' + mkEsc(vendTxt) + '" style="display:inline-flex;gap:2px;background:#eef1f7;border-radius:9px;padding:3px;margin-left:10px;vertical-align:middle">' +
+    b('fat', 'Faturado') + b('vend', 'Vendido') + b('comp', 'Faturado × Vendido') + '</span>';
+}
+function mkVendHint(vendTxt){ return MKV.modo === 'vend' ? 'barras = ' + vendTxt + ', pela data do pedido · linha = média de 7 dias' : MKV_HINT[MKV.modo]; }
+function mkVendSet(m){
+  MKV.modo = m;
+  document.querySelectorAll('.mk-vtog').forEach(el => {
+    el.querySelectorAll('button').forEach(bt => { const on = bt.dataset.vm === m;
+      bt.style.background = on ? 'var(--mk-navy,#2A3E7E)' : 'transparent'; bt.style.color = on ? '#fff' : '#6b7280'; });
+    const card = el.closest('.card'), hn = card ? card.querySelector('.card-h .hint') : null;
+    if(hn) hn.textContent = mkVendHint(el.dataset.vend || 'pedidos'); });
+  Object.values(MKV.draw).forEach(f => { try{ f(); }catch(e){ console.error('faturado x vendido', e); } });
+}
+/* desenha o grafico diario no modo escolhido; devolve o Chart */
+function mkVendChart(canvas, xs, fat, vend, cor){
+  const mm = ys => ys.map((v, i) => { let s = 0, n = 0; for(let j = Math.max(0, i - 6); j <= i; j++){ s += ys[j]; n++; } return s / n; });
+  const old = Chart.getChart ? Chart.getChart(canvas) : null; if(old) old.destroy();
+  const m = MKV.modo, lab = xs.map(mkDD);
+  let ds, tip;
+  if(m === 'comp'){
+    ds = [{label: 'Faturado (notas)', data: fat, backgroundColor: cor.fat, barPercentage: 0.5, categoryPercentage: 0.9, grouped: false, order: 1},
+          {label: 'Vendido (pedidos)', data: vend, backgroundColor: cor.claro, borderColor: cor.fat, borderWidth: 1, barPercentage: 0.9, categoryPercentage: 0.9, grouped: false, order: 2}];
+    tip = {mode: 'index', intersect: false, callbacks: {label: k => k.dataset.label + ': ' + mkR(k.raw),
+      footer: it => { const i = it[0].dataIndex, g = (vend[i] || 0) - (fat[i] || 0); return 'Vendido − faturado: ' + (g >= 0 ? '+' : '−') + mkR(Math.abs(g)); }}};
+  } else {
+    const ys = m === 'vend' ? vend : fat;
+    ds = [{type: 'line', label: 'Média 7 dias', data: mm(ys), borderColor: cor.linha, backgroundColor: cor.linha, pointRadius: 0, tension: .3, borderWidth: 2},
+          {label: m === 'vend' ? 'Vendido (pedidos)' : 'Faturado (notas)', data: ys, backgroundColor: cor.fat}];
+    tip = {callbacks: {label: k => k.dataset.label + ': ' + mkR(k.raw)}};
+  }
+  return new Chart(canvas, {type: 'bar', data: {labels: lab, datasets: ds},
+    options: {maintainAspectRatio: false, plugins: {legend: {display: true}, tooltip: tip}, scales: {y: {ticks: {callback: v => mkR(v)}}}}});
+}
 function mkKpi(lab, val, sub, cls){
   return '<div class="kpi' + (cls ? ' ' + cls : '') + '"><div class="lab">' + lab + '</div><div class="val">' + val +
          '</div>' + (sub ? '<div class="sub">' + sub + '</div>' : '') + '</div>';
@@ -20065,7 +20108,7 @@ function mkGeral(){
   h += mkAtalhosF2(p);
   if(MKT.proj) h += mkProjecao();
   h += mkCardOmie(p);
-  h += mkCard('Faturamento líquido por dia', 'barras = valor das notas do OMIE pela data da nota (igual ao relatório do OMIE) · linha = média móvel de 7 dias', '<div style="padding:14px;height:280px"><canvas id="mkGDia"></canvas></div>');
+  h += mkCard(mkVendTitulo('Faturamento líquido por dia', 'pedidos do ML (preço − descontos pagos pela Dobro)'), mkVendHint('pedidos do ML (preço − descontos pagos pela Dobro)'), '<div style="padding:14px;height:280px"><canvas id="mkGDia"></canvas></div>');
   /* mapa de calor dia da semana x hora (90 dias) */
   const H = {}; let mx = 0;
   (d.hora || []).forEach(x => { H[x[0] + '|' + x[1]] = {ped: +x[2], rec: +x[3]}; mx = Math.max(mx, +x[2]); });
@@ -20838,14 +20881,10 @@ function mkGraficos(){
   const c1 = document.getElementById('mkGDia');
   if(c1){
     const p = mkPeriodo(), xs = [], ys = [], mm = [];
-    const NT = mkNotaDia();   /* 04/12/2026: notas, nao pedidos */
-    for(let x = p.ini; x <= p.fim; x = mkDia(x, 1)){ xs.push(x); ys.push(NT[x] || 0); }
-    ys.forEach((v, i) => { let s = 0, n = 0; for(let j = Math.max(0, i - 6); j <= i; j++){ s += ys[j]; n++; } mm.push(s / n); });
-    MKT.charts.dia = new Chart(c1, {type: 'bar', data: {labels: xs.map(mkDD), datasets: [
-      {type: 'line', label: 'Média 7 dias', data: mm, borderColor: '#D8C733', backgroundColor: '#D8C733', pointRadius: 0, tension: .3, borderWidth: 2},
-      {label: 'Faturamento', data: ys, backgroundColor: '#2A3E7E'}]},
-      options: {maintainAspectRatio: false, plugins: {legend: {display: true}, tooltip: {callbacks: {label: c => c.dataset.label + ': ' + mkR(c.raw)}}},
-                scales: {y: {ticks: {callback: v => mkR(v)}}}}});
+    const NT = mkNotaDia(), vd = [];   /* 04/12/2026: faturado = notas; vendido = pedidos do ML */
+    for(let x = p.ini; x <= p.fim; x = mkDia(x, 1)){ xs.push(x); ys.push(NT[x] || 0); vd.push((d.T[x] || {}).rec || 0); }
+    MKV.draw.ml = () => { const c = document.getElementById('mkGDia'); if(c) MKT.charts.dia = mkVendChart(c, xs, ys, vd, {fat: '#2A3E7E', claro: 'rgba(216,199,51,.45)', linha: '#D8C733'}); };
+    MKV.draw.ml();
   }
   const cP = document.getElementById('mkGProj');
   if(cP && MKT.projCalc){
@@ -21367,7 +21406,7 @@ function ttGeral(p){
     (t.nd ? mkKpi('Devoluções', mkN(t.nd), mkR(t.vd)) : '') +
     (typeof mxpBotao === 'function' ? mxpBotao('data-tt="proj"', TTK.proj, '#111') : '') + '</div>';
   if(TTK.proj && typeof mxpCard === 'function'){ MXP.redesenha.tt = () => ttDesenhar(true); h += mxpCard(TTK.d.D, 'tt', 'TikTok Shop', 'ttGProj'); }   /* projecao (25/11/2026) */
-  h += mkCard('Faturamento líquido por dia', 'barras = valor das notas de venda · linha = média móvel de 7 dias', '<div style="padding:14px;height:260px"><canvas id="ttGDia"></canvas></div>');
+  h += mkCard(mkVendTitulo('Faturamento líquido por dia', 'pedidos da API do TikTok (pago pelo comprador)'), mkVendHint('pedidos da API do TikTok (pago pelo comprador)'), '<div style="padding:14px;height:260px"><canvas id="ttGDia"></canvas></div>');
   const mesesP = new Set(Object.keys(mkMesesFrac(p))), U = {}; let tu = 0;
   (TTK.d.uf || []).forEach(x => { if(!mesesP.has(x[0])) return; const o = U[x[1]] || (U[x[1]] = {n: 0, l: 0}); o.n += +x[2]; o.l += +x[3]; tu += +x[3]; });
   const ul = Object.entries(U).sort((a, b) => b[1].l - a[1].l).slice(0, 12);
@@ -21773,12 +21812,11 @@ function ttGraficos(p){
   if(typeof Chart === 'undefined' || !TTK.d || !p) return;
   if(TTK.proj && typeof mxpGrafico === 'function'){ const g = mxpGrafico('tt', 'ttGProj', '#111', 'rgba(254,44,85,.35)'); if(g) TTK.charts.proj = g; }
   const c = document.getElementById('ttGDia'); if(!c) return;
-  const xs = [], ys = [], mm = []; for(let x = p.ini; x <= p.fim; x = mkDia(x, 1)){ xs.push(x); ys.push((TTK.d.D[x] || {}).lv || 0); }
-  ys.forEach((v, i) => { let s = 0, n = 0; for(let j = Math.max(0, i - 6); j <= i; j++){ s += ys[j]; n++; } mm.push(s / n); });
-  TTK.charts.dia = new Chart(c, {type: 'bar', data: {labels: xs.map(mkDD), datasets: [
-    {type: 'line', label: 'Média 7 dias', data: mm, borderColor: '#FE2C55', backgroundColor: '#FE2C55', pointRadius: 0, tension: .3, borderWidth: 2},
-    {label: 'Líquido', data: ys, backgroundColor: '#111'}]},
-    options: {maintainAspectRatio: false, plugins: {tooltip: {callbacks: {label: k => k.dataset.label + ': ' + mkR(k.raw)}}}, scales: {y: {ticks: {callback: v => mkR(v)}}}}});
+  /* 04/12/2026: faturado = notas; vendido = pedidos de venda da API (preco cheio - desconto da Dobro - desconto do TikTok = pago) */
+  const V = {}; ((TTK.d.api || {}).ped || []).forEach(x => { if(x[1] === 'V') V[x[0]] = (V[x[0]] || 0) + (+x[4] || 0) - (+x[5] || 0) - (+x[6] || 0); });
+  const xs = [], ys = [], vd = []; for(let x = p.ini; x <= p.fim; x = mkDia(x, 1)){ xs.push(x); ys.push((TTK.d.D[x] || {}).lv || 0); vd.push(V[x] || 0); }
+  MKV.draw.tt = () => { const cc = document.getElementById('ttGDia'); if(cc) TTK.charts.dia = mkVendChart(cc, xs, ys, vd, {fat: '#111', claro: 'rgba(254,44,85,.35)', linha: '#FE2C55'}); };
+  MKV.draw.tt();
 }
 
 try{ ttRegistrar(); }catch(e){ console.error('tiktok: registrar', e); }
@@ -22011,7 +22049,7 @@ function azGeral(p){
     mkKpi('Devoluções', mkN(t.nd), mkR(t.vd) + (t.lv ? ' · ' + mkP(t.vd / t.lv) + ' do líquido' : '')) +
     (typeof mxpBotao === 'function' ? mxpBotao('data-az="proj"', AMZ.proj, '#232F3E') : '') + '</div>';
   if(AMZ.proj && typeof mxpCard === 'function'){ MXP.redesenha.az = () => azDesenhar(true); h += mxpCard(AMZ.d.D, 'az', 'Amazon 3P', 'azGProj'); }   /* projecao (25/11/2026) */
-  h += mkCard('Faturamento líquido 3P por dia', 'barras = valor das notas de venda · linha = média móvel de 7 dias', '<div style="padding:14px;height:260px"><canvas id="azGDia"></canvas></div>');
+  h += mkCard(mkVendTitulo('Faturamento líquido 3P por dia', 'pedidos da API da Amazon (total do pedido)'), mkVendHint('pedidos da API da Amazon (total do pedido)'), '<div style="padding:14px;height:260px"><canvas id="azGDia"></canvas></div>');
   /* por mes: 3P (FBA x DBA) x 1P x remessas ao deposito FBA */
   const M = {}; Object.keys(AMZ.d.D).forEach(x => { const m = x.slice(0, 7), o = M[m] || (M[m] = {lv: 0, lf: 0, pv: 0, p1: 0, rem: 0, remq: 0}); o.lv += AMZ.d.D[x].lv; o.lf += AMZ.d.D[x].lf; o.pv += AMZ.d.D[x].pv; });
   (AMZ.d.remessa || []).forEach(x => { const o = M[x[0]] || (M[x[0]] = {lv: 0, lf: 0, pv: 0, p1: 0, rem: 0, remq: 0}); o.rem = +x[2]; o.remq = +x[3]; });
@@ -22250,12 +22288,11 @@ function azGraficos(p){
   if(typeof Chart === 'undefined' || !AMZ.d || !p) return;
   if(AMZ.proj && typeof mxpGrafico === 'function'){ const g = mxpGrafico('az', 'azGProj', '#232F3E', 'rgba(255,153,0,.4)'); if(g) AMZ.charts.proj = g; }
   const c = document.getElementById('azGDia'); if(!c) return;
-  const xs = [], ys = [], mm = []; for(let x = p.ini; x <= p.fim; x = mkDia(x, 1)){ xs.push(x); ys.push((AMZ.d.D[x] || {}).lv || 0); }
-  ys.forEach((v, i) => { let s = 0, n = 0; for(let j = Math.max(0, i - 6); j <= i; j++){ s += ys[j]; n++; } mm.push(s / n); });
-  AMZ.charts.dia = new Chart(c, {type: 'bar', data: {labels: xs.map(mkDD), datasets: [
-    {type: 'line', label: 'Média 7 dias', data: mm, borderColor: '#FF9900', backgroundColor: '#FF9900', pointRadius: 0, tension: .3, borderWidth: 2},
-    {label: 'Líquido', data: ys, backgroundColor: '#232F3E'}]},
-    options: {maintainAspectRatio: false, plugins: {tooltip: {callbacks: {label: k => k.dataset.label + ': ' + mkR(k.raw)}}}, scales: {y: {ticks: {callback: v => mkR(v)}}}}});
+  /* 04/12/2026: faturado = notas; vendido = pedidos da API (total do pedido, FBA + DBA) */
+  const V = {}; ((AMZ.d.api || {}).ped || []).forEach(x => V[x[0]] = (V[x[0]] || 0) + (+x[3] || 0));
+  const xs = [], ys = [], vd = []; for(let x = p.ini; x <= p.fim; x = mkDia(x, 1)){ xs.push(x); ys.push((AMZ.d.D[x] || {}).lv || 0); vd.push(V[x] || 0); }
+  MKV.draw.az = () => { const cc = document.getElementById('azGDia'); if(cc) AMZ.charts.dia = mkVendChart(cc, xs, ys, vd, {fat: '#232F3E', claro: 'rgba(255,153,0,.4)', linha: '#FF9900'}); };
+  MKV.draw.az();
 }
 
 try{ azRegistrar(); }catch(e){ console.error('amazon: registrar', e); }
