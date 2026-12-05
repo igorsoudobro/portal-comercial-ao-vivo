@@ -20406,8 +20406,12 @@ function mkProjCalc(){
   for(let x = mes + '-01'; x <= fim; x = mkDia(x, 1)){
     if(x < hoje){ dias.push({x, real: nt(x), proj: null}); real += nt(x); }
     else { const q = Math.max(0, prev(x) - (RU.porDia[x] || 0)), r = x === hoje ? nt(x) : 0, pe = PD[x] || 0;
-      real += r; proj += q + pe;
-      dias.push({x, real: x === hoje ? r : null, proj: r + q + pe, ev: [evDe(x).quem, pe ? mkR(pe) + ' de pedidos já feitos sem nota' : ''].filter(Boolean).join(' · ')}); }
+      /* 05/12/2026 (Igor, "Pode ajustar"): HOJE = o MAIOR entre as notas ja emitidas e o esperado (pedidos do dia +
+         pedidos sem nota que caem hoje), igual ao TikTok/Amazon. Somar contava 2x: a nota de hoje e quase toda de
+         pedido antigo, o mesmo que ja estava em "sem nota" (sabado 05/12: 4.475 + 5.925 + 13.338 = 23.740). */
+      const esp = q + pe, falta = Math.max(0, esp - r);
+      real += r; proj += falta;
+      dias.push({x, real: x === hoje ? r : null, proj: r + falta, ev: [evDe(x).quem, pe ? mkR(pe) + ' de pedidos já feitos sem nota' : ''].filter(Boolean).join(' · ')}); }
   }
   const nRest = dias.filter(o => o.proj != null).length;
   const faixa = 1.28 * sd * base * Math.sqrt(nRest);
