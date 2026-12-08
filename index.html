@@ -23341,7 +23341,7 @@ body.mgo-aberto{overflow:hidden}
 
 <script>
 /* ===================== ABA PEDIDOS (B2B + Marketplace) - 08/12/2026 ===================== */
-const PED = {d: null, carregando: null, erro: null, aba: 'b2b', sit: 'aberto', busca: '', vend: '', redesenha: {}, patch: false};
+const PED = {d: null, carregando: null, erro: null, aba: 'b2b', sit: 'aberto', busca: '', vend: '', redesenha: {}, patch: false, mb: {}, mf: {}};
 const PED_ETAPAS = ['Pedido', 'Faturado', 'Separação', 'Expedido', 'Em trânsito', 'Entregue'];
 const PED_MKT_NOME = {tt: 'TikTok Shop', az: 'Amazon (DBA)', ce: 'Centauro'};
 const PED_MKT_FASES = [['lib', 'Aguardando separação'], ['sep', 'Em separação'], ['emb', 'Pronto p/ coleta'], ['desp', 'Despachado'], ['ent', 'Entregue'], ['rup', 'Sem estoque'], ['prob', 'Extravio / avaria / devolvido']];
@@ -23377,10 +23377,13 @@ function pedRegistrar(){
 function pedPreparar(d){
   const B = ((d.b2b || {}).pedidos || []).map(x => ({num: x[0], cr: x[1], cli: x[2] || '', cn: x[3] || '', v: x[4] || '', cat: x[5] || '', val: +x[6] || 0,
     fat: x[7], canc: !!x[8], nf: x[9], uf: x[10] || '', cid: x[11] || '', est: x[12], rup: !!x[13], chg: x[14], pick: x[15], pack: x[16], exp: x[17],
-    usa: x[18], prev: x[19], ent: x[20], ev: x[21], evEm: x[22], atr: x[23], tr: x[24] || '', qtd: +x[25] || 0, temEst: !!x[26]}));
+    usa: x[18], prev: x[19], ent: x[20], ev: x[21], evEm: x[22], atr: x[23], tr: x[24] || '', qtd: +x[25] || 0, temEst: !!x[26], it: x[27] || []}));
+  B.forEach((p, i) => p.i = i);
   B.forEach(pedEtapa);
   pedJuntoComVenda(B);
-  const M = ((d.mkt || {}).pedidos || []).map(x => ({c: x[0], dia: x[1], st: x[2] || '', pip: x[3] || '', lib: x[4], desp: x[5], ent: x[6], canc: x[7], nf: x[8], val: +x[9] || 0, tr: x[10] || '', trk: x[11]}));
+  const M = ((d.mkt || {}).pedidos || []).map(x => ({c: x[0], dia: x[1], st: x[2] || '', pip: x[3] || '', lib: x[4], desp: x[5], ent: x[6], canc: x[7], nf: x[8], val: +x[9] || 0, tr: x[10] || '', trk: x[11],
+    it: x[12] || [], dest: x[13] || '', dcid: x[14] || '', duf: x[15] || '', dbai: x[16] || '', dcep: x[17] || '', ext: x[18] || '', rastro: x[19] || ''}));
+  M.forEach((m, i) => m.i = i);
   M.forEach(pedMktFase);
   return {B, M, b2b: d.b2b || {}, mkt: d.mkt || {}};
 }
@@ -23520,15 +23523,15 @@ function pedB2b(){
   const linhas = F.slice(0, MAX).map(p => {
     const sit = PED_SIT[p.s];
     const prev = p.e === 5 ? (p.dt[5] ? 'entregue ' + pedDM(p.dt[5]) : 'entregue') : (p.prev ? 'previsão ' + pedDM(p.prev) : '');
-    return '<tr><td><b>' + mkEsc(p.num) + '</b><div class="pd-s">' + pedDM(p.cr) + (p.nf ? ' · NF ' + mkEsc(String(p.nf).replace(/^0+/, '')) : '') + '</div></td>' +
+    return '<tr class="pd-clic" onclick="pedAbrir(\'b\',' + p.i + ')" title="Clique para ver os itens do pedido"><td><b>' + mkEsc(p.num) + '</b><div class="pd-s">' + pedDM(p.cr) + (p.nf ? ' · NF ' + mkEsc(String(p.nf).replace(/^0+/, '')) : '') + '</div></td>' +
       '<td><b>' + mkEsc(p.cli) + '</b><div class="pd-s">' + mkEsc(p.cid) + (p.cat && !/Vendas/i.test(p.cat) ? ' · ' + mkEsc(p.cat) : '') + (p.junto ? ' · <b>vai junto com o pedido ' + mkEsc(p.junto) + '</b>' : '') + '</div></td>' +
       '<td>' + mkEsc(p.v) + (p.dono && p.dono !== p.v ? '<div class="pd-s">carteira: ' + mkEsc(p.dono) + '</div>' : '') + '</td>' +
       '<td class="num">' + mkR(p.val) + '</td><td>' + pedLinha(p) + '</td>' +
       '<td><span class="mk-chip ' + sit[1] + '">' + sit[0] + '</span><div class="pd-s">' + prev + '</div></td>' +
       '<td><div class="pd-ev">' + mkEsc(p.ev || (p.tr ? p.tr : (p.e <= 1 ? 'sem transportadora no rastreio' : ''))) + '</div><div class="pd-s">' + (p.evEm ? pedDH(p.evEm) : '') + (p.tr && p.ev ? ' · ' + mkEsc(p.tr) : '') + '</div></td></tr>';
   }).join('');
-  h += mkCard('Pedidos', F.length + ' pedido' + (F.length === 1 ? '' : 's') + (F.length > MAX ? ' · mostrando os ' + MAX + ' primeiros' : '') + ' · alertas primeiro',
-    filt + '<div class="mk-scroll"><table class="pd-tab"><thead><tr><th>Pedido</th><th>Cliente</th><th>Vendedor</th><th>Valor</th><th>Linha do tempo</th><th>Situação</th><th>Último evento</th></tr></thead><tbody>' +
+  h += mkCard('Pedidos', F.length + ' pedido' + (F.length === 1 ? '' : 's') + (F.length > MAX ? ' · mostrando os ' + MAX + ' primeiros' : '') + ' · alertas primeiro · clique no pedido para ver os itens',
+    filt + '<div class="mk-scroll"><table class="pd-tab"><thead><tr><th>Pedido</th><th>Cliente</th><th>Vendedor</th><th class="num">Valor</th><th>Linha do tempo</th><th>Situação</th><th>Último evento</th></tr></thead><tbody>' +
     (linhas || '<tr><td colspan="7" class="pd-vazio">Nenhum pedido neste filtro.</td></tr>') + '</tbody></table></div>');
   h += '<div class="mk-note">Fontes: <b>OMIE</b> (pedido e nota, no dia) · <b>Estoca</b> (separação no armazém; a carga do B2B chega 1 vez por dia, com uns 2 dias de atraso — dados até ' +
     pedDH(PED.d.b2b.estoca_ult_pedido) + ') · <b>USALOG</b> (coleta, trânsito e entrega, no dia). Cerca de 40% dos pedidos B2B não passam pela Estoca: neles a separação aparece como “—”. ' +
@@ -23571,7 +23574,7 @@ function pedMktResumo(c){
   return {L, ab, cont, rup: ab.filter(m => m.f === 'rup').length, parados: ab.filter(m => m.parado), med: hs.length ? hs[Math.floor(hs.length / 2)] : null, n: L.length};
 }
 function pedHoras(h){ return h == null ? '—' : (h < 48 ? mkN1(h) + ' h' : mkN1(h / 24) + ' dias'); }
-function pedMktCorpo(c, compacto){
+function pedMktCorpo(c){
   const r = pedMktResumo(c);
   let h = '<div class="kpirow kpi-mini">' +
     mkKpi('Em aberto agora', mkN(r.ab.length), 'ainda não despachados', 'accent') +
@@ -23579,12 +23582,78 @@ function pedMktCorpo(c, compacto){
     mkKpi('Sem estoque', mkN(r.rup), 'a Estoca não tem o produto', r.rup ? 'alerta' : '') +
     mkKpi('Liberação → despacho', pedHoras(r.med), 'mediana, 30 dias · ' + mkN(r.n) + ' pedidos') + '</div>';
   h += '<div class="pd-funil">' + PED_MKT_FASES.map(f => '<div class="pd-f' + (f[0] === 'rup' || f[0] === 'prob' ? (r.cont[f[0]] ? ' ruim' : '') : f[0] === 'ent' ? ' ok' : '') + '"><b>' + mkN(r.cont[f[0]]) + '</b><span>' + f[1] + '</span></div>').join('') + '</div>';
-  const at = r.ab.filter(m => m.f === 'rup' || m.parado).sort((a, b) => (a.lib || a.dia) < (b.lib || b.dia) ? -1 : 1);
-  if(at.length && !compacto) h += '<div class="mk-scroll"><table class="pd-tab"><thead><tr><th>Pedido de</th><th>NF</th><th>Valor</th><th>Situação na Estoca</th><th>Nota liberada</th><th>Parado há</th></tr></thead><tbody>' +
-    at.slice(0, 15).map(m => '<tr><td>' + pedDM(m.dia) + '</td><td>' + mkEsc(m.nf ? String(m.nf).replace(/^0+/, '') : '—') + '</td><td class="num">' + mkR2(m.val) + '</td><td><span class="mk-chip ' + (m.f === 'rup' ? 'dn' : 'wa') + '">' +
-      ((PED_MKT_FASES.find(f => f[0] === m.f) || [0, m.st])[1]) + '</span></td><td>' + (m.lib ? pedDH(m.lib) : '—') + '</td><td>' + pedHoras(pedDias(m.lib || (m.dia + ' 12:00')) * 24) + '</td></tr>').join('') +
-    '</tbody></table></div>';
+  /* lista: alertas (parado / sem estoque) primeiro, depois em aberto, depois o resto dos 30 dias */
+  const filtro = PED.mf[c] || 'aberto', q = (PED.mb[c] || '').trim().toLowerCase();
+  const ids = new Set(); let L = r.ab.concat(r.L).filter(m => ids.has(m.i) ? false : ids.add(m.i));
+  const nAlerta = r.ab.filter(m => m.f === 'rup' || m.parado).length;
+  if(filtro === 'alerta') L = L.filter(m => m.aberto && (m.f === 'rup' || m.parado));
+  else if(filtro === 'aberto') L = L.filter(m => m.aberto);
+  if(q) L = L.filter(m => ((m.nf || '') + ' ' + m.dest + ' ' + m.dcid + ' ' + m.ext + ' ' + m.it.map(x => x[0] + ' ' + x[1]).join(' ')).toLowerCase().indexOf(q) >= 0);
+  const peso = m => (m.aberto && (m.f === 'rup' || m.parado)) ? 0 : (m.aberto ? 1 : 2);
+  L.sort((a, b) => (peso(a) - peso(b)) || ((a.lib || a.dia) < (b.lib || b.dia) ? (peso(a) < 2 ? -1 : 1) : (peso(a) < 2 ? 1 : -1)));
+  const chip = (k, lab, n) => '<button onclick="pedMktFiltro(\'' + c + '\',\'' + k + '\')" class="' + (filtro === k ? 'on' : '') + '">' + lab + ' <span>' + n + '</span></button>';
+  h += '<div class="pd-filtros">' + chip('aberto', 'Em aberto', r.ab.length) + chip('alerta', 'Parados e sem estoque', nAlerta) + chip('todos', 'Todos (30 dias)', ids.size) +
+    '<input id="pdMB_' + c + '" placeholder="Buscar NF, cliente, cidade ou SKU" value="' + mkEsc(PED.mb[c] || '') + '" oninput="pedMktBusca(\'' + c + '\', this.value)"></div>';
+  const MAX = 200;
+  h += '<div class="mk-scroll"><table class="pd-tab"><thead><tr><th>Pedido de</th><th>NF</th><th>Cliente</th><th>Itens</th><th class="num">Valor</th><th>Situação na Estoca</th><th>Nota liberada</th><th class="num">Parado há</th></tr></thead><tbody>' +
+    (L.slice(0, MAX).map(m => { const fase = (PED_MKT_FASES.find(f => f[0] === m.f) || [0, m.f === 'canc' ? 'Cancelado' : m.st])[1];
+      const cor = m.f === 'rup' || m.f === 'prob' ? 'dn' : (m.parado ? 'wa' : (m.f === 'ent' ? 'up' : 'nt'));
+      const qtd = m.it.reduce((s, x) => s + (+x[2] || 0), 0);
+      return '<tr class="pd-clic" onclick="pedAbrir(\'m\',' + m.i + ')" title="Clique para ver o pedido"><td>' + pedDM(m.dia) + '</td><td><b>' + mkEsc(m.nf ? String(m.nf).replace(/^0+/, '') : '—') + '</b></td>' +
+        '<td class="pd-cli">' + mkEsc(m.dest || '—') + '<div class="pd-s">' + mkEsc(m.dcid) + '</div></td>' +
+        '<td class="pd-cli">' + (m.it.length ? mkEsc(m.it[0][1] || m.it[0][0]) + (m.it.length > 1 ? ' <span class="pd-s">+ ' + (m.it.length - 1) + '</span>' : '') + '<div class="pd-s">' + mkN(qtd) + ' un</div>' : '—') + '</td>' +
+        '<td class="num">' + mkR2(m.val) + '</td><td><span class="mk-chip ' + cor + '">' + fase + '</span></td>' +
+        '<td>' + (m.lib ? pedDH(m.lib) : '—') + '</td><td class="num">' + (m.aberto ? pedHoras(pedDias(m.lib || (m.dia + ' 12:00')) * 24) : '—') + '</td></tr>'; }).join('') ||
+     '<tr><td colspan="8" class="pd-vazio">Nenhum pedido neste filtro.</td></tr>') +
+    '</tbody></table></div>' + (L.length > MAX ? '<div class="mk-note">Mostrando os ' + MAX + ' primeiros de ' + L.length + '. Use a busca.</div>' : '');
   return h;
+}
+function pedMktFiltro(c, k){ PED.mf[c] = k; const f = PED.redesenha[c]; if(f) f(); }
+function pedMktBusca(c, v){
+  PED.mb[c] = v; clearTimeout(PED.tmb);
+  PED.tmb = setTimeout(() => { const f = PED.redesenha[c]; if(f) f(); const i = document.getElementById('pdMB_' + c); if(i){ i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 300);
+}
+
+/* ---------------- janela do pedido (clique na linha) ---------------- */
+function pedFechar(){ const m = document.getElementById('pdModal'); if(m) m.remove(); document.removeEventListener('keydown', pedEsc); }
+function pedEsc(e){ if(e.key === 'Escape') pedFechar(); }
+function pedAbrir(tipo, i){
+  if(!PED.d) return;
+  const p = tipo === 'b' ? PED.d.B[i] : PED.d.M[i]; if(!p) return;
+  pedFechar();
+  const lin = (a, b) => '<div class="pd-kv"><span>' + a + '</span><b>' + b + '</b></div>';
+  let cab, info, itens, tempo;
+  if(tipo === 'b'){
+    const sit = PED_SIT[p.s];
+    cab = '<div><div class="pd-m-tag">Pedido B2B</div><h3>Pedido ' + mkEsc(p.num) + (p.nf ? ' · NF ' + mkEsc(String(p.nf).replace(/^0+/, '')) : '') + '</h3>' +
+      '<div class="pd-s">' + mkEsc(p.cat) + (p.junto ? ' · vai junto com o pedido ' + mkEsc(p.junto) : '') + '</div></div><span class="mk-chip ' + sit[1] + '">' + sit[0] + '</span>';
+    info = lin('Cliente', mkEsc(p.cli)) + lin('CNPJ', mkEsc(p.cn || '—')) + lin('Entrega', mkEsc(p.cid || '—') + (p.uf && p.cid.indexOf('(' + p.uf + ')') < 0 ? ' / ' + mkEsc(p.uf) : '')) +
+      lin('Vendedor', mkEsc(p.v) + (p.dono && p.dono !== p.v ? ' <span class="pd-s">(carteira: ' + mkEsc(p.dono) + ')</span>' : '')) +
+      lin('Transportadora', mkEsc(p.tr || '—')) + lin('Previsão', p.prev ? pedDM(p.prev) : '—') + lin('Valor da nota', mkR2(p.val));
+    itens = p.it;
+    tempo = pedLinha(p) + (p.ev ? '<div class="pd-s" style="margin-top:8px">Último evento: <b>' + mkEsc(p.ev) + '</b>' + (p.evEm ? ' · ' + pedDH(p.evEm) : '') + '</div>' : '');
+  } else {
+    const fase = (PED_MKT_FASES.find(f => f[0] === p.f) || [0, p.f === 'canc' ? 'Cancelado' : p.st])[1];
+    const cor = p.f === 'rup' || p.f === 'prob' ? 'dn' : (p.parado ? 'wa' : (p.f === 'ent' ? 'up' : 'nt'));
+    cab = '<div><div class="pd-m-tag">' + PED_MKT_NOME[p.c] + '</div><h3>NF ' + mkEsc(p.nf ? String(p.nf).replace(/^0+/, '') : '—') + '</h3><div class="pd-s">pedido de ' + pedDM(p.dia) + (p.ext ? ' · ' + mkEsc(p.ext) : '') + '</div></div><span class="mk-chip ' + cor + '">' + fase + '</span>';
+    info = lin('Cliente', mkEsc(p.dest || '—')) + lin('Entrega', mkEsc(p.dcid || '—') + (p.dbai ? '<div class="pd-s">bairro ' + mkEsc(p.dbai) + '</div>' : '') + (p.dcep ? '<div class="pd-s">CEP ' + mkEsc(String(p.dcep).replace(/^(\d{5})(\d{3})$/, '$1-$2')) + '</div>' : '')) +
+      lin('Transportadora', mkEsc(p.tr || '—') + (p.rastro ? '<div class="pd-s">rastreio ' + mkEsc(p.rastro) + '</div>' : '')) + lin('Valor da nota', mkR2(p.val));
+    itens = p.it.map(x => [x[0], x[1], x[2], null, 'UN']);
+    const pt = (lab, v) => '<div class="pd-pt ' + (v ? 'ok' : '') + '"><i></i><span>' + lab + '</span><em>' + (v ? pedDH(v) : '') + '</em></div>';
+    tempo = '<div class="pd-linha">' + pt('Pedido', p.dia) + pt('Nota liberada', p.lib) + pt('Despachado', p.desp) + pt('Entregue', p.ent) + '</div>' +
+      (p.trk ? '<div class="pd-s" style="margin-top:8px">Rastreio: <b>' + mkEsc(p.trk) + '</b></div>' : '');
+  }
+  const tq = itens.reduce((s, x) => s + (+x[2] || 0), 0), tv = itens.reduce((s, x) => s + (+x[3] || 0), 0), temV = itens.some(x => x[3] != null);
+  const tab = itens.length ? '<table class="pd-tab"><thead><tr><th>SKU</th><th>Produto</th><th class="num">Qtd</th>' + (temV ? '<th class="num">Valor</th>' : '') + '</tr></thead><tbody>' +
+    itens.map(x => '<tr><td class="pd-sku">' + mkEsc(x[0]) + '</td><td>' + mkEsc(x[1]) + '</td><td class="num">' + mkN1(+x[2]) + (x[4] ? ' <span class="pd-s">' + mkEsc(String(x[4]).toLowerCase()) + '</span>' : '') + '</td>' + (temV ? '<td class="num">' + (x[3] != null ? mkR2(+x[3]) : '—') + '</td>' : '') + '</tr>').join('') +
+    '</tbody><tfoot><tr><td colspan="2">Total</td><td class="num">' + mkN1(tq) + '</td>' + (temV ? '<td class="num">' + mkR2(tv) + '</td>' : '') + '</tr></tfoot></table>'
+    : '<div class="mk-note">Os itens deste pedido ainda não chegaram.</div>';
+  const div = document.createElement('div'); div.id = 'pdModal';
+  div.innerHTML = '<div class="pd-m-fundo" onclick="pedFechar()"></div><div class="pd-m-caixa"><div class="pd-m-cab">' + cab + '<button class="pd-m-x" onclick="pedFechar()">×</button></div>' +
+    '<div class="pd-m-corpo"><div class="pd-m-info">' + info + '</div><div class="pd-m-sec">Andamento</div>' + tempo +
+    '<div class="pd-m-sec">Itens</div>' + tab + '</div></div>';
+  document.body.appendChild(div);
+  document.addEventListener('keydown', pedEsc);
 }
 /* card para as abas TikTok / Amazon / Centauro (c = tt | az | ce); redesenhar = funcao da aba */
 function pedMktCard(c, redesenhar){
@@ -23599,7 +23668,7 @@ function pedMktTabela(){
   const lin = ['tt', 'az', 'ce'].map(c => { const r = pedMktResumo(c);
     return '<tr><td><b>' + PED_MKT_NOME[c] + '</b></td><td class="num">' + mkN(r.ab.length) + '</td><td class="num' + (r.parados.length ? ' pd-ruim' : '') + '">' + mkN(r.parados.length) + '</td><td class="num' + (r.rup ? ' pd-ruim' : '') + '">' + mkN(r.rup) +
       '</td><td class="num">' + pedHoras(r.med) + '</td><td class="num">' + mkN(r.cont.ent) + '</td><td class="num">' + mkN(r.n) + '</td></tr>'; }).join('');
-  return '<div class="mk-scroll"><table class="pd-tab"><thead><tr><th>Canal</th><th>Em aberto</th><th>Parados +24 h</th><th>Sem estoque</th><th>Liberação → despacho</th><th>Entregues (30 d)</th><th>Pedidos (30 d)</th></tr></thead><tbody>' + lin + '</tbody></table></div>';
+  return '<div class="mk-scroll"><table class="pd-tab"><thead><tr><th>Canal</th><th class="num">Em aberto</th><th class="num">Parados +24 h</th><th class="num">Sem estoque</th><th class="num">Liberação → despacho</th><th class="num">Entregues (30 d)</th><th class="num">Pedidos (30 d)</th></tr></thead><tbody>' + lin + '</tbody></table></div>';
 }
 function pedMktGeralCard(redesenhar){
   if(!pedVeTudo()) return '';
@@ -23630,12 +23699,19 @@ try{ pedRegistrar(); }catch(e){ console.error('pedidos: registrar', e); }
 .pd-filtros button.on{background:#2A3E7E;color:#fff;border-color:#2A3E7E}.pd-filtros button.on span{background:rgba(255,255,255,.2)}
 .pd-filtros select,.pd-filtros input{border:1px solid #DDE2EC;border-radius:10px;padding:7px 10px;font-size:12.5px}
 .pd-filtros input{flex:1 1 220px;min-width:180px}
-table.pd-tab{width:100%;border-collapse:collapse;font-size:12.5px}
-table.pd-tab th{text-align:left;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:#7a8396;padding:9px 10px;border-bottom:1px solid #E3E7F0;background:#FAFBFD;white-space:nowrap}
-table.pd-tab td{padding:9px 10px;border-bottom:1px solid #F0F2F6;vertical-align:top}
-table.pd-tab td.num{text-align:right;white-space:nowrap}table.pd-tab td.pd-ruim{color:#C0392B;font-weight:700}
+table.pd-tab{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px;font-variant-numeric:tabular-nums}
+table.pd-tab th{text-align:left;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:#7a8396;padding:10px 12px;border-bottom:1px solid #E3E7F0;background:#FAFBFD;white-space:nowrap;font-weight:700}
+table.pd-tab td{text-align:left;padding:10px 12px;border-bottom:1px solid #F0F2F6;vertical-align:middle;line-height:1.35}
+table.pd-tab td.pd-cli{min-width:150px}
+table.pd-tab .mk-chip{white-space:nowrap}
+table.pd-tab th.num,table.pd-tab td.num{text-align:right;white-space:nowrap}
+table.pd-tab td.pd-ruim{color:#C0392B;font-weight:700}
+table.pd-tab tbody tr:nth-child(even) td{background:#FCFCFE}
+table.pd-tab tr.pd-clic{cursor:pointer}table.pd-tab tr.pd-clic:hover td{background:#EEF2FB}
+table.pd-tab tfoot td{font-weight:700;border-top:2px solid #E3E7F0;border-bottom:none;background:#FAFBFD}
 table.pd-tab .pd-s{font-size:11px;color:#7a8396;margin-top:2px}
 table.pd-tab .pd-ev{max-width:210px}
+table.pd-tab td.pd-sku{font-family:Consolas,monospace;font-size:11.5px;color:#2A3E7E;white-space:nowrap}
 .pd-vazio{text-align:center;color:#7a8396;padding:24px!important}
 .pd-linha{display:flex;gap:0;min-width:330px}
 .pd-pt{flex:1;text-align:center;position:relative;font-size:10px;color:#9aa2b3}
@@ -23648,6 +23724,25 @@ table.pd-tab .pd-ev{max-width:210px}
 .pd-pt.pul i{background:#fff;border:2px dashed #2A3E7E}.pd-pt.pul:before{background:#2A3E7E}
 .pd-pt.atual i{box-shadow:0 0 0 4px rgba(42,62,126,.15)}
 .mk-chip.wa{background:#FFF3DC;color:#B26A00}
+#pdModal{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center}
+#pdModal .pd-m-fundo{position:absolute;inset:0;background:rgba(20,28,56,.45)}
+#pdModal .pd-m-caixa{position:relative;background:#fff;border-radius:18px;width:min(760px,94vw);max-height:88vh;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(20,28,56,.35);overflow:hidden}
+#pdModal .pd-m-cab{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;padding:18px 22px;background:linear-gradient(120deg,#2A3E7E,#3A5199);color:#fff}
+#pdModal .pd-m-cab h3{margin:2px 0;font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:700}
+#pdModal .pd-m-cab .pd-s{color:rgba(255,255,255,.8);font-size:12px}
+#pdModal .pd-m-cab .mk-chip{margin-left:auto;align-self:center;display:inline-block;padding:5px 12px;border-radius:999px;font-size:12px;font-weight:800;background:#fff;color:#2A3E7E;white-space:nowrap}
+#pdModal .pd-m-cab .mk-chip.dn{background:#FDE3E0;color:#B42318}#pdModal .pd-m-cab .mk-chip.wa{background:#FFF3DC;color:#B26A00}#pdModal .pd-m-cab .mk-chip.up{background:#DDF5E6;color:#167A3E}
+#pdModal .pd-kv .pd-s{font-size:11.5px;color:#7a8396;font-weight:500}
+#pdModal .pd-m-tag{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:800;color:#FFD84D}
+#pdModal .pd-m-x{background:rgba(255,255,255,.15);border:none;color:#fff;font-size:22px;width:34px;height:34px;border-radius:10px;cursor:pointer;line-height:1}
+#pdModal .pd-m-x:hover{background:rgba(255,255,255,.3)}
+#pdModal .pd-m-corpo{padding:18px 22px 22px;overflow:auto}
+#pdModal .pd-m-info{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 22px}
+#pdModal .pd-kv > span{display:block;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:#7a8396;font-weight:700}
+#pdModal .pd-kv b{font-size:13.5px;color:#1E2E5F;font-weight:600}
+#pdModal .pd-m-sec{margin:20px 0 10px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#2A3E7E;font-weight:800;border-bottom:1px solid #E3E7F0;padding-bottom:6px}
+#pdModal .pd-linha{min-width:0}
+@media (max-width:640px){#pdModal .pd-m-info{grid-template-columns:1fr}}
 </style>
 
 <style>
