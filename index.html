@@ -19562,132 +19562,132 @@ try{ premRegistrar(); }catch(e){ console.error('premissas: registrar', e); }
 /* ===== MARKETPLACE · design (09/11/2026) =====
    Identidade Dobro: navy #2A3E7E, amarelo #D8C733, Barlow Condensed nos titulos.
    Amarelo do ML (#FFE600) so como marca do canal, nunca em numero. */
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral){--mk-navy:#2A3E7E;--mk-navy2:#1E2E5F;--mk-ml:#FFE600;--mk-line:#E6EAF3;--mk-soft:#F6F8FC;
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos){--mk-navy:#2A3E7E;--mk-navy2:#1E2E5F;--mk-ml:#FFE600;--mk-line:#E6EAF3;--mk-soft:#F6F8FC;
   --mk-pos:#1F9D6B;--mk-neg:#D9534F;--mk-warn:#C98A00;--mk-muted:#6B7490}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .mk-hero{background:linear-gradient(120deg,var(--mk-navy) 0%,var(--mk-navy2) 100%);color:#fff;border-radius:18px;
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .mk-hero{background:linear-gradient(120deg,var(--mk-navy) 0%,var(--mk-navy2) 100%);color:#fff;border-radius:18px;
   padding:20px 24px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;
   box-shadow:0 10px 30px rgba(30,46,95,.18);position:relative;overflow:hidden}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .mk-hero:after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .mk-hero:after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;
   background:radial-gradient(circle,rgba(255,230,0,.22),rgba(255,230,0,0) 70%)}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .mk-hero .mk-canal{display:inline-flex;align-items:center;gap:8px;background:var(--mk-ml);color:#2D3277;font-weight:800;
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .mk-hero .mk-canal{display:inline-flex;align-items:center;gap:8px;background:var(--mk-ml);color:#2D3277;font-weight:800;
   font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:20px}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .mk-hero h2{font-family:'Barlow Condensed',sans-serif;font-size:30px;font-weight:700;margin:6px 0 2px;letter-spacing:.01em}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .mk-hero p{margin:0;font-size:12px;opacity:.8}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .mk-hero .mk-hero-dir{display:flex;gap:10px;align-items:center;flex-wrap:wrap;position:relative;z-index:1}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .mk-hero .mk-per{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:8px 12px;font-size:12px}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .mk-hero .mk-per b{font-size:14px;display:block;font-family:'Barlow Condensed',sans-serif;letter-spacing:.02em}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .mk-hero button{background:#fff;color:var(--mk-navy);border:none;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .mk-hero button:hover{background:var(--mk-ml)}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .mk-tabs{display:flex;gap:4px;overflow-x:auto;background:#fff;border-radius:14px;padding:5px;margin:0 0 18px;
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .mk-hero h2{font-family:'Barlow Condensed',sans-serif;font-size:30px;font-weight:700;margin:6px 0 2px;letter-spacing:.01em}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .mk-hero p{margin:0;font-size:12px;opacity:.8}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .mk-hero .mk-hero-dir{display:flex;gap:10px;align-items:center;flex-wrap:wrap;position:relative;z-index:1}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .mk-hero .mk-per{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:8px 12px;font-size:12px}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .mk-hero .mk-per b{font-size:14px;display:block;font-family:'Barlow Condensed',sans-serif;letter-spacing:.02em}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .mk-hero button{background:#fff;color:var(--mk-navy);border:none;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .mk-hero button:hover{background:var(--mk-ml)}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .mk-tabs{display:flex;gap:4px;overflow-x:auto;background:#fff;border-radius:14px;padding:5px;margin:0 0 18px;
   box-shadow:0 1px 3px rgba(30,46,95,.08);scrollbar-width:none}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .mk-tabs button{flex:0 0 auto;border:none;background:transparent;color:var(--mk-muted);border-radius:10px;padding:9px 15px;
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .mk-tabs button{flex:0 0 auto;border:none;background:transparent;color:var(--mk-muted);border-radius:10px;padding:9px 15px;
   font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap;transition:.15s}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .mk-tabs button:hover{color:var(--mk-navy);background:var(--mk-soft)}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .mk-tabs button.on{background:var(--mk-navy);color:#fff;box-shadow:0 4px 12px rgba(42,62,126,.25)}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .mk-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 16px;font-size:12.5px;color:var(--mk-muted)}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .mk-bar select,:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .mk-bar input{border:1.5px solid var(--mk-line);border-radius:10px;padding:7px 11px;font-size:13px;
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .mk-tabs button:hover{color:var(--mk-navy);background:var(--mk-soft)}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .mk-tabs button.on{background:var(--mk-navy);color:#fff;box-shadow:0 4px 12px rgba(42,62,126,.25)}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .mk-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 16px;font-size:12.5px;color:var(--mk-muted)}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .mk-bar select,:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .mk-bar input{border:1.5px solid var(--mk-line);border-radius:10px;padding:7px 11px;font-size:13px;
   font-weight:600;color:var(--mk-navy);background:#fff}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .mk-bar input:focus,:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .mk-bar select:focus{outline:none;border-color:var(--mk-navy)}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .kpirow{gap:12px}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .kpi{border-left:none;border-radius:14px;padding:16px 18px;box-shadow:0 1px 3px rgba(30,46,95,.08);position:relative;
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .mk-bar input:focus,:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .mk-bar select:focus{outline:none;border-color:var(--mk-navy)}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .kpirow{gap:12px}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .kpi{border-left:none;border-radius:14px;padding:16px 18px;box-shadow:0 1px 3px rgba(30,46,95,.08);position:relative;
   border-top:3px solid #DCE3F2}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .kpi.accent{border-top-color:var(--mk-navy)}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .kpi.pos{border-top-color:var(--mk-pos)}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .kpi .lab{font-size:10.5px;letter-spacing:.08em}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .kpi .val{font-family:'Barlow Condensed',sans-serif;font-size:30px;font-weight:700;letter-spacing:.01em;line-height:1.1}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .kpi .sub{font-size:11.5px;line-height:1.45;margin-top:4px}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .mk-chip{display:inline-block;border-radius:20px;padding:1px 8px;font-weight:700;font-size:11px}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .mk-chip.up{background:#E4F5EE;color:var(--mk-pos)}:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .mk-chip.dn{background:#FBE7E6;color:var(--mk-neg)}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .mk-chip.nt{background:#EEF0F6;color:var(--mk-muted)}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .mk-cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:22px}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .mk-cmp .kpi{background:var(--mk-soft);box-shadow:none;border-top:none;border:1px solid var(--mk-line)}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .mk-cmp .kpi .val{font-size:24px}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .card{border-radius:16px;box-shadow:0 1px 3px rgba(30,46,95,.08);border:1px solid #EEF1F7}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .card-h{padding:15px 20px;background:#fff}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .card-h h3{font-family:'Barlow Condensed',sans-serif;font-size:19px;font-weight:700;letter-spacing:.01em;text-transform:none}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .card-h .hint{font-size:11.5px;max-width:520px;text-align:right}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .mk-scroll{overflow:auto;max-height:640px}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) table thead th{position:sticky;top:0;z-index:1;background:var(--mk-soft);color:var(--mk-muted);font-size:10.5px;
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .kpi.accent{border-top-color:var(--mk-navy)}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .kpi.pos{border-top-color:var(--mk-pos)}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .kpi .lab{font-size:10.5px;letter-spacing:.08em}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .kpi .val{font-family:'Barlow Condensed',sans-serif;font-size:30px;font-weight:700;letter-spacing:.01em;line-height:1.1}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .kpi .sub{font-size:11.5px;line-height:1.45;margin-top:4px}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .mk-chip{display:inline-block;border-radius:20px;padding:1px 8px;font-weight:700;font-size:11px}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .mk-chip.up{background:#E4F5EE;color:var(--mk-pos)}:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .mk-chip.dn{background:#FBE7E6;color:var(--mk-neg)}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .mk-chip.nt{background:#EEF0F6;color:var(--mk-muted)}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .mk-cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:22px}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .mk-cmp .kpi{background:var(--mk-soft);box-shadow:none;border-top:none;border:1px solid var(--mk-line)}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .mk-cmp .kpi .val{font-size:24px}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .card{border-radius:16px;box-shadow:0 1px 3px rgba(30,46,95,.08);border:1px solid #EEF1F7}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .card-h{padding:15px 20px;background:#fff}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .card-h h3{font-family:'Barlow Condensed',sans-serif;font-size:19px;font-weight:700;letter-spacing:.01em;text-transform:none}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .card-h .hint{font-size:11.5px;max-width:520px;text-align:right}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .mk-scroll{overflow:auto;max-height:640px}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) table thead th{position:sticky;top:0;z-index:1;background:var(--mk-soft);color:var(--mk-muted);font-size:10.5px;
   text-transform:uppercase;letter-spacing:.06em;font-weight:700;padding:10px 12px;border-bottom:1px solid var(--mk-line)}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) table td{padding:10px 12px;font-size:12.5px;border-bottom:1px solid #F0F2F8}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) table tbody tr:hover td{background:#FAFBFE}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) td small{font-size:10.5px}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .mk-heat td{padding:5px 2px;text-align:center;font-size:10px;min-width:26px;border-radius:4px;border:2px solid #fff}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .mk-heat th{padding:4px 2px;font-size:10px;text-align:center;background:#fff;position:static}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .mk-note{font-size:12px;color:var(--mk-muted);padding:10px 20px;line-height:1.5}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .mk-note.warn{background:#FFF8E1;color:#7A5B00;border-radius:10px;margin:10px 20px}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) td.mk-t{max-width:340px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) table.mk-ger th:nth-child(2){text-align:left}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) table td{padding:10px 12px;font-size:12.5px;border-bottom:1px solid #F0F2F8}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) table tbody tr:hover td{background:#FAFBFE}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) td small{font-size:10.5px}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .mk-heat td{padding:5px 2px;text-align:center;font-size:10px;min-width:26px;border-radius:4px;border:2px solid #fff}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .mk-heat th{padding:4px 2px;font-size:10px;text-align:center;background:#fff;position:static}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .mk-note{font-size:12px;color:var(--mk-muted);padding:10px 20px;line-height:1.5}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .mk-note.warn{background:#FFF8E1;color:#7A5B00;border-radius:10px;margin:10px 20px}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) td.mk-t{max-width:340px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) table.mk-ger th:nth-child(2){text-align:left}
 /* SKU e Descricao congelados ao rolar para o lado (Igor, 10/11) */
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) table.mk-ger td:nth-child(1),:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) table.mk-ger th:nth-child(1){position:sticky;left:0;z-index:2;background:#fff;min-width:235px;max-width:235px}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) table.mk-ger td:nth-child(2),:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) table.mk-ger th:nth-child(2){position:sticky;left:235px;z-index:2;background:#fff;min-width:260px;max-width:260px;box-shadow:4px 0 6px -4px rgba(30,46,95,.25)}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) table.mk-ger thead th:nth-child(1),:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) table.mk-ger thead th:nth-child(2){z-index:4;background:var(--mk-soft)}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) table.mk-ger tr.mk-tot td:nth-child(1),:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) table.mk-ger tr.mk-tot td:nth-child(2){background:var(--mk-soft)}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) table.mk-ger tbody tr:hover td:nth-child(-n+2){background:#FAFBFE}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .mk-repor{display:inline-flex;flex-direction:column;align-items:flex-end;line-height:1.15}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .mk-repor b{font-family:'Barlow Condensed',sans-serif;font-size:17px;color:var(--mk-navy)}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) td.mk-sku{white-space:nowrap}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) td small.mk-sub{display:block;white-space:nowrap;color:var(--mk-muted)}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) table.mk-ger thead tr.mk-grp th{border-bottom:none;padding-top:6px;padding-bottom:2px}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) table.mk-ger thead tr.mk-grp th.mk-adsg{background:#EEF2FC;color:var(--mk-accent,#2A3E7E);font-weight:800;letter-spacing:.06em;font-size:11px;text-align:center;border-radius:6px 6px 0 0}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .mk-abc{display:inline-block;width:22px;text-align:center;border-radius:6px;font-weight:800;font-size:11px;padding:2px 0}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .mk-abc.A{background:#E4F5EE;color:var(--mk-pos)}:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .mk-abc.B{background:#FDF6E0;color:var(--mk-warn)}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .mk-abc.C{background:#EEF0F6;color:var(--mk-muted)}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) tr.mk-tot td{font-weight:800;background:var(--mk-soft);color:var(--mk-navy)}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .mk-share{display:flex;align-items:center;gap:8px;justify-content:flex-end}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .mk-share i{display:block;height:6px;border-radius:3px;background:linear-gradient(90deg,#5188DF,var(--mk-navy));min-width:2px}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .mk-dias{display:inline-flex;flex-direction:column;align-items:flex-end;line-height:1.15}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .mk-dias b{font-family:'Barlow Condensed',sans-serif;font-size:17px}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .mk-dias small{color:var(--mk-muted)}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .mk-dias.r b{color:var(--mk-neg)}:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .mk-dias.y b{color:var(--mk-warn)}:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .mk-dias.g b{color:var(--mk-pos)}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .mk-legenda{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--mk-muted);padding:0 20px 12px}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .mk-legenda span:before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:-1px}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .mk-legenda .r:before{background:var(--mk-neg)}:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .mk-legenda .y:before{background:var(--mk-warn)}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .mk-legenda .g:before{background:var(--mk-pos)}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .kpirow.kpi-mini .kpi .val{font-size:30px}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .kpi.alerta{border-top-color:var(--mk-neg)}:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .kpi.alerta .val{color:var(--mk-neg)}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .kpi.atencao{border-top-color:var(--mk-warn)}:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .kpi.atencao .val{color:var(--mk-warn)}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .mk-alerta td{font-size:14px;padding:12px}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .mk-alerta td .pill{font-size:14px;font-weight:800;padding:4px 12px}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .card-h .mk-bar{margin:0;font-size:12px}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) table.mk-dre td:first-child{font-weight:600;color:var(--ink)}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) table.mk-dre tr.mk-pct td{font-size:11.5px;color:var(--mk-muted);background:#FBFCFE;font-weight:600}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) table.mk-dre tr.mk-tot td{font-size:13.5px}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) table.mk-dre tr.mk-subl td{background:#F1F3F6;color:var(--mk-muted);font-size:12px}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) table.mk-dre tr.mk-subl td:first-child{padding-left:34px;font-weight:500;color:var(--mk-muted)}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) table.mk-dre td.mk-col-tot,:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) table.mk-dre th.mk-col-tot{background:#EEF2FB;font-weight:800}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) table.mk-ger td:nth-child(1),:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) table.mk-ger th:nth-child(1){position:sticky;left:0;z-index:2;background:#fff;min-width:235px;max-width:235px}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) table.mk-ger td:nth-child(2),:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) table.mk-ger th:nth-child(2){position:sticky;left:235px;z-index:2;background:#fff;min-width:260px;max-width:260px;box-shadow:4px 0 6px -4px rgba(30,46,95,.25)}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) table.mk-ger thead th:nth-child(1),:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) table.mk-ger thead th:nth-child(2){z-index:4;background:var(--mk-soft)}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) table.mk-ger tr.mk-tot td:nth-child(1),:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) table.mk-ger tr.mk-tot td:nth-child(2){background:var(--mk-soft)}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) table.mk-ger tbody tr:hover td:nth-child(-n+2){background:#FAFBFE}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .mk-repor{display:inline-flex;flex-direction:column;align-items:flex-end;line-height:1.15}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .mk-repor b{font-family:'Barlow Condensed',sans-serif;font-size:17px;color:var(--mk-navy)}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) td.mk-sku{white-space:nowrap}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) td small.mk-sub{display:block;white-space:nowrap;color:var(--mk-muted)}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) table.mk-ger thead tr.mk-grp th{border-bottom:none;padding-top:6px;padding-bottom:2px}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) table.mk-ger thead tr.mk-grp th.mk-adsg{background:#EEF2FC;color:var(--mk-accent,#2A3E7E);font-weight:800;letter-spacing:.06em;font-size:11px;text-align:center;border-radius:6px 6px 0 0}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .mk-abc{display:inline-block;width:22px;text-align:center;border-radius:6px;font-weight:800;font-size:11px;padding:2px 0}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .mk-abc.A{background:#E4F5EE;color:var(--mk-pos)}:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .mk-abc.B{background:#FDF6E0;color:var(--mk-warn)}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .mk-abc.C{background:#EEF0F6;color:var(--mk-muted)}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) tr.mk-tot td{font-weight:800;background:var(--mk-soft);color:var(--mk-navy)}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .mk-share{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .mk-share i{display:block;height:6px;border-radius:3px;background:linear-gradient(90deg,#5188DF,var(--mk-navy));min-width:2px}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .mk-dias{display:inline-flex;flex-direction:column;align-items:flex-end;line-height:1.15}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .mk-dias b{font-family:'Barlow Condensed',sans-serif;font-size:17px}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .mk-dias small{color:var(--mk-muted)}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .mk-dias.r b{color:var(--mk-neg)}:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .mk-dias.y b{color:var(--mk-warn)}:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .mk-dias.g b{color:var(--mk-pos)}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .mk-legenda{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--mk-muted);padding:0 20px 12px}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .mk-legenda span:before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .mk-legenda .r:before{background:var(--mk-neg)}:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .mk-legenda .y:before{background:var(--mk-warn)}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .mk-legenda .g:before{background:var(--mk-pos)}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .kpirow.kpi-mini .kpi .val{font-size:30px}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .kpi.alerta{border-top-color:var(--mk-neg)}:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .kpi.alerta .val{color:var(--mk-neg)}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .kpi.atencao{border-top-color:var(--mk-warn)}:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .kpi.atencao .val{color:var(--mk-warn)}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .mk-alerta td{font-size:14px;padding:12px}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .mk-alerta td .pill{font-size:14px;font-weight:800;padding:4px 12px}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .card-h .mk-bar{margin:0;font-size:12px}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) table.mk-dre td:first-child{font-weight:600;color:var(--ink)}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) table.mk-dre tr.mk-pct td{font-size:11.5px;color:var(--mk-muted);background:#FBFCFE;font-weight:600}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) table.mk-dre tr.mk-tot td{font-size:13.5px}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) table.mk-dre tr.mk-subl td{background:#F1F3F6;color:var(--mk-muted);font-size:12px}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) table.mk-dre tr.mk-subl td:first-child{padding-left:34px;font-weight:500;color:var(--mk-muted)}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) table.mk-dre td.mk-col-tot,:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) table.mk-dre th.mk-col-tot{background:#EEF2FB;font-weight:800}
 /* DRE padrao (26/11/2026) */
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) table.dre2{font-variant-numeric:tabular-nums;border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) table.dre2 thead th{background:var(--mk-navy);color:#fff;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:11px 14px;white-space:nowrap;text-align:right;position:sticky;top:0;z-index:2}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) table.dre2 thead th:first-child{text-align:left}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) table.dre2 thead th.mk-col-tot{background:#1d2c5c;color:#fff}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) table.dre2 thead th small{display:block;font-weight:600;opacity:.75;text-transform:none;letter-spacing:0}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) table.dre2 td{padding:7px 14px;border-bottom:1px solid #F0F2F7;text-align:right;white-space:nowrap;background:#fff}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) table.dre2 td:first-child{text-align:left;white-space:normal;min-width:280px;padding-left:26px;font-weight:500;color:var(--ink)}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) table.dre2 td.mk-col-tot{background:#F5F7FC;font-weight:700}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) table.dre2 tbody tr:hover td{background:#F7F9FD}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) table.dre2 tr.dre-sec td{background:#F4F6FB;color:var(--mk-navy);font-size:10.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;padding:14px 14px 6px;border-bottom:none;box-shadow:inset 4px 0 0 #D8C733}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) table.dre2 tr.dre-sub td{color:var(--mk-muted);font-size:12px;background:#FBFCFE}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) table.dre2 tr.dre-sub td:first-child{padding-left:44px;color:var(--mk-muted)}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) table.dre2 tr.dre-tot td{background:#EEF2FB;font-weight:800;color:var(--mk-navy);border-top:1px solid #D5DCEF;font-size:13.5px}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) table.dre2 tr.dre-tot td:first-child{padding-left:14px;color:var(--mk-navy);font-weight:800}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) table.dre2 tr.dre-res td{font-weight:800;font-size:14.5px;border-top:2px solid var(--mk-pos);background:#E7F6EF;color:#16714d}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) table.dre2 tr.dre-res.dre-res-neg td{border-top-color:var(--mk-neg);background:#FDECEC;color:#a12f2b}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) table.dre2 tr.dre-res td:first-child{padding-left:14px;color:inherit}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) table.dre2 tr.dre-pct td{font-size:11.5px;color:var(--mk-muted);font-style:italic;background:#fff}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) table.dre2 tr.dre-n td,:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) table.dre2 tr.dre-r2 td{color:var(--mk-muted)}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) table.dre2 td.dre-neg{color:#8f4a46}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) table.dre2 td.dre-vneg{color:var(--mk-neg)}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) table.dre2 td.dre-pc{min-width:128px;color:var(--mk-muted);font-weight:600}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) table.dre2 td.dre-pc span{display:inline-block;min-width:50px}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) table.dre2{font-variant-numeric:tabular-nums;border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) table.dre2 thead th{background:var(--mk-navy);color:#fff;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:11px 14px;white-space:nowrap;text-align:right;position:sticky;top:0;z-index:2}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) table.dre2 thead th:first-child{text-align:left}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) table.dre2 thead th.mk-col-tot{background:#1d2c5c;color:#fff}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) table.dre2 thead th small{display:block;font-weight:600;opacity:.75;text-transform:none;letter-spacing:0}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) table.dre2 td{padding:7px 14px;border-bottom:1px solid #F0F2F7;text-align:right;white-space:nowrap;background:#fff}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) table.dre2 td:first-child{text-align:left;white-space:normal;min-width:280px;padding-left:26px;font-weight:500;color:var(--ink)}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) table.dre2 td.mk-col-tot{background:#F5F7FC;font-weight:700}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) table.dre2 tbody tr:hover td{background:#F7F9FD}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) table.dre2 tr.dre-sec td{background:#F4F6FB;color:var(--mk-navy);font-size:10.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;padding:14px 14px 6px;border-bottom:none;box-shadow:inset 4px 0 0 #D8C733}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) table.dre2 tr.dre-sub td{color:var(--mk-muted);font-size:12px;background:#FBFCFE}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) table.dre2 tr.dre-sub td:first-child{padding-left:44px;color:var(--mk-muted)}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) table.dre2 tr.dre-tot td{background:#EEF2FB;font-weight:800;color:var(--mk-navy);border-top:1px solid #D5DCEF;font-size:13.5px}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) table.dre2 tr.dre-tot td:first-child{padding-left:14px;color:var(--mk-navy);font-weight:800}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) table.dre2 tr.dre-res td{font-weight:800;font-size:14.5px;border-top:2px solid var(--mk-pos);background:#E7F6EF;color:#16714d}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) table.dre2 tr.dre-res.dre-res-neg td{border-top-color:var(--mk-neg);background:#FDECEC;color:#a12f2b}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) table.dre2 tr.dre-res td:first-child{padding-left:14px;color:inherit}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) table.dre2 tr.dre-pct td{font-size:11.5px;color:var(--mk-muted);font-style:italic;background:#fff}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) table.dre2 tr.dre-n td,:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) table.dre2 tr.dre-r2 td{color:var(--mk-muted)}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) table.dre2 td.dre-neg{color:#8f4a46}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) table.dre2 td.dre-vneg{color:var(--mk-neg)}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) table.dre2 td.dre-pc{min-width:128px;color:var(--mk-muted);font-weight:600}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) table.dre2 td.dre-pc span{display:inline-block;min-width:50px}
 /* % de cada canal ao lado do valor (30/11/2026, Igor: "onde estao os maiores custos de cada canal") */
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) table.dre2 td small.dre-cpc{display:inline-block;min-width:44px;margin-left:8px;font-size:11px;font-weight:600;color:var(--mk-muted);text-align:right}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) table.dre2 td small.dre-cpc.alto{color:#C0392B}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) table.dre2 tr.dre-tot td.dre-pc,:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) table.dre2 tr.dre-res td.dre-pc{color:inherit}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .dre-bar{display:inline-block;width:56px;height:6px;border-radius:3px;background:#E9ECF4;margin-left:8px;vertical-align:middle;overflow:hidden}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .dre-bar b{display:block;height:100%;background:var(--mk-navy);opacity:.6;border-radius:3px}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .dre-falta{color:var(--mk-warn);font-style:italic;font-weight:700}
-:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .dre-na{color:#B4BACB}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) table.dre2 td small.dre-cpc{display:inline-block;min-width:44px;margin-left:8px;font-size:11px;font-weight:600;color:var(--mk-muted);text-align:right}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) table.dre2 td small.dre-cpc.alto{color:#C0392B}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) table.dre2 tr.dre-tot td.dre-pc,:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) table.dre2 tr.dre-res td.dre-pc{color:inherit}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .dre-bar{display:inline-block;width:56px;height:6px;border-radius:3px;background:#E9ECF4;margin-left:8px;vertical-align:middle;overflow:hidden}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .dre-bar b{display:block;height:100%;background:var(--mk-navy);opacity:.6;border-radius:3px}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .dre-falta{color:var(--mk-warn);font-style:italic;font-weight:700}
+:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .dre-na{color:#B4BACB}
 :is(#v-marketplace) .mk-atalho{cursor:pointer;transition:transform .12s,box-shadow .12s}
 :is(#v-marketplace) .mk-atalho:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(42,62,126,.18)}
 :is(#v-marketplace) a.mk-resp{display:inline-block;background:var(--mk-navy);color:#fff;border-radius:8px;padding:5px 10px;font-weight:700;font-size:12px;text-decoration:none;white-space:nowrap}
@@ -19710,8 +19710,8 @@ try{ premRegistrar(); }catch(e){ console.error('premissas: registrar', e); }
 :is(#v-marketplace) table.mk-pc td{vertical-align:middle;padding-top:9px;padding-bottom:9px}
 :is(#v-marketplace) table.mk-pc th.mk-pc-cen{background:#EEF2FB;color:var(--mk-navy)}
 :is(#v-marketplace) table.mk-pc td:nth-child(3),:is(#v-marketplace) table.mk-pc td:nth-child(4){background:#FAFBFE}
-@media (max-width:760px){:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .grid2{grid-template-columns:1fr}:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .mk-hero{padding:16px}
-  :is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .mk-hero h2{font-size:24px}:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .kpi .val{font-size:24px}}
+@media (max-width:760px){:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .grid2{grid-template-columns:1fr}:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .mk-hero{padding:16px}
+  :is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .mk-hero h2{font-size:24px}:is(#v-marketplace,#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral,#v-pedidos) .kpi .val{font-size:24px}}
 </style>
 <script>
 /* ===================== ABA MARKETPLACE (Mercado Livre) ===================== */
@@ -21423,6 +21423,7 @@ function ttGeral(p){
   h += '<div class="grid2">' + mkCard('Venda por estado', 'meses do período', '<table><thead><tr><th>UF</th><th>Pedidos</th><th>Líquido</th><th>%</th></tr></thead><tbody>' +
     ul.map(([k, v]) => '<tr><td>' + mkEsc(k) + '</td><td>' + mkN(v.n) + '</td><td>' + mkR(v.l) + '</td><td>' + mkP(tu ? v.l / tu : 0) + '</td></tr>').join('') + '</tbody></table>') +
     mkCard('Notas por dia da semana e hora', 'últimos 90 dias · hora da emissão da nota (não do pedido)', heat) + '</div>';
+  if(typeof pedMktCard === 'function') h += pedMktCard('tt', () => { if(typeof CURRENT !== 'undefined' && CURRENT === 'tiktok') ttDesenhar(true); });
   return h;
 }
 
@@ -22067,6 +22068,7 @@ function azGeral(p){
   const ul = Object.entries(U).sort((a, b) => b[1].l - a[1].l).slice(0, 12);
   h += mkCard('Venda 3P por estado', 'meses do período', '<table><thead><tr><th>UF</th><th>Pedidos</th><th>Líquido</th><th>%</th></tr></thead><tbody>' +
     ul.map(([k, v]) => '<tr><td>' + mkEsc(k) + '</td><td>' + mkN(v.n) + '</td><td>' + mkR(v.l) + '</td><td>' + mkP(tu ? v.l / tu : 0) + '</td></tr>').join('') + '</tbody></table>');
+  if(typeof pedMktCard === 'function') h += pedMktCard('az', () => { if(typeof CURRENT !== 'undefined' && CURRENT === 'amazon') azDesenhar(true); });
   return h;
 }
 
@@ -22422,6 +22424,7 @@ function ceGeral(p){
   h += mkCard('Venda por estado', 'meses do período', ul.length ? '<table><thead><tr><th>UF</th><th>Pedidos</th><th>Líquido</th><th>%</th></tr></thead><tbody>' +
     ul.map(([k, v]) => '<tr><td>' + mkEsc(k) + '</td><td>' + mkN(v.n) + '</td><td>' + mkR(v.l) + '</td><td>' + mkP(tu ? v.l / tu : 0) + '</td></tr>').join('') + '</tbody></table>'
     : '<div class="mk-note">Sem venda nos meses do período.</div>');
+  if(typeof pedMktCard === 'function') h += pedMktCard('ce', () => { if(typeof CURRENT !== 'undefined' && CURRENT === 'centauro') ceDesenhar(true); });
   return h;
 }
 
@@ -22668,6 +22671,7 @@ function mgDesenhar(){
   h += '<div class="mk-tabs">' + MKG_ABAS.map(a => '<button data-mg="aba:' + a[0] + '" class="' + (MKG.aba === a[0] ? 'on' : '') + '">' + a[1] + '</button>').join('') + '</div>';
   try{ h += ({dre: mgCorpo, sku: mgSkus, proj: mgProj}[MKG.aba] || mgProj)(p); }
   catch(e){ console.error('mkgeral: tela', e); h += mkCard('Erro ao montar a tela', '', '<div class="mk-note">' + mkEsc(e.message) + '</div>'); }
+  if(typeof pedMktGeralCard === 'function') try{ h += pedMktGeralCard(() => { if(typeof CURRENT !== 'undefined' && CURRENT === 'mkgeral') mgDesenhar(); }); }catch(e){ console.error('mkgeral: pedidos', e); }
   const y = window.scrollY;
   alvo.innerHTML = h;
   if(MKG.aba === 'proj') try{ mgGrafico(); }catch(e){ console.error('mkgeral: grafico', e); }
@@ -23338,6 +23342,320 @@ body.mgo-aberto{overflow:hidden}
 #mgTip i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;box-shadow:0 0 0 1px rgba(255,255,255,.5)}
 </style>
 <script>try{ mgRegistrar(); }catch(e){ console.error('mkgeral: registrar', e); }</script>
+
+<script>
+/* ===================== ABA PEDIDOS (B2B + Marketplace) - 08/12/2026 ===================== */
+const PED = {d: null, carregando: null, erro: null, aba: 'b2b', sit: 'aberto', busca: '', vend: '', redesenha: {}, patch: false};
+const PED_ETAPAS = ['Pedido', 'Faturado', 'Separação', 'Expedido', 'Em trânsito', 'Entregue'];
+const PED_MKT_NOME = {tt: 'TikTok Shop', az: 'Amazon (DBA)', ce: 'Centauro'};
+const PED_MKT_FASES = [['lib', 'Aguardando separação'], ['sep', 'Em separação'], ['emb', 'Pronto p/ coleta'], ['desp', 'Despachado'], ['ent', 'Entregue'], ['rup', 'Sem estoque'], ['prob', 'Extravio / avaria / devolvido']];
+
+function pedRegistrar(){
+  if(typeof VIEWS === 'undefined' || !Array.isArray(VIEWS)) return;
+  if(!VIEWS.find(x => x.id === 'pedidos')) VIEWS.push({id: 'pedidos', lab: 'Pedidos', fn: vPedidos});
+  if(!document.getElementById('v-pedidos')){
+    const irmao = document.querySelector('.view');
+    if(irmao && irmao.parentNode){
+      const div = document.createElement('div'); div.className = 'view'; div.id = 'v-pedidos';
+      irmao.parentNode.appendChild(div);
+      div.addEventListener('click', ev => { const b = ev.target.closest('[data-pd]'); if(!b) return;
+        const [a, v] = b.dataset.pd.split(':');
+        if(a === 'aba'){ PED.aba = v; pedDesenhar(); window.scrollTo(0, 0); }
+        else if(a === 'sit'){ PED.sit = v; pedDesenhar(true); }
+        else if(a === 'atualizar') pedCarregar(true); });
+      div.addEventListener('change', ev => { if(ev.target.id === 'pdVend'){ PED.vend = ev.target.value; pedDesenhar(true); } });
+      div.addEventListener('input', ev => { if(ev.target.id === 'pdBusca'){ PED.busca = ev.target.value; clearTimeout(PED.tm); PED.tm = setTimeout(() => { pedDesenhar(true); const i = document.getElementById('pdBusca'); if(i){ i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 300); } });
+    }
+  }
+  if(!PED.patch && typeof abasPermitidas === 'function'){
+    const orig = abasPermitidas;
+    /* sem o menu do banco, todo mundo ve (cada um so os seus pedidos); com ele, o menu decide */
+    abasPermitidas = function(){ const l = orig(); if(!l.find(x => x.id === 'pedidos')){ const v = VIEWS.find(x => x.id === 'pedidos'); if(v) l.push(v); } return l; };
+    PED.patch = true;
+  }
+  const nav = document.getElementById('nav');
+  if(nav && nav.children.length && typeof buildNav === 'function'){ try{ buildNav(); }catch(e){} }
+}
+
+/* ---------------- carga (uma so para a aba e para os cards do Marketplace) ---------------- */
+function pedPreparar(d){
+  const B = ((d.b2b || {}).pedidos || []).map(x => ({num: x[0], cr: x[1], cli: x[2] || '', cn: x[3] || '', v: x[4] || '', cat: x[5] || '', val: +x[6] || 0,
+    fat: x[7], canc: !!x[8], nf: x[9], uf: x[10] || '', cid: x[11] || '', est: x[12], rup: !!x[13], chg: x[14], pick: x[15], pack: x[16], exp: x[17],
+    usa: x[18], prev: x[19], ent: x[20], ev: x[21], evEm: x[22], atr: x[23], tr: x[24] || '', qtd: +x[25] || 0, temEst: !!x[26]}));
+  B.forEach(pedEtapa);
+  pedJuntoComVenda(B);
+  const M = ((d.mkt || {}).pedidos || []).map(x => ({c: x[0], dia: x[1], st: x[2] || '', pip: x[3] || '', lib: x[4], desp: x[5], ent: x[6], canc: x[7], nf: x[8], val: +x[9] || 0, tr: x[10] || '', trk: x[11]}));
+  M.forEach(pedMktFase);
+  return {B, M, b2b: d.b2b || {}, mkt: d.mkt || {}};
+}
+function pedCarregar(forcar){
+  if(PED.carregando) return PED.carregando;
+  if(forcar) PED.d = null; PED.erro = null;
+  PED.carregando = (async () => {
+    try{
+      const d = (typeof aovivoBaixarArquivo === 'function') ? await aovivoBaixarArquivo('pedidos.json') : null;
+      if(!d || !d.b2b) throw new Error('o arquivo pedidos.json ainda não foi publicado');
+      PED.d = pedPreparar(d);
+    }catch(e){ PED.erro = e.message || String(e); console.error('pedidos:', e); }
+    PED.carregando = null;
+    if(typeof CURRENT !== 'undefined' && CURRENT === 'pedidos') pedDesenhar();
+    Object.values(PED.redesenha).forEach(f => { try{ f(); }catch(e){} });
+  })();
+  if(typeof CURRENT !== 'undefined' && CURRENT === 'pedidos') pedDesenhar();
+  return PED.carregando;
+}
+function vPedidos(){ if(!PED.d && !PED.carregando && !PED.erro){ pedCarregar(false); return; } pedDesenhar(); }
+
+/* ---------------- regras do B2B ---------------- */
+const PED_EST_SEP = ['holded', 'released', 'integrated', 'waiting_hold', 'picking', 'picked', 'packing'];
+const PED_EST_EMB = ['packed', 'waiting_label', 'waiting_labels', 'waiting_dispatch'];
+function pedEtapa(p){
+  /* a etapa mais adiantada que QUALQUER fonte mostra (a Estoca B2B chega atrasada e fica velha) */
+  let e = 0; const dt = [p.cr, p.fat, null, null, null, null];
+  if(p.fat){ e = 1; }
+  if(p.chg || p.pick || PED_EST_SEP.indexOf(p.est) >= 0 || p.est === 'stockout'){ e = Math.max(e, 2); dt[2] = p.pick || p.chg; }
+  if(p.pack || PED_EST_EMB.indexOf(p.est) >= 0){ e = Math.max(e, 2); dt[2] = dt[2] || p.pack; }
+  if(p.exp || p.est === 'dispatched' || p.est === 'delivered' || p.usa === 'pendente'){ e = Math.max(e, 3); dt[3] = p.exp; }
+  if(p.usa === 'em_transito'){ e = Math.max(e, 4); dt[4] = p.evEm; }
+  if(p.usa === 'concluida' || p.ent || p.est === 'delivered'){ e = 5; dt[5] = p.ent; }
+  p.e = e; p.dt = dt;
+  /* a separacao foi pulada? (pedido que nao passa pela Estoca) */
+  p.semSep = e >= 3 && !dt[2] && !p.temEst;
+  const hoje = mkHoje();
+  let s = 'ok';
+  if(p.canc) s = 'canc';
+  else if(e === 5) s = (p.atr > 0) ? 'entAtr' : 'ent';
+  else if((p.rup || p.est === 'stockout') && e < 3) s = 'rup';
+  else if(p.prev && p.prev < hoje) s = 'atr';
+  else if(e <= 1 && p.fat && !p.tr && !p.usa && pedDias(p.fat) > 7) s = 'semRastro';   /* retirada, entrega propria ou bonificacao que foi junto */
+  p.s = s;
+}
+/* BONIFICACAO / AMOSTRA VAI JUNTO COM A VENDA (Igor, 08/12/2026): sem rastreio proprio, herda a etapa
+   da venda do mesmo CNPJ faturada ate 3 dias antes ou depois (a mais proxima). Sem venda perto = Sem rastreio. */
+function pedJuntoComVenda(B){
+  const venda = p => /Vendas/i.test(p.cat), norm = c => String(c || '').replace(/\D/g, ''), V = {};
+  B.forEach(p => { if(venda(p) && !p.canc) (V[norm(p.cn)] = V[norm(p.cn)] || []).push(p); });
+  B.forEach(p => {
+    if(venda(p) || p.canc || p.tr || p.usa || p.temEst) return;
+    const t = pedDias(p.fat || p.cr);
+    let m = null, dm = 99;
+    (V[norm(p.cn)] || []).forEach(v => { const x = Math.abs(pedDias(v.fat || v.cr) - t); if(x < dm){ dm = x; m = v; } });
+    if(!m || dm > 3) return;
+    p.junto = m.num; p.e = Math.max(p.e, m.e); p.dt = [p.cr, p.fat || m.fat].concat(m.dt.slice(2)); p.semSep = m.semSep;
+    p.s = m.s; p.prev = m.prev; p.ev = m.ev; p.evEm = m.evEm; p.tr = m.tr; p.atr = m.atr;
+  });
+}
+function pedDias(t){ if(!t) return 0; return (Date.now() - new Date(t.replace(' ', 'T') + ':00-03:00').getTime()) / 86400000; }
+const PED_SIT = {ok: ['No prazo', 'nt'], atr: ['Atrasado', 'dn'], rup: ['Sem estoque', 'dn'], ent: ['Entregue', 'up'], entAtr: ['Entregue com atraso', 'wa'],
+  canc: ['Cancelado', 'nt'], semRastro: ['Sem rastreio', 'wa']};
+
+/* dono atual do CNPJ na carteira (o vendedor ve tambem os pedidos dos clientes dele) */
+function pedDonos(){
+  const o = {}; const norm = cn => String(cn || '').replace(/\D/g, '').replace(/^0+/, '');
+  try{ (typeof CARTEIRA !== 'undefined' && Array.isArray(CARTEIRA) ? CARTEIRA : []).forEach(c => { if(c && c.cn && c.v) o[norm(c.cn)] = c.v; }); }catch(e){}
+  return {o, norm};
+}
+function pedVeTudo(){ return !!(typeof SESSION === 'object' && SESSION && (SESSION.isAdmin || SESSION.ehModerador)); }
+function pedVisiveis(){
+  const D = pedDonos(), tudo = pedVeTudo();
+  const vis = (typeof VEND_VIS !== 'undefined' && VEND_VIS instanceof Set && VEND_VIS.size) ? VEND_VIS : new Set([(SESSION && SESSION.user) || '']);
+  const filtra = (typeof podeFiltrar === 'function') ? podeFiltrar() : tudo;
+  const ok = (typeof multiOK === 'function') ? multiOK : ((f, v) => f === '(todos)' || f == null || v === f);
+  const fv = (typeof FILTER === 'object' && FILTER) ? FILTER.vend : '(todos)';
+  return PED.d.B.filter(p => {
+    p.dono = D.o[D.norm(p.cn)] || '';
+    if(!tudo && !vis.has(p.v) && !(p.dono && vis.has(p.dono))) return false;
+    if(filtra && !ok(fv, p.v) && !(p.dono && ok(fv, p.dono))) return false;
+    return true;
+  });
+}
+
+/* ---------------- tela ---------------- */
+function pedDesenhar(manter){
+  const alvo = document.getElementById('v-pedidos'); if(!alvo) return;
+  const y = window.scrollY, d = PED.d;
+  let h = '<div class="mk-hero"><div><span class="mk-canal">Operação</span><h2>Pedidos</h2><p>' +
+    (d ? 'Onde está cada pedido · arquivo de ' + pedDH(d.b2b.gerado_em) + ' (atualiza a cada 10 min)' : (PED.carregando ? 'Carregando os pedidos…' : '')) +
+    '</p></div><div class="mk-hero-dir"><button data-pd="atualizar">↻ Atualizar</button></div></div>';
+  if(PED.erro){ alvo.innerHTML = h + mkCard('Não consegui carregar', '', '<div class="mk-note">' + mkEsc(PED.erro) + '</div>'); return; }
+  if(!d){ alvo.innerHTML = h; return; }
+  const abas = [['b2b', pedVeTudo() ? 'B2B' : 'Meus pedidos']];
+  if(pedVeTudo()) abas.push(['mkt', 'Marketplace']);
+  if(!abas.find(a => a[0] === PED.aba)) PED.aba = 'b2b';
+  if(abas.length > 1) h += '<div class="mk-tabs">' + abas.map(a => '<button data-pd="aba:' + a[0] + '" class="' + (PED.aba === a[0] ? 'on' : '') + '">' + a[1] + '</button>').join('') + '</div>';
+  try{ h += PED.aba === 'mkt' ? pedMktTela() : pedB2b(); }
+  catch(e){ console.error('pedidos: tela', e); h += mkCard('Erro ao montar a tela', '', '<div class="mk-note">' + mkEsc(e.message) + '</div>'); }
+  alvo.innerHTML = h;
+  if(manter) window.scrollTo(0, y);
+}
+function pedDH(s){ return s ? s.slice(8, 10) + '/' + s.slice(5, 7) + ' ' + s.slice(11, 16) : '—'; }
+function pedDM(s){ return s ? s.slice(8, 10) + '/' + s.slice(5, 7) : ''; }
+
+function pedB2b(){
+  const L = pedVisiveis(), hoje = mkHoje(), d7 = mkDia(hoje, -7), d30 = mkDia(hoje, -30);
+  const aberto = L.filter(p => !p.canc && p.e < 5 && p.s !== 'semRastro');
+  const n = s => L.filter(p => p.s === s).length;
+  const entregues7 = L.filter(p => p.e === 5 && (p.dt[5] || '') >= d7).length;
+  const prazos = L.filter(p => p.e === 5 && p.dt[5] && p.fat && p.dt[5].slice(0, 10) >= d30).map(p => pedDias(p.fat) - pedDias(p.dt[5])).filter(x => x >= 0).sort((a, b) => a - b);
+  const med = prazos.length ? prazos[Math.floor(prazos.length / 2)] : null;
+  let h = '<div class="kpirow">' +
+    mkKpi('Em aberto', mkN(aberto.length), 'ainda não entregues · ' + mkR(aberto.reduce((s, p) => s + p.val, 0)), 'accent') +
+    mkKpi('Atrasados', mkN(n('atr')), 'passou da previsão da transportadora', n('atr') ? 'alerta' : '') +
+    mkKpi('Sem estoque', mkN(n('rup')), 'parados na Estoca por falta de produto', n('rup') ? 'alerta' : '') +
+    mkKpi('Entregues em 7 dias', mkN(entregues7), (n('entAtr') ? n('entAtr') + ' com atraso nos 45 dias' : 'nenhum com atraso nos 45 dias')) +
+    mkKpi('Prazo típico', med == null ? '—' : mkN1(med) + ' dias', 'da nota à entrega (mediana, 30 dias)') + '</div>';
+  /* funil das etapas (so em aberto) */
+  const cont = [0, 0, 0, 0, 0]; aberto.forEach(p => cont[p.e]++);
+  h += mkCard('Onde estão os pedidos em aberto', 'etapa mais adiantada que alguma fonte já mostra',
+    '<div class="pd-funil">' + PED_ETAPAS.slice(0, 5).map((t, i) => '<div class="pd-f"><b>' + mkN(cont[i]) + '</b><span>' + (i === 0 ? 'Pedido (sem nota)' : i === 1 ? 'Faturado (aguardando)' : i === 2 ? 'Na Estoca' : t) + '</span></div>').join('<i>›</i>') +
+    '<i>›</i><div class="pd-f ok"><b>' + mkN(entregues7) + '</b><span>Entregue (7 dias)</span></div></div>');
+  /* filtros */
+  const sits = [['aberto', 'Em aberto', aberto.length], ['alerta', 'Atrasados e sem estoque', n('atr') + n('rup')], ['ent', 'Entregues', L.filter(p => p.e === 5).length], ['sem', 'Sem rastreio', n('semRastro')], ['todos', 'Todos (45 dias)', L.length]];
+  let F = L;
+  if(PED.sit === 'aberto') F = aberto; else if(PED.sit === 'alerta') F = L.filter(p => p.s === 'atr' || p.s === 'rup'); else if(PED.sit === 'ent') F = L.filter(p => p.e === 5); else if(PED.sit === 'sem') F = L.filter(p => p.s === 'semRastro');
+  const vends = [...new Set(L.map(p => p.v).filter(Boolean))].sort();
+  if(PED.vend && vends.indexOf(PED.vend) < 0) PED.vend = '';
+  if(PED.vend) F = F.filter(p => p.v === PED.vend || p.dono === PED.vend);
+  const q = PED.busca.trim().toLowerCase();
+  if(q) F = F.filter(p => (p.cli + ' ' + p.num + ' ' + (p.nf || '') + ' ' + p.cid + ' ' + p.cn).toLowerCase().indexOf(q) >= 0);
+  const peso = {rup: 0, atr: 1, semRastro: 2, ok: 3, entAtr: 4, ent: 5, canc: 6};
+  F = F.slice().sort((a, b) => (peso[a.s] - peso[b.s]) || (b.cr < a.cr ? -1 : b.cr > a.cr ? 1 : 0));
+  let filt = '<div class="pd-filtros">' + sits.map(s => '<button data-pd="sit:' + s[0] + '" class="' + (PED.sit === s[0] ? 'on' : '') + '">' + s[1] + ' <span>' + s[2] + '</span></button>').join('') +
+    (vends.length > 1 ? '<select id="pdVend"><option value="">Todos os vendedores</option>' + vends.map(v => '<option' + (v === PED.vend ? ' selected' : '') + '>' + mkEsc(v) + '</option>').join('') + '</select>' : '') +
+    '<input id="pdBusca" placeholder="Buscar cliente, pedido, NF ou cidade" value="' + mkEsc(PED.busca) + '"></div>';
+  const MAX = 300;
+  const linhas = F.slice(0, MAX).map(p => {
+    const sit = PED_SIT[p.s];
+    const prev = p.e === 5 ? (p.dt[5] ? 'entregue ' + pedDM(p.dt[5]) : 'entregue') : (p.prev ? 'previsão ' + pedDM(p.prev) : '');
+    return '<tr><td><b>' + mkEsc(p.num) + '</b><div class="pd-s">' + pedDM(p.cr) + (p.nf ? ' · NF ' + mkEsc(String(p.nf).replace(/^0+/, '')) : '') + '</div></td>' +
+      '<td><b>' + mkEsc(p.cli) + '</b><div class="pd-s">' + mkEsc(p.cid) + (p.cat && !/Vendas/i.test(p.cat) ? ' · ' + mkEsc(p.cat) : '') + (p.junto ? ' · <b>vai junto com o pedido ' + mkEsc(p.junto) + '</b>' : '') + '</div></td>' +
+      '<td>' + mkEsc(p.v) + (p.dono && p.dono !== p.v ? '<div class="pd-s">carteira: ' + mkEsc(p.dono) + '</div>' : '') + '</td>' +
+      '<td class="num">' + mkR(p.val) + '</td><td>' + pedLinha(p) + '</td>' +
+      '<td><span class="mk-chip ' + sit[1] + '">' + sit[0] + '</span><div class="pd-s">' + prev + '</div></td>' +
+      '<td><div class="pd-ev">' + mkEsc(p.ev || (p.tr ? p.tr : (p.e <= 1 ? 'sem transportadora no rastreio' : ''))) + '</div><div class="pd-s">' + (p.evEm ? pedDH(p.evEm) : '') + (p.tr && p.ev ? ' · ' + mkEsc(p.tr) : '') + '</div></td></tr>';
+  }).join('');
+  h += mkCard('Pedidos', F.length + ' pedido' + (F.length === 1 ? '' : 's') + (F.length > MAX ? ' · mostrando os ' + MAX + ' primeiros' : '') + ' · alertas primeiro',
+    filt + '<div class="mk-scroll"><table class="pd-tab"><thead><tr><th>Pedido</th><th>Cliente</th><th>Vendedor</th><th>Valor</th><th>Linha do tempo</th><th>Situação</th><th>Último evento</th></tr></thead><tbody>' +
+    (linhas || '<tr><td colspan="7" class="pd-vazio">Nenhum pedido neste filtro.</td></tr>') + '</tbody></table></div>');
+  h += '<div class="mk-note">Fontes: <b>OMIE</b> (pedido e nota, no dia) · <b>Estoca</b> (separação no armazém; a carga do B2B chega 1 vez por dia, com uns 2 dias de atraso — dados até ' +
+    pedDH(PED.d.b2b.estoca_ult_pedido) + ') · <b>USALOG</b> (coleta, trânsito e entrega, no dia). Cerca de 40% dos pedidos B2B não passam pela Estoca: neles a separação aparece como “—”. ' +
+    'Bonificação e amostra vão junto com a venda do mesmo cliente: sem rastreio próprio, seguem a etapa da venda faturada até 3 dias antes ou depois. Pedido sem nenhum rastreio 7 dias depois da nota (retirada, entrega própria, bonificação sem venda perto) sai de “em aberto” e fica em “Sem rastreio”. Vendedor vê os pedidos que vendeu e os dos clientes da carteira dele.</div>';
+  return h;
+}
+function pedLinha(p){
+  return '<div class="pd-linha">' + PED_ETAPAS.map((t, i) => {
+    const feito = i <= p.e, pul = i === 2 && p.semSep, atual = i === p.e && p.e < 5;
+    const cls = pul ? 'pul' : (feito ? (atual && (p.s === 'atr' || p.s === 'rup') ? 'ruim' : 'ok') : '');
+    const dt = p.dt[i] ? pedDM(p.dt[i]) : (pul ? '—' : '');
+    return '<div class="pd-pt ' + cls + (atual ? ' atual' : '') + '" title="' + t + (p.dt[i] ? ' · ' + pedDH(p.dt[i]) : '') + (pul ? ' · não passou pela Estoca' : '') + '"><i></i><span>' + t + '</span><em>' + dt + '</em></div>';
+  }).join('') + '</div>';
+}
+
+/* ---------------- Marketplace (Estoca, sync de 30 min) ---------------- */
+function pedMktFase(m){
+  const s = (m.st || '').toLowerCase(), pp = (m.pip || '').toLowerCase();
+  let f;
+  if(m.canc || /cancel/.test(s)) f = 'canc';
+  else if(s === 'stockout' || pp === 'stockout') f = 'rup';
+  else if(['extravio', 'avaria', 'returned'].indexOf(s) >= 0) f = 'prob';
+  else if(s === 'delivered' || m.ent) f = 'ent';
+  else if(s === 'dispatched' || m.desp) f = 'desp';
+  else if(['packed', 'waiting_labels', 'waiting_label', 'waiting_dispatch'].indexOf(s) >= 0 || ['packed', 'waiting_label', 'waiting_dispatch'].indexOf(pp) >= 0) f = 'emb';
+  else if(['picking', 'picked', 'packing'].indexOf(s) >= 0) f = 'sep';
+  else f = 'lib';
+  m.f = f;
+  m.aberto = ['lib', 'sep', 'emb', 'rup'].indexOf(f) >= 0;
+  m.parado = m.aberto && pedDias(m.lib || (m.dia + ' 12:00')) > 1;
+  m.horas = (m.lib && m.desp) ? (pedDias(m.lib) - pedDias(m.desp)) * 24 : null;
+}
+function pedMktResumo(c){
+  const hoje = mkHoje(), d30 = mkDia(hoje, -30);
+  const L = PED.d.M.filter(m => m.c === c && m.dia >= d30);
+  const ab = PED.d.M.filter(m => m.c === c && m.aberto);
+  const cont = {}; PED_MKT_FASES.forEach(f => cont[f[0]] = 0);
+  L.forEach(m => { if(cont[m.f] != null && !m.aberto) cont[m.f]++; }); ab.forEach(m => cont[m.f]++);
+  const hs = L.map(m => m.horas).filter(x => x != null && x >= 0).sort((a, b) => a - b);
+  return {L, ab, cont, rup: ab.filter(m => m.f === 'rup').length, parados: ab.filter(m => m.parado), med: hs.length ? hs[Math.floor(hs.length / 2)] : null, n: L.length};
+}
+function pedHoras(h){ return h == null ? '—' : (h < 48 ? mkN1(h) + ' h' : mkN1(h / 24) + ' dias'); }
+function pedMktCorpo(c, compacto){
+  const r = pedMktResumo(c);
+  let h = '<div class="kpirow kpi-mini">' +
+    mkKpi('Em aberto agora', mkN(r.ab.length), 'ainda não despachados', 'accent') +
+    mkKpi('Parados há +24 h', mkN(r.parados.length), 'desde a liberação da nota', r.parados.length ? 'alerta' : '') +
+    mkKpi('Sem estoque', mkN(r.rup), 'a Estoca não tem o produto', r.rup ? 'alerta' : '') +
+    mkKpi('Liberação → despacho', pedHoras(r.med), 'mediana, 30 dias · ' + mkN(r.n) + ' pedidos') + '</div>';
+  h += '<div class="pd-funil">' + PED_MKT_FASES.map(f => '<div class="pd-f' + (f[0] === 'rup' || f[0] === 'prob' ? (r.cont[f[0]] ? ' ruim' : '') : f[0] === 'ent' ? ' ok' : '') + '"><b>' + mkN(r.cont[f[0]]) + '</b><span>' + f[1] + '</span></div>').join('') + '</div>';
+  const at = r.ab.filter(m => m.f === 'rup' || m.parado).sort((a, b) => (a.lib || a.dia) < (b.lib || b.dia) ? -1 : 1);
+  if(at.length && !compacto) h += '<div class="mk-scroll"><table class="pd-tab"><thead><tr><th>Pedido de</th><th>NF</th><th>Valor</th><th>Situação na Estoca</th><th>Nota liberada</th><th>Parado há</th></tr></thead><tbody>' +
+    at.slice(0, 15).map(m => '<tr><td>' + pedDM(m.dia) + '</td><td>' + mkEsc(m.nf ? String(m.nf).replace(/^0+/, '') : '—') + '</td><td class="num">' + mkR2(m.val) + '</td><td><span class="mk-chip ' + (m.f === 'rup' ? 'dn' : 'wa') + '">' +
+      ((PED_MKT_FASES.find(f => f[0] === m.f) || [0, m.st])[1]) + '</span></td><td>' + (m.lib ? pedDH(m.lib) : '—') + '</td><td>' + pedHoras(pedDias(m.lib || (m.dia + ' 12:00')) * 24) + '</td></tr>').join('') +
+    '</tbody></table></div>';
+  return h;
+}
+/* card para as abas TikTok / Amazon / Centauro (c = tt | az | ce); redesenhar = funcao da aba */
+function pedMktCard(c, redesenhar){
+  if(!pedVeTudo()) return '';
+  if(redesenhar) PED.redesenha[c] = redesenhar;
+  if(!PED.d){ if(!PED.carregando && !PED.erro) pedCarregar(false);
+    return mkCard('Pedidos na Estoca', '', '<div class="mk-note">' + (PED.erro ? 'Não consegui carregar: ' + mkEsc(PED.erro) : 'Carregando os pedidos…') + '</div>'); }
+  return mkCard('Pedidos na Estoca — ' + PED_MKT_NOME[c], 'separação e despacho no armazém · últimos 30 dias + todos em aberto · sincroniza a cada 30 min (último: ' + pedDH(PED.d.mkt.sync_em) + ')', '<div style="padding:4px 14px 14px">' + pedMktCorpo(c) + '</div>');
+}
+/* resumo dos 3 canais (aba Geral do Marketplace e aba Pedidos > Marketplace) */
+function pedMktTabela(){
+  const lin = ['tt', 'az', 'ce'].map(c => { const r = pedMktResumo(c);
+    return '<tr><td><b>' + PED_MKT_NOME[c] + '</b></td><td class="num">' + mkN(r.ab.length) + '</td><td class="num' + (r.parados.length ? ' pd-ruim' : '') + '">' + mkN(r.parados.length) + '</td><td class="num' + (r.rup ? ' pd-ruim' : '') + '">' + mkN(r.rup) +
+      '</td><td class="num">' + pedHoras(r.med) + '</td><td class="num">' + mkN(r.cont.ent) + '</td><td class="num">' + mkN(r.n) + '</td></tr>'; }).join('');
+  return '<div class="mk-scroll"><table class="pd-tab"><thead><tr><th>Canal</th><th>Em aberto</th><th>Parados +24 h</th><th>Sem estoque</th><th>Liberação → despacho</th><th>Entregues (30 d)</th><th>Pedidos (30 d)</th></tr></thead><tbody>' + lin + '</tbody></table></div>';
+}
+function pedMktGeralCard(redesenhar){
+  if(!pedVeTudo()) return '';
+  if(redesenhar) PED.redesenha.geral = redesenhar;
+  if(!PED.d){ if(!PED.carregando && !PED.erro) pedCarregar(false);
+    return mkCard('Pedidos na Estoca', '', '<div class="mk-note">' + (PED.erro ? 'Não consegui carregar: ' + mkEsc(PED.erro) : 'Carregando os pedidos…') + '</div>'); }
+  return mkCard('Pedidos na Estoca por canal', 'TikTok, Amazon (DBA) e Centauro · o Mercado Livre Full não passa pela Estoca · sync de 30 min (último: ' + pedDH(PED.d.mkt.sync_em) + ')', pedMktTabela());
+}
+function pedMktTela(){
+  let h = mkCard('Resumo por canal', 'pedidos que saem do armazém da Estoca · o Mercado Livre Full não passa por ela', pedMktTabela());
+  ['tt', 'az', 'ce'].forEach(c => { h += mkCard(PED_MKT_NOME[c], 'últimos 30 dias + todos em aberto', '<div style="padding:4px 14px 14px">' + pedMktCorpo(c) + '</div>'); });
+  h += '<div class="mk-note">Fonte: API da Estoca (loja do B2C, onde saem TikTok, Amazon DBA e Centauro), sincronizada a cada 30 min. “Parado” = nota liberada há mais de 24 h e ainda não despachado. Sem dados do comprador.</div>';
+  return h;
+}
+
+try{ pedRegistrar(); }catch(e){ console.error('pedidos: registrar', e); }
+</script>
+<style>
+#v-pedidos .pd-funil,:is(#v-tiktok,#v-amazon,#v-centauro,#v-mkgeral) .pd-funil{display:flex;align-items:stretch;gap:6px;padding:14px;overflow-x:auto}
+.pd-funil .pd-f{flex:1 1 0;min-width:96px;background:#F4F6FB;border:1px solid #E3E7F0;border-radius:12px;padding:10px 12px}
+.pd-funil .pd-f b{display:block;font-family:'Barlow Condensed',sans-serif;font-size:26px;color:#2A3E7E;line-height:1.1}
+.pd-funil .pd-f span{font-size:11.5px;color:#5b6478}
+.pd-funil .pd-f.ok b{color:#1F8A5B}.pd-funil .pd-f.ruim{background:#FBE7E6;border-color:#F3C6C3}.pd-funil .pd-f.ruim b{color:#C0392B}
+.pd-funil>i{align-self:center;color:#B3BACB;font-style:normal;font-size:20px}
+.pd-filtros{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:12px 14px;border-bottom:1px solid #EEF0F5}
+.pd-filtros button{border:1px solid #DDE2EC;background:#fff;border-radius:20px;padding:6px 12px;font-weight:700;font-size:12px;color:#5b6478;cursor:pointer}
+.pd-filtros button span{background:#EEF0F6;border-radius:10px;padding:0 7px;margin-left:4px;font-size:11px}
+.pd-filtros button.on{background:#2A3E7E;color:#fff;border-color:#2A3E7E}.pd-filtros button.on span{background:rgba(255,255,255,.2)}
+.pd-filtros select,.pd-filtros input{border:1px solid #DDE2EC;border-radius:10px;padding:7px 10px;font-size:12.5px}
+.pd-filtros input{flex:1 1 220px;min-width:180px}
+table.pd-tab{width:100%;border-collapse:collapse;font-size:12.5px}
+table.pd-tab th{text-align:left;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:#7a8396;padding:9px 10px;border-bottom:1px solid #E3E7F0;background:#FAFBFD;white-space:nowrap}
+table.pd-tab td{padding:9px 10px;border-bottom:1px solid #F0F2F6;vertical-align:top}
+table.pd-tab td.num{text-align:right;white-space:nowrap}table.pd-tab td.pd-ruim{color:#C0392B;font-weight:700}
+table.pd-tab .pd-s{font-size:11px;color:#7a8396;margin-top:2px}
+table.pd-tab .pd-ev{max-width:210px}
+.pd-vazio{text-align:center;color:#7a8396;padding:24px!important}
+.pd-linha{display:flex;gap:0;min-width:330px}
+.pd-pt{flex:1;text-align:center;position:relative;font-size:10px;color:#9aa2b3}
+.pd-pt:before{content:"";position:absolute;top:6px;left:-50%;width:100%;height:2px;background:#E3E7F0;z-index:0}
+.pd-pt:first-child:before{display:none}
+.pd-pt i{display:block;width:12px;height:12px;border-radius:50%;margin:0 auto 3px;background:#fff;border:2px solid #D3D8E4;position:relative;z-index:1}
+.pd-pt span{display:block;white-space:nowrap;font-size:9.5px}.pd-pt em{display:block;font-style:normal;font-size:10px;color:#5b6478;min-height:12px}
+.pd-pt.ok i{background:#2A3E7E;border-color:#2A3E7E}.pd-pt.ok:before{background:#2A3E7E}.pd-pt.ok span{color:#2A3E7E;font-weight:700}
+.pd-pt.ruim i{background:#C0392B;border-color:#C0392B}.pd-pt.ruim:before{background:#2A3E7E}.pd-pt.ruim span{color:#C0392B;font-weight:700}
+.pd-pt.pul i{background:#fff;border:2px dashed #2A3E7E}.pd-pt.pul:before{background:#2A3E7E}
+.pd-pt.atual i{box-shadow:0 0 0 4px rgba(42,62,126,.15)}
+.mk-chip.wa{background:#FFF3DC;color:#B26A00}
+</style>
 
 <style>
 #v-relatorios .rl-hero{background:linear-gradient(135deg,#2A3E7E,#1d2c5c);color:#fff;border-radius:14px;padding:20px 24px;margin-bottom:16px}
@@ -25671,7 +25989,7 @@ const UX_GRUPOS = [
   ['vendas',   'Vendas',   ['dre', 'canais', 'metas', 'orcamento', 'comparativos']],
   ['clientes', 'Clientes', ['carteira', 'ranking', 'cnpj', 'penetracao', 'geo']],
   ['produtos', 'Produtos', ['mix', 'gestcat', 'calc']],
-  ['operacao', 'Operação', ['degustacoes', 'links']],
+  ['operacao', 'Operação', ['pedidos', 'degustacoes', 'links']],
   ['marketplace', 'Marketplace', ['mkgeral', 'marketplace', 'tiktok', 'amazon', 'centauro', 'radar']],
   ['admin',    'Admin',    ['premissas', 'relatorios', 'precificacao', 'pendencias', 'acessos']],
 ];
