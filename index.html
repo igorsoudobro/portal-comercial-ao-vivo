@@ -22771,7 +22771,7 @@ function mgoLinhas(ctx, codes){
   return out;
 }
 function mgoAbrir(ctx, codes){
-  MGO.ctx = ctx; MGO.codes = codes.slice();
+  MGO.ctx = ctx; MGO.codes = codes.slice(); MGE.canal = null; MGE.simP = null;
   if(!MGO.ate){ MGO.ate = mkDia(mkHoje(), -1); MGO.de = mkDia(MGO.ate, -59); }
   MGO.vis = codes.length > 1 ? 'sku' : (Object.keys(MGO_CTX[ctx] || {}).length > 1 ? 'canal' : 'total');
   codes.forEach((c, i) => { if(!MGO.grupo[c]) MGO.grupo[c] = 'A'; });
@@ -22796,12 +22796,14 @@ function mgoDesenhar(){
       const [a, v] = b.dataset.mgo.split(':');
       if(a === 'vis') MGO.vis = v; else if(a === 'met') MGO.met = v;
       else if(a === 'per'){ MGO.ate = mkDia(mkHoje(), -1); MGO.de = v === 'mes' ? mkHoje().slice(0, 8) + '01' : (v === 'ano' ? mkHoje().slice(0, 5) + '01-01' : mkDia(MGO.ate, -(+v - 1))); }
+      else if(a === 'mge'){ MGE.canal = v; MGE.simP = null; }
       else if(a === 'grp'){ MGO.grupo[v] = MGO.grupo[v] === 'A' ? 'B' : 'A'; }
       else if(a === 'tirar'){ MGO.codes = MGO.codes.filter(c => c !== v); if(!MGO.codes.length){ mgoFechar(); return; } if(MGO.codes.length < 2 && (MGO.vis === 'sku' || MGO.vis === 'grupo')) MGO.vis = 'total'; }
       else return;
       mgoDesenhar(); });
     box.addEventListener('change', ev => { const x = ev.target;
-      if(x.id === 'mgoDe' && x.value){ MGO.de = x.value; mgoDesenhar(); } if(x.id === 'mgoAte' && x.value){ MGO.ate = x.value; mgoDesenhar(); } });
+      if(x.id === 'mgoDe' && x.value){ MGO.de = x.value; mgoDesenhar(); } if(x.id === 'mgoAte' && x.value){ MGO.ate = x.value; mgoDesenhar(); }
+      if(x.id === 'mgeSim' && +x.value > 0){ MGE.simP = +x.value; mgoDesenhar(); } });
     document.addEventListener('keydown', ev => { if(ev.key === 'Escape' && box.style.display !== 'none') mgoFechar(); });
   }
   const L = mgoLinhas(MGO.ctx, MGO.codes), S = mgoSeries(L);
@@ -22847,7 +22849,7 @@ function mgoDesenhar(){
     '</tbody><tfoot><tr><td>Total</td>' + (colS ? S.map(s => '<td>' + fmt(dias.reduce((a, x) => a + ((P[x].s[s.id] || {})[met] || 0), 0)) + '</td>').join('') : '') +
     '<td>' + mkN(T.q) + '</td><td>' + mkR(T.v) + '</td><td>' + mkN(T.n) + '</td><td>' + (T.n ? mkR2(T.v / T.n) : '—') + '</td></tr></tfoot></table></div>' +
     '<div class="mk-note">Valor: Mercado Livre = receita do pedido; TikTok, Amazon e Centauro = valor líquido da nota (as mesmas contas das abas). Pedidos: ML = pedidos; TikTok, Amazon e Centauro = notas. ' +
-    'Ticket médio = valor ÷ pedidos. Os dados vão até onde cada aba tem venda carregada.</div></div>';
+    'Ticket médio = valor ÷ pedidos. Os dados vão até onde cada aba tem venda carregada.</div>' + (function(){ try{ return mgeOlho(); }catch(e){ console.error('mkgeral: elasticidade', e); return ''; } })() + '</div>';
   box.innerHTML = h; box.style.display = 'flex'; document.body.classList.add('mgo-aberto');
   if(MGO.chart){ try{ MGO.chart.destroy(); }catch(e){} MGO.chart = null; }
   const cv = document.getElementById('mgoCanvas');
@@ -22860,9 +22862,11 @@ function mgoDesenhar(){
           tooltip: {callbacks: {label: k => k.dataset.label + ': ' + fmt(k.raw)}}},
         scales: {x: {stacked: MGO.vis === 'canal', ticks: {maxTicksLimit: 12}}, y: {stacked: MGO.vis === 'canal', beginAtZero: true, ticks: {callback: v => met === 'q' ? mkN(v) : mkR(v)}}}}});
   }
+  try{ mgeGrafico(); }catch(e){ console.error('mkgeral: elasticidade grafico', e); }
 }
 function mgoFechar(){ const b = document.getElementById('mgoBox'); if(b) b.style.display = 'none'; document.body.classList.remove('mgo-aberto');
-  if(MGO.chart){ try{ MGO.chart.destroy(); }catch(e){} MGO.chart = null; } }
+  if(MGO.chart){ try{ MGO.chart.destroy(); }catch(e){} MGO.chart = null; }
+  if(MGE.chart){ try{ MGE.chart.destroy(); }catch(e){} MGE.chart = null; } }
 /* barra flutuante da selecao */
 function mgoBarra(){
   let b = document.getElementById('mgoSelBar');
@@ -22940,13 +22944,15 @@ function mgSkus(p){
     P[k] = {k, t: (K[k] || {}).prod || k, fam: (K[k] || {}).cat || 'Outros', q: 0, v: 0, ml: {q: 0, v: 0}, tt: {q: 0, v: 0}, az: {q: 0, v: 0}, ce: {q: 0, v: 0}}; } });
   /* nome/familia vindos dos canais: completa pelo que aparecer nas janelas */
   let L = Object.values(P); const tot = L.reduce((a, o) => (a.v += o.v, a.q += o.q, a), {v: 0, q: 0});
-  const ord = MKG.ord === 'q' ? 'q' : (MKG.ord === 'g7' || MKG.ord === 'g30' ? MKG.ord : 'v');
+  const ord = MKG.ord === 'q' ? 'q' : (MKG.ord === 'g7' || MKG.ord === 'g30' || MKG.ord === 'els' ? MKG.ord : 'v');
   const soma = (o, can, n) => o ? o[can].slice(30 - n).reduce((a, x) => a + x, 0) : 0;
   L.forEach(o => { const d = Dd.R[o.k]; o.dias = d ? d.ml.map((x, i) => x + d.tt[i] + d.az[i] + d.ce[i]) : new Array(30).fill(0);
     o.g = {}; [7, 15, 30].forEach(n => { o.g[n] = {tot: 0}; MKG_IDS.forEach(c => { const q = soma(d, c, n); o.g[n][c] = q; o.g[n].tot += q; }); });
     o.g7 = o.g[7].tot / 7; o.g30 = o.g[30].tot / 30; });
   const famV = MKG.ver === 'fam';
   if(famV) L = mgPorFamilia(L);
+  /* elasticidade de preco por SKU (08/12/2026) - familia nao tem */
+  L.forEach(o => { try{ o.el = famV ? null : mgeSku(o.k); }catch(e){ o.el = null; } o.els = o.el && o.el.m ? -o.el.m.b : -99; });
   /* curva ABC pelo faturamento do periodo (sobre todos, antes do filtro) */
   const porV = L.slice().sort((a, b) => b.v - a.v); let ac = 0;
   porV.forEach(o => { const ant = ac; ac += o.v; o.acum = tot.v ? ac / tot.v : 0; o.abc = !(o.v > 0) ? '—' : (ant / (tot.v || 1) < 0.8 ? 'A' : (ant / (tot.v || 1) < 0.95 ? 'B' : 'C')); });
@@ -22983,16 +22989,17 @@ function mgSkus(p){
     '<div class="mk-scroll"><table class="mg-sku"><thead><tr><th style="text-align:left">Produto</th><th>Família</th>' + th('v', 'Venda', 'valor vendido no período (ML: receita dos pedidos; TikTok, Amazon e Centauro: valor líquido das notas)') + th('q', 'Unidades') +
     '<th>Canais</th><th>Curva</th><th>% acum.</th><th title="unidades por dia nos últimos 30 dias, até ontem">Vendas 30 dias</th>' +
     th('g7', 'Giro 7 d', 'unidades por dia nos últimos 7 dias') + '<th title="unidades por dia nos últimos 15 dias">Giro 15 d</th>' + th('g30', 'Giro 30 d', 'unidades por dia nos últimos 30 dias') +
-    '<th title="giro de 7 dias contra o de 30 dias">7 d × 30 d</th></tr></thead><tbody>' +
+    '<th title="giro de 7 dias contra o de 30 dias">7 d × 30 d</th>' + th('els', 'Elasticidade', 'quanto a venda reage ao preço, no canal que mais vende o SKU (últimas 26 semanas) · clique para ordenar do mais sensível ao menos') + '</tr></thead><tbody>' +
     vis.map(o => '<tr><td class="mg-prod"><div class="mgo-cel">' + mgCtl(famV ? 'fam' : 'geral', o.k, o.t) + '<div><b>' + mkEsc(o.t) + '</b><small>' + (famV ? mkN(o.n) + ' SKUs' : mkEsc(o.k)) + '</small></div></div></td><td>' + mkEsc(o.fam) + '</td><td>' + mkR(o.v) + '</td><td>' + mkN(o.q) + '</td>' +
       '<td>' + mix(o) + '</td><td>' + (o.abc === '—' ? '<span class="mg-na">—</span>' : '<span class="mk-abc ' + o.abc + '">' + o.abc + '</span>') + '</td><td>' + (o.v > 0 ? mkP(o.acum) : '') + '</td>' +
-      '<td>' + mgSpark(o.dias) + '</td>' + g(o, 7) + g(o, 15) + g(o, 30) + '<td>' + tend(o) + '</td></tr>').join('') +
+      '<td>' + mgSpark(o.dias) + '</td>' + g(o, 7) + g(o, 15) + g(o, 30) + '<td>' + tend(o) + '</td><td>' + mgeCel(o) + '</td></tr>').join('') +
     '<tr class="mk-tot"><td>Total' + (vis.length < L.length ? ' (filtro)' : '') + '</td><td></td><td>' + mkR(vis.reduce((a, o) => a + o.v, 0)) + '</td><td>' + mkN(vis.reduce((a, o) => a + o.q, 0)) + '</td><td></td><td></td><td></td><td></td>' +
-    [7, 15, 30].map(nd => '<td>' + mkN1(vis.reduce((a, o) => a + o.g[nd].tot, 0) / nd) + '</td>').join('') + '<td></td></tr>' +
+    [7, 15, 30].map(nd => '<td>' + mkN1(vis.reduce((a, o) => a + o.g[nd].tot, 0) / nd) + '</td>').join('') + '<td></td><td></td></tr>' +
     '</tbody></table></div>' +
     '<div class="mk-note"><b>Venda</b> = valor vendido de cada SKU: Mercado Livre = receita dos pedidos (base MELI); TikTok, Amazon e Centauro = valor líquido das notas. Não desconta devoluções e, no TikTok, não inclui o repasse do desconto pago pelo TikTok — por isso a soma fica abaixo do faturamento líquido da DRE. ' +
     '<b>Curva</b> ABC pela venda do período: A = SKUs que somam os primeiros 80%, B = os próximos 15%, C = o resto. ' +
     '<b>Giro</b> = unidades vendidas por dia, em média, nos últimos 7, 15 e 30 dias até ontem (não segue o filtro de período). ' +
+    '<b>Elasticidade</b> = quanto a venda reage ao preço no canal que mais vende o SKU, semana a semana nas últimas 26 semanas, já descontado o ritmo do resto do canal e sem as datas comemorativas: −2,0 = cada 10% a menos no preço veio junto com ~23% mais venda; “—” = não dá para separar o preço do crescimento do canal (passe o mouse para ver o motivo). Clique no olho para ver as faixas de preço e simular um preço. Mostra o que aconteceu junto, não prova a causa. ' +
     'O SKU é o código Dobro; o TikTok vende o gel por sachê (código "-30"), por isso aparece separado do display "10X30".</div>');
   return h;
 }
@@ -23076,8 +23083,190 @@ function mgCorpo(p){
   }
   return h;
 }
+
+/* ======================= ELASTICIDADE DE PRECO (08/12/2026, Igor) ======================= */
+const MGE = {cache: {}, canal: null, simP: null, chart: null, atual: null};
+const MGE_SEM = 26, MGE_MIN_SEM = 6, MGE_MIN_VAR = 0.08, MGE_MAX_COR = 0.8;
+function mgeFonte(c){
+  if(c === 'ml') return (typeof MKT === 'object' && MKT.d) ? [MKT.d.R, MKT.d.S, r => +r.rec || 0, MKT.d.gerado_em] : null;
+  if(c === 'tt') return (typeof TTK === 'object' && TTK.d) ? [TTK.d.V, TTK.d.S, r => +r.l || 0, TTK.d.gerado_em] : null;
+  if(c === 'az') return (typeof AMZ === 'object' && AMZ.d) ? [AMZ.d.V, AMZ.d.S, r => +r.l || 0, AMZ.d.gerado_em] : null;
+  if(c === 'ce') return mgCeOk() ? [CEN.d.V, CEN.d.S, r => +r.l || 0, CEN.d.gerado_em] : null;
+  return null;
+}
+function mgeSegunda(x){ const w = new Date(x + 'T12:00:00').getDay(); return mkDia(x, -((w + 6) % 7)); }
+/* base semanal de um canal com a chave de SKU de uma tabela (keyId = chave do MGO_KEY) - cache por arquivo e dia */
+function mgeBase(c, keyId){
+  const f = mgeFonte(c); if(!f || !MGO_KEY[keyId]) return null;
+  const ck = c + '|' + keyId + '|' + f[3] + '|' + mkHoje();
+  if(MGE.cache[ck]) return MGE.cache[ck];
+  const R = f[0] || [], S = f[1] || [], val = f[2], key = MGO_KEY[keyId];
+  const fimW = mgeSegunda(mkHoje()), iniW = mkDia(fimW, -7 * MGE_SEM);   /* a semana corrente (incompleta) fica fora */
+  const T = {}, K = {}, memo = {};
+  R.forEach(r => { if(r.d < iniW || r.d >= fimW) return; const q = +r.q || 0; if(q <= 0) return; const w = mgeSegunda(r.d);
+    T[w] = (T[w] || 0) + q;
+    const k = (r.i in memo) ? memo[r.i] : (memo[r.i] = key(S[r.i] || {}));
+    const o = K[k] || (K[k] = {}), x = o[w] || (o[w] = {q: 0, v: 0}); x.q += q; x.v += val(r); });
+  const sem = []; for(let w = iniW; w < fimW; w = mkDia(w, 7)) sem.push(w);
+  const ev = {}; sem.forEach(w => { for(let i = 0; i < 7; i++){ const x = mkDia(w, i);
+    const e = (typeof MXP_EVENTOS !== 'undefined' ? MXP_EVENTOS : []).find(e => { const j = mkEvJan(e, x.slice(0, 4)); return x >= j[0] && x <= j[1]; });
+    if(e){ ev[w] = e.nome.split(' (')[0].split(':')[0]; break; } } });
+  return MGE.cache[ck] = {T, K, sem, ev, F: {}};
+}
+function mgeCalc(c, keyId, code){
+  const B = mgeBase(c, keyId); if(!B) return null;
+  const K = B.K[String(code || '').toUpperCase()]; if(!K) return null;
+  /* familia do SKU (cadastro da calculadora); resto do canal = canal menos a familia toda */
+  const CK = (typeof CALC === 'object' && CALC && CALC.skus) || {}, cod = String(code || '').toUpperCase();
+  const fam = (CK[cod] || {}).cat || null;
+  const FT = fam ? (B.F[fam] || (B.F[fam] = (() => { const o = {}; Object.keys(B.K).forEach(k => { if(((CK[k] || {}).cat || null) !== fam) return;
+    Object.keys(B.K[k]).forEach(w => o[w] = (o[w] || 0) + B.K[k][w].q); }); return o; })())) : null;
+  const W = B.sem.map(w => { const x = K[w] || {q: 0, v: 0}, tot = B.T[w] || 0, ft = FT ? (FT[w] || 0) : x.q, resto = Math.max(0, tot - Math.max(ft, x.q));
+    return {w, q: x.q, v: x.v, p: x.q > 0 ? x.v / x.q : null, sh: resto ? x.q / resto : 0, resto, tot, ev: B.ev[w] || null}; });
+  const r = {c, W, fam, qtot: W.reduce((a, x) => a + x.q, 0)};
+  if(!r.qtot) return null;
+  const rec = W.filter(x => x.q > 0).slice(-4), rq = rec.reduce((a, x) => a + x.q, 0);
+  r.pAtual = rq ? rec.reduce((a, x) => a + x.v, 0) / rq : null; r.qAtual = rq / Math.max(1, rec.length * 7);
+  const ok = W.filter(x => !x.ev && x.q > 0 && x.p > 0 && x.sh > 0); r.ok = ok; r.n = ok.length;
+  if(ok.length){ const ps = ok.map(x => x.p).sort((a, b) => a - b); r.pMin = ps[0]; r.pMax = ps[ps.length - 1];
+    r.var = ps[Math.ceil(0.9 * (ps.length - 1))] / ps[Math.floor(0.1 * (ps.length - 1))] - 1; }
+  if(ok.length < MGE_MIN_SEM){ r.motivo = 'só ' + ok.length + ' semana' + (ok.length === 1 ? '' : 's') + ' comum com venda (precisa de ' + MGE_MIN_SEM + ')'; return r; }
+  if(!(r.var >= MGE_MIN_VAR)){ r.motivo = 'o preço quase não mudou (' + mkP(r.var || 0) + ' entre as semanas mais baratas e as mais caras)'; return r; }
+  /* ln q = a + b ln p + g ln(resto do canal), ponderado pelas unidades */
+  let sw = 0, s1 = 0, s2 = 0, sy = 0;
+  ok.forEach(x => { const wt = x.q; sw += wt; s1 += wt * Math.log(x.p); s2 += wt * Math.log(x.resto); sy += wt * Math.log(x.q); });
+  const m1 = s1 / sw, m2 = s2 / sw, my = sy / sw; let a11 = 0, a12 = 0, a22 = 0, b1 = 0, b2 = 0, yy = 0;
+  ok.forEach(x => { const wt = x.q, d1 = Math.log(x.p) - m1, d2 = Math.log(x.resto) - m2, dy = Math.log(x.q) - my;
+    a11 += wt * d1 * d1; a12 += wt * d1 * d2; a22 += wt * d2 * d2; b1 += wt * d1 * dy; b2 += wt * d2 * dy; yy += wt * dy * dy; });
+  const det = a11 * a22 - a12 * a12;
+  if(!(a11 > 0) || !(a22 > 0) || !(Math.abs(det) > 1e-12)){ r.motivo = 'o preço ou o canal não variaram o bastante'; return r; }
+  r.cor = a12 / Math.sqrt(a11 * a22);
+  if(Math.abs(r.cor) >= MGE_MAX_COR){ r.motivo = 'o preço ' + (r.cor < 0 ? 'caiu' : 'subiu') + ' justamente quando o resto do canal ' + (r.cor < 0 ? 'cresceu' : 'encolheu') +
+    ' (correlação ' + r.cor.toFixed(2).replace('.', ',') + '): não dá para separar o efeito do preço do crescimento do canal'; return r; }
+  r.b = (b1 * a22 - b2 * a12) / det; r.g = (a11 * b2 - a12 * b1) / det;
+  r.r2 = yy ? 1 - (yy - (r.b * b1 + r.g * b2)) / yy : 0;
+  r.conf = (r.r2 >= 0.5 && r.n >= 10 && Math.abs(r.cor) < 0.5) ? 'alta' : ((r.r2 >= 0.3 && Math.abs(r.cor) < 0.7) ? 'média' : 'baixa');
+  return r;
+}
+function mgeLeitura(b){
+  if(b == null) return null;
+  if(b > 0.3) return {cls: 'an', txt: 'sobe com o preço', dica: 'a venda subiu junto com o preço: outra coisa mexeu mais (Ads, ruptura, campanha, lançamento)'};
+  if(b > -0.5) return {cls: 'nr', txt: 'quase não reage', dica: 'mudar o preço mexeu pouco na venda'};
+  if(b > -1.5) return {cls: 'po', txt: 'pouco sensível', dica: 'a venda muda menos que o preço: baixar preço tende a perder receita'};
+  if(b > -3) return {cls: 'se', txt: 'sensível', dica: 'a venda muda mais que o preço'};
+  return {cls: 'mu', txt: 'muito sensível', dica: 'pequenas mudanças de preço mexem muito na venda'};
+}
+function mgeNum(b){ return (b < 0 ? '−' : '+') + Math.abs(b).toFixed(1).replace('.', ','); }
+function mgeEfeito(b, pct){ return Math.pow(1 + pct, b) - 1; }   /* pct = -0.10 -> variacao da venda */
+function mgeSinal(v){ return (v >= 0 ? '+' : '−') + mkP(Math.abs(v)); }
+/* os canais de um SKU da tabela Geral (chave do codigo Dobro) */
+function mgeSku(code){
+  const L = MKG_IDS.map(c => mgeCalc(c, c, code)).filter(Boolean); if(!L.length) return null;
+  L.sort((a, b) => b.qtot - a.qtot);
+  return {L, m: L.find(x => x.b != null) || null, top: L[0]};
+}
+function mgeCel(o){
+  const e = o.el; if(!e) return '<span class="mg-na">—</span>';
+  const nome = c => MKG_NOME[c] || c;
+  const tip = '<b>Elasticidade de preço · últimas ' + MGE_SEM + ' semanas</b><table>' + e.L.map(x => '<tr><td><i style="background:' + MKG_COR[x.c][0] + '"></i>' + nome(x.c) + '</td><td>' +
+    (x.b != null ? mgeNum(x.b) + ' · ' + mgeLeitura(x.b).txt : 'sem número') + '</td><td>' + (x.b != null ? 'confiança ' + x.conf + ' · ' + x.n + ' sem.' : mkEsc(x.motivo || '')) + '</td></tr>').join('') +
+    '</table>' + (e.m ? '−10% no preço (' + nome(e.m.c) + ') veio junto com ' + mgeSinal(mgeEfeito(e.m.b, -0.10)) + ' de venda' : '') + '<br>Clique no olho do produto para ver as faixas de preço e simular.';
+  if(!e.m) return '<span class="mg-na mge-q" data-tip="' + mkEsc(tip) + '">—</span>';
+  const l = mgeLeitura(e.m.b);
+  return '<span class="mge-cel" data-tip="' + mkEsc(tip) + '"><b class="mge-b mge-' + l.cls + (e.m.conf === 'baixa' ? ' fraca' : '') + '">' + mgeNum(e.m.b) + '</b><small>' +
+    (e.L.length > 1 || e.m.c !== 'ml' ? mkEsc((MKG_CANAIS.find(x => x[0] === e.m.c) || [0, 0, e.m.c])[2]) + ' · ' : '') + l.txt + '</small></span>';
+}
+/* faixas de preco das semanas comuns: ate 3 grupos por preco */
+function mgeFaixas(r){
+  const ok = r.ok.slice().sort((a, b) => a.p - b.p); if(ok.length < 2) return [];
+  const g = ok.length >= 9 ? 3 : 2, F = [];
+  for(let i = 0; i < g; i++){ const s = ok.slice(Math.round(i * ok.length / g), Math.round((i + 1) * ok.length / g)); if(!s.length) continue;
+    const q = s.reduce((a, x) => a + x.q, 0), v = s.reduce((a, x) => a + x.v, 0), t = s.reduce((a, x) => a + x.tot, 0);
+    F.push({de: s[0].p, ate: s[s.length - 1].p, p: v / q, n: s.length, qd: q / (7 * s.length), sh: t ? q / t : 0}); }
+  return F.reverse();   /* mais cara primeiro */
+}
+function mgeOlho(){
+  if(MGO.ctx === 'fam' || MGO.codes.length !== 1) return '';
+  const code = MGO.codes[0], C = MGO_CTX[MGO.ctx] || {};
+  const R = Object.keys(C).map(c => mgeCalc(c, C[c], code)).filter(Boolean);
+  if(!R.length) return '';
+  R.sort((a, b) => b.qtot - a.qtot);
+  const r = R.find(x => x.c === MGE.canal) || R.find(x => x.b != null) || R[0]; MGE.canal = r.c; MGE.atual = r;
+  const nc = MGO_CANAIS[r.c];
+  let h = '<div class="mge"><div class="mge-h"><div><h4>Elasticidade de preço</h4><small>' + mkEsc(nc) + ' · semanas completas de ' + mkDD(r.W[0].w) + ' a ' + mkDD(mkDia(r.W[r.W.length - 1].w, 6)) + '</small></div>' +
+    (R.length > 1 ? '<span class="mgo-seg">' + R.map(x => '<button type="button" data-mgo="mge:' + x.c + '" class="' + (x.c === r.c ? 'on' : '') + '">' + mkEsc(MGO_CANAIS[x.c]) + '</button>').join('') + '</span>' : '') + '</div>';
+  if(r.b != null){
+    const l = mgeLeitura(r.b), e10 = mgeEfeito(r.b, -0.10);
+    h += '<div class="mge-res"><div class="mge-big mge-' + l.cls + '"><b>' + mgeNum(r.b) + '</b><span>' + l.txt + '</span></div><div>' +
+      '<p><b>Cada 10% a menos no preço veio junto com ' + mgeSinal(e10) + ' de venda</b> no ' + mkEsc(nc) + ', já descontado o ritmo do resto do canal.</p>' +
+      '<p class="mge-d">' + l.dica + ' · confiança <b>' + r.conf + '</b> (' + r.n + ' semanas comuns com venda; preço e ritmo do canal explicam ' + mkP(Math.max(0, r.r2)) + ' da variação da venda).</p></div></div>';
+    const pS = MGE.simP != null ? MGE.simP : (r.pAtual ? Math.round(r.pAtual * 0.9) : null);
+    if(r.pAtual && pS){
+      const d = mgeEfeito(r.b, pS / r.pAtual - 1), fora = pS < r.pMin * 0.97 || pS > r.pMax * 1.03;
+      h += '<div class="mge-sim"><label>Simular preço R$ <input id="mgeSim" type="number" step="1" min="1" value="' + pS + '"></label>' +
+        '<span>Preço médio das últimas 4 semanas com venda: <b>' + mkR2(r.pAtual) + '</b> (' + mkN1(r.qAtual) + ' un/dia)</span>' +
+        '<div class="mge-simr">A ' + mkR2(pS) + ' (' + mgeSinal(pS / r.pAtual - 1) + ' no preço): venda estimada <b>' + mgeSinal(d) + '</b> · ~' + mkN1(r.qAtual * (1 + d)) + ' un/dia · receita ' +
+        mgeSinal((1 + d) * pS / r.pAtual - 1) + (fora ? '<br><span class="mge-fora">⚠ fora do que já foi praticado (' + mkR2(r.pMin) + ' a ' + mkR2(r.pMax) + ') — a estimativa vale pouco aqui.</span>' : '') + '</div></div>';
+    }
+  } else h += '<div class="mk-note">Sem número de elasticidade no ' + mkEsc(nc) + ': ' + mkEsc(r.motivo || 'dados insuficientes') + '. As faixas abaixo mostram o que houve.</div>';
+  const F = mgeFaixas(r);
+  if(F.length){
+    const ref = F[0];
+    h += '<table class="mge-tab"><thead><tr><th>Faixa de preço (semanas comuns)</th><th>Preço médio</th><th>Semanas</th><th>Un/dia</th><th>Venda ÷ resto do canal</th><th>Venda vs faixa mais cara</th><th>Ajustado ao canal</th></tr></thead><tbody>' +
+      F.map((f, i) => '<tr><td>' + (f.de === f.ate ? mkR2(f.de) : mkR2(f.de) + ' a ' + mkR2(f.ate)) + '</td><td>' + mkR2(f.p) + '</td><td>' + f.n + '</td><td>' + mkN1(f.qd) + '</td><td>' + mkP(f.sh) + '</td>' +
+        '<td>' + (i ? mgeSinal(f.qd / ref.qd - 1) : '—') + '</td><td>' + (i && ref.sh ? '<b>' + mgeSinal(f.sh / ref.sh - 1) + '</b>' : '—') + '</td></tr>').join('');
+    const E = r.W.filter(x => x.ev && x.q > 0);
+    if(E.length){ const q = E.reduce((a, x) => a + x.q, 0), v = E.reduce((a, x) => a + x.v, 0), t = E.reduce((a, x) => a + x.tot, 0);
+      h += '<tr class="mge-ev"><td>Semanas de data comemorativa (' + [...new Set(E.map(x => x.ev))].join(', ') + ')</td><td>' + mkR2(v / q) + '</td><td>' + E.length + '</td><td>' + mkN1(q / (7 * E.length)) + '</td><td>' + mkP(t ? q / t : 0) + '</td><td colspan="2">fora da conta, só de referência</td></tr>'; }
+    h += '</tbody></table>';
+  }
+  h += '<div class="mge-graf"><canvas id="mgeCanvas"></canvas></div>' +
+    '<div class="mk-note">Cada ponto é uma semana: preço médio pago × unidades por dia (amarelo = data comemorativa). <b>Ajustado ao canal</b> compara a venda do SKU dividida pelo resto do canal, para o crescimento do canal não virar "efeito do preço". ' +
+    'Resto do canal = unidades do canal sem a família do SKU' + (r.fam ? ' (' + mkEsc(r.fam) + ')' : '') + '. Semanas sem venda ficam fora (sem venda não há preço). Mostra o que aconteceu junto — <b>não prova a causa</b>: anúncio, ruptura de estoque e campanha da plataforma também mexem na venda.</div></div>';
+  return h;
+}
+function mgeGrafico(){
+  if(MGE.chart){ try{ MGE.chart.destroy(); }catch(e){} MGE.chart = null; }
+  const cv = document.getElementById('mgeCanvas'), r = MGE.atual; if(!cv || !r || typeof Chart === 'undefined') return;
+  const pt = x => ({x: Math.round(x.p * 100) / 100, y: Math.round(x.q / 7 * 10) / 10, w: x.w, ev: x.ev});
+  const com = r.W.filter(x => x.q > 0 && !x.ev).map(pt), ev = r.W.filter(x => x.q > 0 && x.ev).map(pt);
+  MGE.chart = new Chart(cv, {type: 'scatter', data: {datasets: [
+      {label: 'Semana comum', data: com, backgroundColor: '#2A3E7E', pointRadius: 5},
+      {label: 'Data comemorativa', data: ev, backgroundColor: '#E6C700', pointRadius: 6}]},
+    options: {maintainAspectRatio: false, plugins: {legend: {position: 'bottom', labels: {boxWidth: 12}},
+      tooltip: {callbacks: {label: k => 'semana de ' + mkDD(k.raw.w) + (k.raw.ev ? ' (' + k.raw.ev + ')' : '') + ': ' + mkR2(k.raw.x) + ' · ' + mkN1(k.raw.y) + ' un/dia'}}},
+      scales: {x: {title: {display: true, text: 'preço médio pago'}, ticks: {callback: v => mkR(v)}}, y: {beginAtZero: true, title: {display: true, text: 'unidades por dia'}}}}});
+}
 </script>
 <style>
+#v-mkgeral .mge-cel{display:inline-flex;flex-direction:column;align-items:flex-end;line-height:1.15;cursor:help}
+#v-mkgeral .mge-cel small{font-size:10px;color:var(--mk-muted);white-space:nowrap}
+.mge-b{font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;padding:0 6px;border-radius:6px}
+.mge-b.fraca{opacity:.55}
+.mge-mu{color:#B42318;background:#FDECEA}.mge-se{color:#C2410C;background:#FFF1E6}.mge-po{color:#2A3E7E;background:#EEF2FC}
+.mge-nr{color:#5B6475;background:#F1F3F7}.mge-an{color:#7C5CDB;background:#F2EEFD}
+#v-mkgeral .mge-q{cursor:help}
+#mgoBox .mge{margin-top:16px;border-top:2px solid #E6EAF3;padding-top:14px}
+#mgoBox .mge-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+#mgoBox .mge-h h4{margin:0;font-family:'Barlow Condensed',sans-serif;font-size:20px;color:#2A3E7E}
+#mgoBox .mge-h small{color:#6B7490;font-size:11.5px}
+#mgoBox .mge-res{display:flex;gap:16px;align-items:center;margin-bottom:10px}
+#mgoBox .mge-res p{margin:0 0 4px;font-size:13px}
+#mgoBox .mge-res .mge-d{color:#6B7490;font-size:12px}
+#mgoBox .mge-big{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:108px;border-radius:12px;padding:8px 12px}
+#mgoBox .mge-big b{font-family:'Barlow Condensed',sans-serif;font-size:34px;line-height:1}
+#mgoBox .mge-big span{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+#mgoBox .mge-sim{background:#F6F8FC;border-radius:12px;padding:10px 14px;margin:0 0 12px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:12.5px}
+#mgoBox .mge-sim input{width:90px;border:1.5px solid #E6EAF3;border-radius:8px;padding:5px 8px;font:inherit;font-weight:700}
+#mgoBox .mge-simr{flex-basis:100%;font-size:13px}
+#mgoBox .mge-fora{color:#B42318;font-size:12px}
+#mgoBox table.mge-tab{width:100%;border-collapse:collapse;font-size:12.5px;margin-bottom:10px}
+#mgoBox table.mge-tab th{font-size:10.5px;color:#6B7490;text-transform:uppercase;letter-spacing:.04em;text-align:right;padding:4px 6px;border-bottom:1.5px solid #E6EAF3}
+#mgoBox table.mge-tab td{text-align:right;padding:5px 6px;border-bottom:1px solid #EEF1F7}
+#mgoBox table.mge-tab th:first-child,#mgoBox table.mge-tab td:first-child{text-align:left}
+#mgoBox table.mge-tab tr.mge-ev td{color:#8A6D00;background:#FFFBE6}
+#mgoBox .mge-graf{height:240px;margin-bottom:8px}
+
 #v-mkgeral .mg-falta{color:var(--mk-warn);font-style:italic;font-weight:700}
 #v-mkgeral .mg-na{color:#B4BACB}
 #v-mkgeral tr.mg-sec td{background:var(--mk-soft);color:var(--mk-navy);font-weight:800;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;padding-top:12px}
