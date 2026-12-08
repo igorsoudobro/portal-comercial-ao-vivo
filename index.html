@@ -21301,7 +21301,7 @@ try{ mkRegistrar(); }catch(e){ console.error('marketplace: registrar', e); }
 /* ===================== ABA TIKTOK SHOP (notas do Bling) ===================== */
 const TTK = {d: null, carregando: false, erro: null, aba: 'geral', fam: '', busca: '', gs: {k: 'liq', dir: -1}, charts: {}, patch: false,
              gFam: '', gBusca: '', gg: {k: 'rec', dir: -1}};
-const TTK_ABAS = [['geral', 'Visão geral'], ['skus', 'Venda por SKU'], ['gerencial', 'Tabela gerencial por SKU'], ['amostras', 'Creators & amostras'], ['dre', 'DRE'], ['envios', 'Envios & cancelamentos'], ['devol', 'Devoluções'], ['anuncios', 'Anúncios & estoque'], ['receb', 'Recebimentos & pedidos'], ['notas', 'Notas (conferir OMIE)'], ['estoca', 'Pedidos na Estoca']];
+const TTK_ABAS = [['geral', 'Visão geral'], ['gerencial', 'Tabela gerencial por SKU'], ['estoca', 'Pedidos na Estoca'], ['skus', 'Venda por SKU'], ['dre', 'DRE'], ['amostras', 'Creators & amostras'], ['envios', 'Envios & cancelamentos'], ['devol', 'Devoluções'], ['anuncios', 'Anúncios & estoque'], ['receb', 'Recebimentos & pedidos'], ['notas', 'Notas (conferir OMIE)']];   /* ordem: Igor, 08/12/2026 */
 
 function ttRegistrar(){
   if(typeof VIEWS === 'undefined' || !Array.isArray(VIEWS)) return;
@@ -21952,7 +21952,7 @@ document.addEventListener('change', ev => {
 <script>
 /* ===================== ABA AMAZON (notas Bling + OMIE) ===================== */
 const AMZ = {d: null, carregando: false, erro: null, aba: 'geral', fam: '', busca: '', gs: {k: 'l', dir: -1}, charts: {}, patch: false, gg: {k: 'rec', dir: -1}};
-const AMZ_ABAS = [['geral', 'Visão geral'], ['skus', 'Venda por SKU'], ['gerencial', 'Tabela gerencial por SKU'], ['dre', 'DRE'], ['financas', 'Finanças'], ['receb', 'Recebimentos & FBA × DBA'], ['estoca', 'Pedidos na Estoca']];
+const AMZ_ABAS = [['geral', 'Visão geral'], ['gerencial', 'Tabela gerencial por SKU'], ['estoca', 'Pedidos na Estoca'], ['skus', 'Venda por SKU'], ['dre', 'DRE'], ['financas', 'Finanças'], ['receb', 'Recebimentos & FBA × DBA']];   /* ordem: Igor, 08/12/2026 */
 const AMZ_CANAL = {FBA: 'FBA · estoque na Amazon', DBA: 'DBA · a Dobro envia', OMIE: 'OMIE (desde nov/26)'};
 
 function azRegistrar(){
@@ -23348,7 +23348,7 @@ const PED_MKT_FASES = [['lib', 'Aguardando separação'], ['sep', 'Em separaçã
 
 function pedRegistrar(){
   if(typeof VIEWS === 'undefined' || !Array.isArray(VIEWS)) return;
-  if(!VIEWS.find(x => x.id === 'pedidos')) VIEWS.push({id: 'pedidos', lab: 'Pedidos', fn: vPedidos});
+  if(!VIEWS.find(x => x.id === 'pedidos')) VIEWS.push({id: 'pedidos', lab: 'Envios - Estoca', fn: vPedidos});
   if(!document.getElementById('v-pedidos')){
     const irmao = document.querySelector('.view');
     if(irmao && irmao.parentNode){
@@ -23470,7 +23470,7 @@ function pedVisiveis(){
 function pedDesenhar(manter){
   const alvo = document.getElementById('v-pedidos'); if(!alvo) return;
   const y = window.scrollY, d = PED.d;
-  let h = '<div class="mk-hero"><div><span class="mk-canal">Operação</span><h2>Pedidos B2B</h2><p>' +
+  let h = '<div class="mk-hero"><div><span class="mk-canal">Operação</span><h2>Envios - Estoca</h2><p>' +
     (d ? 'Onde está cada pedido · arquivo de ' + pedDH(d.b2b.gerado_em) + ' (atualiza a cada 10 min)' : (PED.carregando ? 'Carregando os pedidos…' : '')) +
     '</p></div><div class="mk-hero-dir"><button data-pd="atualizar">↻ Atualizar</button></div></div>';
   if(PED.erro){ alvo.innerHTML = h + mkCard('Não consegui carregar', '', '<div class="mk-note">' + mkEsc(PED.erro) + '</div>'); return; }
