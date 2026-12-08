@@ -23427,6 +23427,8 @@ function pedEtapa(p){
   else if((p.rup || p.est === 'stockout') && e < 3) s = 'rup';
   else if(p.prev && p.prev < hoje) s = 'atr';
   else if(e <= 1 && p.fat && !p.tr && !p.usa && pedDias(p.fat) > 7) s = 'semRastro';   /* retirada, entrega propria ou bonificacao que foi junto */
+  /* bonificacao/amostra que a Estoca expediu mas a USALOG nunca recebeu (08/12/2026: 100 de 120 expedidas): sem rastreio depois de 7 dias da expedicao */
+  else if(e === 3 && !/Vendas/i.test(p.cat) && !p.usa && pedDias(p.exp || p.fat) > 7) s = 'semRastro';
   p.s = s;
 }
 /* BONIFICACAO / AMOSTRA VAI JUNTO COM A VENDA (Igor, 08/12/2026): sem rastreio proprio, herda a etapa
@@ -23435,12 +23437,14 @@ function pedJuntoComVenda(B){
   const venda = p => /Vendas/i.test(p.cat), norm = c => String(c || '').replace(/\D/g, ''), V = {};
   B.forEach(p => { if(venda(p) && !p.canc) (V[norm(p.cn)] = V[norm(p.cn)] || []).push(p); });
   B.forEach(p => {
-    if(venda(p) || p.canc || p.tr || p.usa || p.temEst) return;
+    if(venda(p) || p.canc || p.usa) return;   /* sem rastreio proprio na USALOG (mesmo que a Estoca tenha expedido) */
     const t = pedDias(p.fat || p.cr);
     let m = null, dm = 99;
     (V[norm(p.cn)] || []).forEach(v => { const x = Math.abs(pedDias(v.fat || v.cr) - t); if(x < dm){ dm = x; m = v; } });
     if(!m || dm > 3) return;
-    p.junto = m.num; p.e = Math.max(p.e, m.e); p.dt = [p.cr, p.fat || m.fat].concat(m.dt.slice(2)); p.semSep = m.semSep;
+    if(m.e < p.e && !m.usa) return;   /* a venda esta mais atras que a propria bonificacao: nao ajuda */
+    p.junto = m.num; const dt = [p.cr, p.fat || m.fat].concat(m.dt.slice(2)); dt[2] = p.dt[2] || dt[2]; dt[3] = p.dt[3] || dt[3];
+    p.e = Math.max(p.e, m.e); p.dt = dt; p.semSep = p.semSep && m.semSep;
     p.s = m.s; p.prev = m.prev; p.ev = m.ev; p.evEm = m.evEm; p.tr = m.tr; p.atr = m.atr;
   });
 }
