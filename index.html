@@ -21551,7 +21551,8 @@ function ttDreCalc(ini, fim){
   T.impRep = T.rep * TT_PISCOFINS;
   T.mb = T.fatLiq - T.imp - T.impRep - cmv;
   T.taxas = T.com + T.sfp + T.afil + T.item + T.fr;
-  T.liq = T.mb - T.taxas;
+  T.lala = typeof mkLala === 'function' ? mkLala(TTK.d, ini, fim) : 0;   /* 09/12/2026: Lalamove (corridas do Comercial marcadas TikTok) */
+  T.liq = T.mb - T.taxas - T.lala;
   T.res = T.liq - cmvA - T.frA - T.ads + T.aj;
   return T;
 }
@@ -21565,7 +21566,7 @@ const TT_DRE = [
   ['− PIS/COFINS sobre o reembolso do TikTok (9,25%; sem ICMS)', T => -T.impRep], ['− CMV (líquido do crédito de insumos)', T => -T.cmv],
   ['= Margem bruta', T => T.mb, 'tot'], ['% margem bruta', T => T.fatLiq ? T.mb / T.fatLiq : null, 'pct'],
   ['Custos de vender no canal', null, 'sec'],
-  ['− Comissão do TikTok', T => -T.com], ['− Taxa SFP', T => -T.sfp], ['− Comissão de afiliados (creators)', T => -T.afil], ['− Taxa por item vendido', T => -T.item], ['− Frete das vendas', T => -T.fr],
+  ['− Comissão do TikTok', T => -T.com], ['− Taxa SFP', T => -T.sfp], ['− Comissão de afiliados (creators)', T => -T.afil], ['− Taxa por item vendido', T => -T.item], ['− Frete das vendas', T => -T.fr], ['− Lalamove (corridas avulsas)', T => -T.lala],
   ['± Outros ajustes do TikTok (reembolso de logística…)', T => T.aj],
   ['= Margem de contribuição', T => T.liq + T.aj, 'tot'], ['% margem de contribuição', T => T.fatLiq ? (T.liq + T.aj) / T.fatLiq : null, 'pct'],
   ['Investimentos', null, 'sec'],
@@ -22834,7 +22835,7 @@ function mgCanal(c, ini, fim){
     o = {nota: T.fatLiq, reemb: null, fat: T.fatLiq, imp: T.imp, cmv: T.cmv, tax: T.tar, fr: T.env, arm: T.armaz, out: T.outras, ads: T.adsTot, amo: null, antec: T.antec, ped: T.ped};
   } else if(c === 'tt'){
     const T = ttDreCalc(ini, fim);
-    o = {nota: T.fatNota != null ? T.fatNota : T.fatLiq - (T.rep || 0), reemb: T.rep || 0, fat: T.fatLiq, imp: T.imp, impRep: T.impRep || 0, cmv: T.cmv, tax: T.com + T.sfp + T.afil + (T.item || 0), fr: T.fr, arm: null, out: T.aj ? -T.aj : null, ads: T.ads, amo: T.cmvA + T.frA, antec: null, ped: T.pv,
+    o = {nota: T.fatNota != null ? T.fatNota : T.fatLiq - (T.rep || 0), reemb: T.rep || 0, fat: T.fatLiq, imp: T.imp, impRep: T.impRep || 0, cmv: T.cmv, tax: T.com + T.sfp + T.afil + (T.item || 0), fr: T.fr + (T.lala || 0), arm: null, out: T.aj ? -T.aj : null, ads: T.ads, amo: T.cmvA + T.frA, antec: null, ped: T.pv,
          real: !!T.real, pctLiq: T.pctLiq};   /* 24/11: API do TikTok */
   } else if(c === 'ce'){
     /* 08/12/2026: Centauro - comissao 18% (provisoria) e frete zero (etiqueta da Centauro); sem API, sem anuncios */
