@@ -19786,6 +19786,9 @@ function mkVendSet(m){
   Object.values(MKV.draw).forEach(f => { try{ f(); }catch(e){ console.error('faturado x vendido', e); } });
 }
 /* desenha o grafico diario no modo escolhido; devolve o Chart */
+/* TAKERATE WAKE (09/12/2026, Igor): todo pedido de marketplace (ML, TikTok, Amazon, Centauro, Shopee) paga
+   0,55% do valor do pedido para a Wake. Base = faturamento das notas, antes das devolucoes. */
+const MK_WAKE = 0.0055;
 function mkVendChart(canvas, xs, fat, vend, cor){
   const mm = ys => ys.map((v, i) => { let s = 0, n = 0; for(let j = Math.max(0, i - 6); j <= i; j++){ s += ys[j]; n++; } return s / n; });
   const old = Chart.getChart ? Chart.getChart(canvas) : null; if(old) old.destroy();
@@ -20689,7 +20692,8 @@ function mkDreCalc(ini, fim){
   T.cmvDev = 0; T.cred = T.cmvb - T.cmvDev - T.cmv;
   T.mb = T.fatLiq - T.imp - T.cmv;
   T.adsTot = adsTot; T.armaz = armaz; T.outras = outras; T.antec = antec;
-  T.liqTot = T.mb - T.tar - T.env - adsTot - armaz - outras;
+  T.wake = (T.fat || 0) * MK_WAKE;   /* 09/12/2026 (Igor): takerate da Wake, 0,55% do valor dos pedidos */
+  T.liqTot = T.mb - T.tar - T.env - adsTot - armaz - outras - T.wake;
   T.res = T.liqTot - antec;
   T.semCmv = lista.filter(o => o.sem).reduce((a, o) => a + o.rec, 0);
   return {lista, T, F, outrasDet, adsFonte};
@@ -20711,7 +20715,7 @@ const MKT_DRE_LINHAS = [
   ['= Margem bruta', T => T.mb, 'tot'], ['% margem bruta', T => T.fatLiq ? T.mb / T.fatLiq : null, 'pct'],
   ['Custos de vender no canal', null, 'sec'],
   ['− Tarifa de venda ML', T => -T.tar], ['− Frete (envio pago pela Dobro)', T => -T.env],
-  ['− Armazenagem e serviços Full', T => -T.armaz], ['− Outras cobranças do ML', T => -T.outras],
+  ['− Armazenagem e serviços Full', T => -T.armaz], ['− Outras cobranças do ML', T => -T.outras], ['− Takerate Wake (0,55% dos pedidos)', T => -T.wake],
   ['= Margem de contribuição', T => T.liqTot + T.adsTot, 'tot'], ['% margem de contribuição', T => T.fatLiq ? (T.liqTot + T.adsTot) / T.fatLiq : null, 'pct'],
   ['Investimentos', null, 'sec'],
   ['− Ads (Product Ads)', T => -T.adsTot],
@@ -21557,7 +21561,8 @@ function ttDreCalc(ini, fim){
   T.mb = T.fatLiq - T.imp - T.impRep - cmv;
   T.taxas = T.com + T.sfp + T.afil + T.item + T.fr;
   T.lala = typeof mkLala === 'function' ? mkLala(TTK.d, ini, fim) : 0;   /* 09/12/2026: Lalamove (corridas do Comercial marcadas TikTok) */
-  T.liq = T.mb - T.taxas - T.lala;
+  T.wake = (+T.lv || 0) * MK_WAKE; /* 09/12/2026: takerate da Wake */
+  T.liq = T.mb - T.taxas - T.lala - T.wake;
   T.res = T.liq - cmvA - T.frA - T.ads + T.aj;
   return T;
 }
@@ -21571,7 +21576,7 @@ const TT_DRE = [
   ['− PIS/COFINS sobre o reembolso do TikTok (9,25%; sem ICMS)', T => -T.impRep], ['− CMV (líquido do crédito de insumos)', T => -T.cmv],
   ['= Margem bruta', T => T.mb, 'tot'], ['% margem bruta', T => T.fatLiq ? T.mb / T.fatLiq : null, 'pct'],
   ['Custos de vender no canal', null, 'sec'],
-  ['− Comissão do TikTok', T => -T.com], ['− Taxa SFP', T => -T.sfp], ['− Comissão de afiliados (creators)', T => -T.afil], ['− Taxa por item vendido', T => -T.item], ['− Frete das vendas', T => -T.fr], ['− Lalamove (corridas avulsas)', T => -T.lala],
+  ['− Comissão do TikTok', T => -T.com], ['− Taxa SFP', T => -T.sfp], ['− Comissão de afiliados (creators)', T => -T.afil], ['− Taxa por item vendido', T => -T.item], ['− Frete das vendas', T => -T.fr], ['− Lalamove (corridas avulsas)', T => -T.lala], ['− Takerate Wake (0,55% dos pedidos)', T => -T.wake],
   ['± Outros ajustes do TikTok (reembolso de logística…)', T => T.aj],
   ['= Margem de contribuição', T => T.liq + T.aj, 'tot'], ['% margem de contribuição', T => T.fatLiq ? (T.liq + T.aj) / T.fatLiq : null, 'pct'],
   ['Investimentos', null, 'sec'],
@@ -22249,7 +22254,8 @@ function azDreCalc(ini, fim){
     T.post = X.post + falta * R.post; T.ads = X.ads; T.aj = X.aj; T.ajT = X.ajT;
   }
   T.lala = mkLala(AMZ.d, ini, fim);
-  T.liq = T.mb - T.com - T.a4a - T.fba - T.post - T.lala;
+  T.wake = (+T.lv || 0) * MK_WAKE; /* 09/12/2026: takerate da Wake */
+  T.liq = T.mb - T.com - T.a4a - T.fba - T.post - T.lala - T.wake;
   T.res = T.liq - T.ads + T.aj;
   T.semCmv = V.filter(o => o.sem).reduce((a, o) => a + o.l, 0);
   return T;
@@ -22267,7 +22273,7 @@ const AZ_DRE = [
   ['− CMV líquido', T => -T.cmv],
   ['= Margem bruta', T => T.mb, 'tot'], ['% margem bruta', T => T.fatLiq ? T.mb / T.fatLiq : null, 'pct'],
   ['Custos de vender no canal', null, 'sec'],
-  ['− Comissão da Amazon', T => -T.com], ['− Taxa Amazon for All', T => -T.a4a], ['− Taxa FBA (envio pela Amazon)', T => -T.fba], ['− Frete DBA (etiqueta da Amazon)', T => -T.post], ['− Lalamove até o ponto de coleta', T => -T.lala],
+  ['− Comissão da Amazon', T => -T.com], ['− Taxa Amazon for All', T => -T.a4a], ['− Taxa FBA (envio pela Amazon)', T => -T.fba], ['− Frete DBA (etiqueta da Amazon)', T => -T.post], ['− Lalamove até o ponto de coleta', T => -T.lala], ['− Takerate Wake (0,55% dos pedidos)', T => -T.wake],
   ['± Outras cobranças e créditos (armazenagem, DIFAL do frete, reembolsos de estoque…)', T => T.aj],
   ['= Margem de contribuição', T => T.liq + T.aj, 'tot'], ['% margem de contribuição', T => T.fatLiq ? (T.liq + T.aj) / T.fatLiq : null, 'pct'],
   ['Investimentos', null, 'sec'],
@@ -22474,7 +22480,8 @@ function ceDreCalc(ini, fim, d){
   T.mb = T.fatLiq - T.imp - T.cmv;
   /* 08/12/2026 (Igor): comissao 18% (provisoria) sobre o faturamento liquido; frete zero (etiqueta da Centauro) */
   T.com = T.fatLiq * ceComissao(d); T.frete = T.fatLiq * ceFrete(d); T.ads = 0;
-  T.liq = T.mb - T.com - T.frete;
+  T.wake = (+T.lv || 0) * MK_WAKE; /* 09/12/2026: takerate da Wake */
+  T.liq = T.mb - T.com - T.frete - T.wake;
   T.res = T.liq - T.ads;
   T.semCmv = V.filter(o => o.sem).reduce((a, o) => a + o.l, 0);
   return T;
@@ -22489,7 +22496,7 @@ const CE_DRE = [
   ['− CMV líquido', T => -T.cmv],
   ['= Margem bruta', T => T.mb, 'tot'], ['% margem bruta', T => T.fatLiq ? T.mb / T.fatLiq : null, 'pct'],
   ['Custos de vender no canal', null, 'sec'],
-  ['− Comissão da Centauro', T => -T.com], ['− Frete (etiqueta da Centauro: sem custo)', T => -T.frete],
+  ['− Comissão da Centauro', T => -T.com], ['− Frete (etiqueta da Centauro: sem custo)', T => -T.frete], ['− Takerate Wake (0,55% dos pedidos)', T => -T.wake],
   ['= Margem de contribuição', T => T.liq, 'tot'], ['% margem de contribuição', T => T.fatLiq ? T.liq / T.fatLiq : null, 'pct'],
   ['Investimentos', null, 'sec'],
   ['− Anúncios', T => -T.ads],
@@ -22706,7 +22713,8 @@ function spDreCalc(ini, fim, d){
   { const x = spComVendas(ini, fim, d); T.com = x.l ? x.c * T.fatLiq / x.l : 0; }   /* comissao por faixa, liquida das devolucoes */
   T.frete = T.fatLiq * spFrete(d); T.ads = 0;
   T.lala = mkLala(d, ini, fim);
-  T.liq = T.mb - T.com - T.frete - T.lala;
+  T.wake = (+T.lv || 0) * MK_WAKE; /* 09/12/2026: takerate da Wake */
+  T.liq = T.mb - T.com - T.frete - T.lala - T.wake;
   T.res = T.liq - T.ads;
   T.semCmv = V.filter(o => o.sem).reduce((a, o) => a + o.l, 0);
   return T;
@@ -22721,7 +22729,7 @@ const SP_DRE = [
   ['− CMV líquido', T => -T.cmv],
   ['= Margem bruta', T => T.mb, 'tot'], ['% margem bruta', T => T.fatLiq ? T.mb / T.fatLiq : null, 'pct'],
   ['Custos de vender no canal', null, 'sec'],
-  ['− Comissão da Shopee', T => -T.com], ['− Frete', T => -T.frete], ['− Lalamove até o ponto de coleta', T => -T.lala],
+  ['− Comissão da Shopee', T => -T.com], ['− Frete', T => -T.frete], ['− Lalamove até o ponto de coleta', T => -T.lala], ['− Takerate Wake (0,55% dos pedidos)', T => -T.wake],
   ['= Margem de contribuição', T => T.liq, 'tot'], ['% margem de contribuição', T => T.fatLiq ? T.liq / T.fatLiq : null, 'pct'],
   ['Investimentos', null, 'sec'],
   ['− Anúncios', T => -T.ads],
@@ -22837,27 +22845,27 @@ function mgCanal(c, ini, fim){
   if(c === 'ml'){
     const b = MKT.base; MKT.base = 'omie';                 /* 04/12/2026 (Igor): base OMIE = notas, igual ao relatorio do OMIE */
     let T; try{ T = mkDreCalc(ini, fim).T; } finally { MKT.base = b; }
-    o = {nota: T.fatLiq, reemb: null, fat: T.fatLiq, imp: T.imp, cmv: T.cmv, tax: T.tar, fr: T.env, arm: T.armaz, out: T.outras, ads: T.adsTot, amo: null, antec: T.antec, ped: T.ped};
+    o = {nota: T.fatLiq, reemb: null, fat: T.fatLiq, imp: T.imp, cmv: T.cmv, tax: T.tar, fr: T.env, arm: T.armaz, out: T.outras, ads: T.adsTot, amo: null, antec: T.antec, ped: T.ped, wake: T.wake};
   } else if(c === 'tt'){
     const T = ttDreCalc(ini, fim);
-    o = {nota: T.fatNota != null ? T.fatNota : T.fatLiq - (T.rep || 0), reemb: T.rep || 0, fat: T.fatLiq, imp: T.imp, impRep: T.impRep || 0, cmv: T.cmv, tax: T.com + T.sfp + T.afil + (T.item || 0), fr: T.fr + (T.lala || 0), arm: null, out: T.aj ? -T.aj : null, ads: T.ads, amo: T.cmvA + T.frA, antec: null, ped: T.pv,
+    o = {nota: T.fatNota != null ? T.fatNota : T.fatLiq - (T.rep || 0), reemb: T.rep || 0, fat: T.fatLiq, imp: T.imp, impRep: T.impRep || 0, cmv: T.cmv, tax: T.com + T.sfp + T.afil + (T.item || 0), fr: T.fr + (T.lala || 0), arm: null, out: T.aj ? -T.aj : null, ads: T.ads, amo: T.cmvA + T.frA, antec: null, ped: T.pv, wake: T.wake,
          real: !!T.real, pctLiq: T.pctLiq};   /* 24/11: API do TikTok */
   } else if(c === 'ce'){
     /* 08/12/2026: Centauro - comissao 18% (provisoria) e frete zero (etiqueta da Centauro); sem API, sem anuncios */
     const T = mgCeOk() ? ceDreCalc(ini, fim) : {fatLiq: 0, imp: 0, cmv: 0, com: 0, frete: 0, pv: 0};
-    o = {nota: T.fatLiq, reemb: null, fat: T.fatLiq, imp: T.imp, cmv: T.cmv, tax: T.com, fr: T.frete, arm: null, out: null, ads: null, amo: null, antec: null, ped: T.pv};
+    o = {nota: T.fatLiq, reemb: null, fat: T.fatLiq, imp: T.imp, cmv: T.cmv, tax: T.com, fr: T.frete, arm: null, out: null, ads: null, amo: null, antec: null, ped: T.pv, wake: T.wake};
   } else if(c === 'sp'){
     /* 09/12/2026: Shopee - comissao por faixa de preco do item (spComVendas); sem API, sem anuncios */
     const T = mgSpOk() ? spDreCalc(ini, fim) : {fatLiq: 0, imp: 0, cmv: 0, com: 0, frete: 0, pv: 0};
-    o = {nota: T.fatLiq, reemb: null, fat: T.fatLiq, imp: T.imp, cmv: T.cmv, tax: T.com, fr: T.frete + (T.lala || 0), arm: null, out: null, ads: null, amo: null, antec: null, ped: T.pv};
+    o = {nota: T.fatLiq, reemb: null, fat: T.fatLiq, imp: T.imp, cmv: T.cmv, tax: T.com, fr: T.frete + (T.lala || 0), arm: null, out: null, ads: null, amo: null, antec: null, ped: T.pv, wake: T.wake};
   } else {
     const T = azDreCalc(ini, fim);
-    o = T.real ? {nota: T.fatLiq, reemb: null, fat: T.fatLiq, imp: T.imp, cmv: T.cmv, tax: T.com + T.a4a, fr: T.fba + T.post + (T.lala || 0), arm: null, out: T.aj ? -T.aj : null, ads: T.ads, amo: null, antec: null, ped: T.pv, real: true, pctLiq: T.pctLiq}   /* 24/11: API da Amazon */
-               : {nota: T.fatLiq, reemb: null, fat: T.fatLiq, imp: T.imp, cmv: T.cmv, tax: T.com, fr: T.lala || MKG_FALTA, arm: MKG_FALTA, out: null, ads: MKG_FALTA, amo: null, antec: null, ped: T.pv};
+    o = T.real ? {nota: T.fatLiq, reemb: null, fat: T.fatLiq, imp: T.imp, cmv: T.cmv, tax: T.com + T.a4a, fr: T.fba + T.post + (T.lala || 0), arm: null, out: T.aj ? -T.aj : null, ads: T.ads, amo: null, antec: null, ped: T.pv, wake: T.wake, real: true, pctLiq: T.pctLiq}   /* 24/11: API da Amazon */
+               : {nota: T.fatLiq, reemb: null, fat: T.fatLiq, imp: T.imp, cmv: T.cmv, tax: T.com, fr: T.lala || MKG_FALTA, arm: MKG_FALTA, out: null, ads: MKG_FALTA, amo: null, antec: null, ped: T.pv, wake: T.wake};
   }
   const v = k => (typeof o[k] === 'number' ? o[k] : 0);
   o.mb = v('fat') - v('imp') - v('impRep') - v('cmv');
-  o.mc = o.mb - v('tax') - v('fr') - v('arm') - v('out');
+  o.mc = o.mb - v('tax') - v('fr') - v('arm') - v('out') - v('wake');
   o.inv = v('ads') + v('amo');
   o.res = o.mc - o.inv;
   o.resF = o.res - v('antec');
@@ -22866,7 +22874,7 @@ function mgCanal(c, ini, fim){
 function mgCalc(ini, fim){
   const C = {}; MKG_CANAIS.forEach(x => C[x[0]] = mgCanal(x[0], ini, fim));
   const T = {};
-  ['nota', 'reemb', 'fat', 'imp', 'impRep', 'cmv', 'tax', 'fr', 'arm', 'out', 'ads', 'amo', 'antec', 'ped', 'mb', 'mc', 'inv', 'res', 'resF'].forEach(k =>
+  ['nota', 'reemb', 'fat', 'imp', 'impRep', 'cmv', 'tax', 'fr', 'arm', 'out', 'wake', 'ads', 'amo', 'antec', 'ped', 'mb', 'mc', 'inv', 'res', 'resF'].forEach(k =>
     T[k] = MKG_CANAIS.reduce((a, x) => a + (typeof C[x[0]][k] === 'number' ? C[x[0]][k] : 0), 0));
   C.tot = T; return C;
 }
@@ -22885,7 +22893,7 @@ const MKG_LINHAS = [
   ['= Margem bruta', mgV('mb'), 'tot'], ['% margem bruta', mgPc('mb'), 'pct'],
   ['Custos de vender no canal', null, 'sec'],
   ['− Comissões e tarifas do canal', mgV('tax', -1)], ['− Frete das vendas', mgV('fr', -1)],
-  ['− Armazenagem (Full / FBA)', mgV('arm', -1)], ['± Outras cobranças e ajustes', mgV('out', -1)],
+  ['− Armazenagem (Full / FBA)', mgV('arm', -1)], ['± Outras cobranças e ajustes', mgV('out', -1)], ['− Takerate Wake (0,55% dos pedidos)', mgV('wake', -1)],
   ['= Margem de contribuição', mgV('mc'), 'tot'], ['% margem de contribuição', mgPc('mc'), 'pct'],
   ['Investimentos', null, 'sec'],
   ['− Anúncios (Ads / GMV Max / Product Ads)', mgV('ads', -1)], ['− Amostras para criadores (CMV + frete)', mgV('amo', -1)],
@@ -25376,11 +25384,25 @@ function mpSugestao(c, campo, P){
       const H = mpMLtx(c); if(H) return H.ads || 0;           /* Ads do proprio SKU (0 = nao anunciou) */
       return MPD.ml ? mpAdsGeralML() : null;                  /* produto sem venda: a media do ML */
     }
+    case 'wake': return typeof MK_WAKE === 'number' ? MK_WAKE : 0.0055;   /* 09/12/2026: takerate da Wake, todo canal */
+    case 'lala': return mpLalaPct(c);
     case 'imp': { if(k === 'ml'){ const H = mpMLtx(c); if(H && H.imp) return H.imp; } return c.imposto != null ? c.imposto : 0.2741; }
     case 'cmv': return MP.novo ? null : ((K.cmv || {})[sku] ?? null);
     case 'cred': { const H = pcHistorico(); return (sku && H._cred[sku] != null) ? H._cred[sku] : H._credGeral; }
   }
   return null;
+}
+/* LALAMOVE (09/12/2026, Igor): corrida ate o ponto de coleta (Amazon, Shopee, TikTok). Sugestao = custo das
+   corridas / faturamento das notas do canal nos ultimos 60 dias (mesma fonte da DRE da aba: d.lala.dia) */
+function mpLalaPct(c){
+  const k = mpArqDe(c), d = k === 'tt' ? MPD.ttD : (k === 'az' ? MPD.azD : (/shopee/i.test(c.canal) && typeof SHP === 'object' && SHP ? SHP.d : null));
+  if(!(d && d.lala && Array.isArray(d.lala.dia) && Array.isArray(d.dia))) return 0;
+  return mpCache('lala' + (k || c.canal), () => {
+    const lim = mpLim(60); let l = 0, f = 0;
+    d.lala.dia.forEach(r => { if(String(r[0]) >= lim) l += +r[1] || 0; });
+    d.dia.forEach(r => { if(String(r[0]) >= lim) f += +r[4] || 0; });
+    return f > 0 ? l / f : 0;
+  });
 }
 function mpVal(c, campo, P){ const o = mpOv(c, campo); if(o != null) return o; const s = mpSugestao(c, campo, P); return s == null ? 0 : s; }
 function mpFalta(c, campo, P){ return mpOv(c, campo) == null && mpSugestao(c, campo, P) == null; }
@@ -25388,7 +25410,7 @@ function mpConta(c, Pforcado){
   const P = Pforcado != null ? Pforcado : (+mpVal(c, 'preco', 0) || 0);
   const v = k => +mpVal(c, k, P) || 0;
   const comp = c._det ? (MP_COMP[mpArqDe(c)] || []) : [];
-  const o = {P, cup: v('cup'), sub: v('sub'), com: v('com'), frPct: v('frPct'), frUn: v('frUn'), arm: v('arm'), ads: v('ads'), imp: v('imp'), cmvB: v('cmv'), cred: v('cred')};
+  const o = {P, cup: v('cup'), sub: v('sub'), com: v('com'), frPct: v('frPct'), frUn: v('frUn'), arm: v('arm'), ads: v('ads'), imp: v('imp'), cmvB: v('cmv'), cred: v('cred'), wake: v('wake'), lala: v('lala')};
   o.rec = P * (1 - o.cup);                     /* receita da Dobro = nota + repasse do TikTok */
   o.vSub = P * o.sub;
   o.nota = o.rec - o.vSub;                     /* o que sai na nota (preco pago pelo comprador) */
@@ -25396,10 +25418,12 @@ function mpConta(c, Pforcado){
   if(comp.length){ o.tx = 0; comp.forEach(x => { const t = v('x_' + x[0]); o.tx += t; o['v_' + x[0]] = o.rec * t; }); }
   else o.tx = v('tx');
   o.vTx = o.rec * o.tx; o.vFr = o.rec * o.frPct + o.frUn; o.vAds = o.rec * o.ads;
+  o.vWake = o.nota * o.wake;                   /* Wake: 0,55% do valor do pedido (nota), igual as DREs */
+  o.vLala = o.nota * o.lala;
   o.vImp = o.nota * o.imp;                     /* imposto sobre a nota */
   o.vImpRep = o.vSub * 0.0925;                 /* reembolso do TikTok: sem ICMS, so PIS/COFINS 9,25% (27/11/2026) */
   o.cmv = o.cmvB * (1 - o.cred);
-  o.custos = o.vCom + o.vTx + o.vFr + o.arm + o.vAds + o.vImp + o.vImpRep + o.cmv;
+  o.custos = o.vCom + o.vTx + o.vFr + o.arm + o.vAds + o.vWake + o.vLala + o.vImp + o.vImpRep + o.cmv;
   o.contrib = o.rec - o.custos;
   o.mc = o.rec ? o.contrib / o.rec : null;
   return o;
@@ -25429,6 +25453,8 @@ function mpLinhas(k){
   if(geral || k === 'ml' || k === null) L.push([k === 'ml' ? 'Frete por unidade (R$)' : 'Frete por unidade (R$)', 'frUn', 'r']);
   if(geral) L.push(['Frete total', null, 'r', o => o.vFr]);
   if(geral || k === 'ml') L.push(['Armazenagem Full (R$/un)', 'arm', 'r']);
+  if(k !== 'ml') L.push(['Lalamove até o ponto de coleta (% da nota)', 'lala', 'p', o => o.vLala]);
+  L.push(['Takerate Wake (% do pedido)', 'wake', 'p', o => o.vWake]);
   L.push(['Anúncios (ads)', 'ads', 'p', o => o.vAds]);
   L.push(['Imposto sobre a nota (ICMS+FCP+DIFAL + PIS/COFINS)', 'imp', 'p', o => o.vImp]);
   if(tt) L.push(['PIS/COFINS sobre o reembolso do TikTok (9,25%; sem ICMS)', null, 'r', o => o.vImpRep]);
