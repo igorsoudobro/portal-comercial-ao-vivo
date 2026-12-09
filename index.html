@@ -16493,7 +16493,7 @@ function aovivoPendRegistrar(){
   if(nav && nav.children.length && typeof buildNav === 'function'){ try{ buildNav(); }catch(e){} }
 }
 /* "Resolver" (07/11/2026): leva direto para a aba Premissas certa, ja buscando o item */
-const AOVIVO_PEND_ABA = {'SKU vendido sem custo': 'cmv', 'SKU vendido fora da Calculadora': 'calc',
+const AOVIVO_PEND_ABA = {'SKU sem custo': 'cmv', 'SKU vendido sem custo': 'cmv', 'SKU de marketplace sem custo': 'cmv', 'SKU vendido fora da Calculadora': 'calc',
   'SKU ativo sem preço': 'calc', 'SKU sem categoria': 'calc', 'Vendedor novo no OMIE': 'vend', 'Vendedor sem comissão': 'vend'};
 /* VIGENCIA POR DATA (07/11/2026): o contrato que valia NO MES da linha.
    CONTRATOS_HIST[cnpj] = [["AAAA-MM", fracao|null], ...] = "ate esse mes (exclusive)
@@ -19451,6 +19451,11 @@ function premCmvLista(){
   (d.vendidos_60d || []).forEach(v => add(v.sku, v.descricao));
   Object.keys(C.dim).forEach(k => add(k)); Object.keys(C.bk).forEach(k => add(C.bkOrig[k]));
   const vend = {}; (d.vendidos_60d || []).forEach(v => { vend[String(v.sku).toUpperCase()] = v; });
+  /* 09/12/2026 (Igor): o "SKU sem custo" das Pendencias tambem vem do marketplace (TikTok, Amazon, Centauro,
+     Shopee), que nao esta no vendidos_60d (so B2B) - sem isto o botao Resolver chegava aqui e nao achava o SKU */
+  try{ (typeof aovivoPendLista === 'function' ? aovivoPendLista() : []).filter(p => p.t === 'SKU sem custo').forEach(p => {
+    const k = String(p.i).toUpperCase(); add(p.i, String(p.d || '').replace(/ - a margem.*$/, ''));
+    if(!vend[k]) vend[k] = {sku: p.i, valor: +p.v || 0, mkt: true}; }); }catch(e){ console.error('premissas: pendencias no CMV', e); }
   return Object.values(info).map(x => Object.assign(x, {vend: vend[x.k] || null, dim: C.dim[x.k], bk: C.bk[x.k]}))
     .sort((a, b) => ((a.dim == null && a.bk == null && a.vend) ? 0 : 1) - ((b.dim == null && b.bk == null && b.vend) ? 0 : 1) ||
                     ((b.vend || {}).valor || 0) - ((a.vend || {}).valor || 0) || a.k.localeCompare(b.k));
@@ -19472,16 +19477,16 @@ function premCmv(){
       '<td class="pm-num">' + (x.dim != null ? premFmtR(x.dim) + (di ? '<div class="pm-hint">' + premEsc(String(di.atualizado_em || '').slice(0, 10)) + '</div>' : '') : '<span class="pm-hint">não tem</span>') + '</td>' +
       '<td style="width:110px"><input ' + premAttr('cmP' + j, premFmtR(x.bk), 'class="pm-in pm-num" placeholder="' + (urg ? 'obrigatório' : '') + '"') + '></td>' +
       '<td class="pm-num"><b>' + (uso != null ? premFmtR(uso) : '<span class="pm-dif">sem custo</span>') + '</b><div class="pm-hint">' +
-        (x.dim != null ? 'da responsável' : x.bk != null ? 'da reserva' : '') + '</div></td>' +
+        (x.dim != null ? 'vale o 1º · Vortex' : x.bk != null ? 'vale o 2º · Manual' : '') + '</div></td>' +
       '<td class="pm-num">' + (div ? '<span class="pm-dif">' + (x.bk > x.dim ? '+' : '') + ((x.bk / x.dim - 1) * 100).toLocaleString('pt-BR', {maximumFractionDigits: 1}) + '%</span>' : '') + '</td>' +
       '<td>' + (x.dim != null && (x.bk == null || div) ? '<button class="pm-btn pm-sm" onclick="premUsarResp(' + j + ')">usar o da responsável</button>' : '') + '</td></tr>';
   }).join('');
-  return premCard('CMV', 'o da responsável (vortex) vale sempre que existir; a reserva cobre o SKU que ela ainda não cadastrou' + premBtnXls('cmTab', 'CMV'),
+  return premCard('CMV', 'ordem do custo que vale: 1º Vortex (responsável) → 2º Manual (preenchido aqui) · na falta de um, vale o próximo' + premBtnXls('cmTab', 'CMV'),
     '<div class="pm-tools"><div class="pm-seg"><button id="cmVv" class="on" onclick="premCmvVista(\'vend\')">Vendidos (60 dias)</button>' +
     '<button id="cmVd" onclick="premCmvVista(\'div\')">Divergentes (' + nDiv + ')</button><button id="cmVt" onclick="premCmvVista(\'\')">Todos (' + L.length + ')</button></div>' +
-    '<span class="pm-hint">Divergente = reserva diferente da responsável em mais de 1%. Quem decide o custo em uso é a responsável; aqui só se edita a reserva.</span></div>' +
-    '<table class="pm-tab pm-cv-vend" id="cmTab"><tr><th>SKU</th><th style="text-align:right">Vendido 60d</th><th style="text-align:right">Da responsável</th>' +
-    '<th style="text-align:right">Reserva</th><th style="text-align:right">Em uso</th><th style="text-align:right">Dif.</th><th></th></tr>' + linhas + '</table>' +
+    '<span class="pm-hint"><b>Custo em uso:</b> 1º Vortex (responsável); se o SKU não tem, 2º o Manual. Divergente = Manual diferente do Vortex em mais de 1% (não muda nada: vale o Vortex). Aqui só se edita o Manual.</span></div>' +
+    '<table class="pm-tab pm-cv-vend" id="cmTab"><tr><th>SKU</th><th style="text-align:right">Vendido 60d</th><th style="text-align:right">1º Vortex (responsável)</th>' +
+    '<th style="text-align:right">2º Manual</th><th style="text-align:right">Em uso</th><th style="text-align:right">Dif.</th><th></th></tr>' + linhas + '</table>' +
     '<div class="pm-foot"><span class="pm-hint">SKU vendido sem custo sai com margem 100% no Portal: preencha a reserva até a responsável cadastrar.</span>' +
     '<button class="pm-btn pm-pri" onclick="premSalvarTudo()">Salvar tudo</button></div>');
 }
