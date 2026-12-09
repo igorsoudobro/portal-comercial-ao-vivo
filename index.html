@@ -19770,7 +19770,7 @@ function mkVendTitulo(t, vendTxt){
   return t + ' <span class="mk-vtog" data-vend="' + mkEsc(vendTxt) + '" style="display:inline-flex;gap:2px;background:#eef1f7;border-radius:9px;padding:3px;margin-left:10px;vertical-align:middle">' +
     b('fat', 'Faturado') + b('vend', 'Vendido') + b('comp', 'Faturado × Vendido') + '</span>';
 }
-function mkVendHint(vendTxt){ return MKV.modo === 'vend' ? 'barras = ' + vendTxt + ', pela data do pedido · linha = média de 7 dias' : MKV_HINT[MKV.modo]; }
+function mkVendHint(vendTxt){ return (MKV.modo === 'vend' ? 'barras = ' + vendTxt + ', pela data do pedido · linha = média de 7 dias' : MKV_HINT[MKV.modo]) + ' · clique numa barra para ver o resumo do dia'; }
 function mkVendSet(m){
   MKV.modo = m;
   document.querySelectorAll('.mk-vtog').forEach(el => {
@@ -19798,7 +19798,8 @@ function mkVendChart(canvas, xs, fat, vend, cor){
     tip = {callbacks: {label: k => k.dataset.label + ': ' + mkR(k.raw)}};
   }
   return new Chart(canvas, {type: 'bar', data: {labels: lab, datasets: ds},
-    options: {maintainAspectRatio: false, plugins: {legend: {display: true}, tooltip: tip}, scales: {y: {ticks: {callback: v => mkR(v)}}}}});
+    options: Object.assign({maintainAspectRatio: false, plugins: {legend: {display: true}, tooltip: tip}, scales: {y: {ticks: {callback: v => mkR(v)}}}},
+      cor.onDia && typeof mkDiaClique === 'function' ? mkDiaClique(xs, cor.onDia) : {})});
 }
 function mkKpi(lab, val, sub, cls){
   return '<div class="kpi' + (cls ? ' ' + cls : '') + '"><div class="lab">' + lab + '</div><div class="val">' + val +
@@ -20887,7 +20888,7 @@ function mkGraficos(){
     const p = mkPeriodo(), xs = [], ys = [], mm = [];
     const NT = mkNotaDia(), vd = [];   /* 04/12/2026: faturado = notas; vendido = pedidos do ML */
     for(let x = p.ini; x <= p.fim; x = mkDia(x, 1)){ xs.push(x); ys.push(NT[x] || 0); vd.push((d.T[x] || {}).rec || 0); }
-    MKV.draw.ml = () => { const c = document.getElementById('mkGDia'); if(c) MKT.charts.dia = mkVendChart(c, xs, ys, vd, {fat: '#2A3E7E', claro: 'rgba(216,199,51,.45)', linha: '#D8C733'}); };
+    MKV.draw.ml = () => { const c = document.getElementById('mkGDia'); if(c) MKT.charts.dia = mkVendChart(c, xs, ys, vd, {fat: '#2A3E7E', claro: 'rgba(216,199,51,.45)', linha: '#D8C733', onDia: x => mkDiaAbrir('ml', x, {xs, ys, vd})}); };
     MKV.draw.ml();
   }
   const cP = document.getElementById('mkGProj');
@@ -21819,7 +21820,7 @@ function ttGraficos(p){
   /* 04/12/2026: faturado = notas; vendido = pedidos de venda da API (preco cheio - desconto da Dobro - desconto do TikTok = pago) */
   const V = {}; ((TTK.d.api || {}).ped || []).forEach(x => { if(x[1] === 'V') V[x[0]] = (V[x[0]] || 0) + (+x[4] || 0) - (+x[5] || 0) - (+x[6] || 0); });
   const xs = [], ys = [], vd = []; for(let x = p.ini; x <= p.fim; x = mkDia(x, 1)){ xs.push(x); ys.push((TTK.d.D[x] || {}).lv || 0); vd.push(V[x] || 0); }
-  MKV.draw.tt = () => { const cc = document.getElementById('ttGDia'); if(cc) TTK.charts.dia = mkVendChart(cc, xs, ys, vd, {fat: '#111', claro: 'rgba(254,44,85,.35)', linha: '#FE2C55'}); };
+  MKV.draw.tt = () => { const cc = document.getElementById('ttGDia'); if(cc) TTK.charts.dia = mkVendChart(cc, xs, ys, vd, {fat: '#111', claro: 'rgba(254,44,85,.35)', linha: '#FE2C55', onDia: x => mkDiaAbrir('tt', x, {xs, ys, vd})}); };
   MKV.draw.tt();
 }
 
@@ -22299,7 +22300,7 @@ function azGraficos(p){
   /* 04/12/2026: faturado = notas; vendido = pedidos da API (total do pedido, FBA + DBA) */
   const V = {}; ((AMZ.d.api || {}).ped || []).forEach(x => V[x[0]] = (V[x[0]] || 0) + (+x[3] || 0));
   const xs = [], ys = [], vd = []; for(let x = p.ini; x <= p.fim; x = mkDia(x, 1)){ xs.push(x); ys.push((AMZ.d.D[x] || {}).lv || 0); vd.push(V[x] || 0); }
-  MKV.draw.az = () => { const cc = document.getElementById('azGDia'); if(cc) AMZ.charts.dia = mkVendChart(cc, xs, ys, vd, {fat: '#232F3E', claro: 'rgba(255,153,0,.4)', linha: '#FF9900'}); };
+  MKV.draw.az = () => { const cc = document.getElementById('azGDia'); if(cc) AMZ.charts.dia = mkVendChart(cc, xs, ys, vd, {fat: '#232F3E', claro: 'rgba(255,153,0,.4)', linha: '#FF9900', onDia: x => mkDiaAbrir('az', x, {xs, ys, vd})}); };
   MKV.draw.az();
 }
 
@@ -22411,7 +22412,7 @@ function ceGeral(p){
     mkKpi('Devoluções', mkN(t.nd), mkR(t.vd) + (t.lv ? ' · ' + mkP(t.vd / t.lv) + ' do líquido' : '')) +
     (typeof mxpBotao === 'function' ? mxpBotao('data-ce="proj"', CEN.proj, CEN_ESCURO) : '') + '</div>';
   if(CEN.proj && typeof mxpCard === 'function'){ MXP.redesenha.ce = () => ceDesenhar(true); h += mxpCard(CEN.d.D, 'ce', 'Centauro', 'ceGProj'); }
-  h += mkCard('Faturamento líquido por dia', 'barras = valor das notas de venda · linha = média móvel de 7 dias', '<div style="padding:14px;height:260px"><canvas id="ceGDia"></canvas></div>');
+  h += mkCard('Faturamento líquido por dia', 'barras = valor das notas de venda · linha = média móvel de 7 dias · clique numa barra para ver o resumo do dia', '<div style="padding:14px;height:260px"><canvas id="ceGDia"></canvas></div>');
   /* por mes, separando a fonte (Bling x OMIE) */
   const M = {}; CEN.d.V.forEach(r => { const m = r.d.slice(0, 7), o = M[m] || (M[m] = {bl: 0, om: 0, n: new Set()}); if(r.k === 'OMIE') o.om += r.l; else o.bl += r.l; o.n.add(r.n); });
   const MD = {}; Object.keys(CEN.d.D).forEach(x => { const m = x.slice(0, 7), o = MD[m] || (MD[m] = {lv: 0, pv: 0, vd: 0}); o.lv += CEN.d.D[x].lv; o.pv += CEN.d.D[x].pv; o.vd += CEN.d.D[x].vd; });
@@ -22515,7 +22516,7 @@ function ceGraficos(p){
   CEN.charts.dia = new Chart(c, {type: 'bar', data: {labels: xs.map(mkDD), datasets: [
     {type: 'line', label: 'Média 7 dias', data: mm, borderColor: CEN_COR, backgroundColor: CEN_COR, pointRadius: 0, tension: .3, borderWidth: 2},
     {label: 'Líquido', data: ys, backgroundColor: CEN_ESCURO}]},
-    options: {maintainAspectRatio: false, plugins: {tooltip: {callbacks: {label: k => k.dataset.label + ': ' + mkR(k.raw)}}}, scales: {y: {ticks: {callback: v => mkR(v)}}}}});
+    options: Object.assign({maintainAspectRatio: false, plugins: {tooltip: {callbacks: {label: k => k.dataset.label + ': ' + mkR(k.raw)}}}, scales: {y: {ticks: {callback: v => mkR(v)}}}}, typeof mkDiaClique === 'function' ? mkDiaClique(xs, x => mkDiaAbrir('ce', x, {xs, ys})) : {})});
 }
 
 try{ ceRegistrar(); }catch(e){ console.error('centauro: registrar', e); }
@@ -22641,7 +22642,7 @@ function spGeral(p){
     mkKpi('Devoluções', mkN(t.nd), mkR(t.vd) + (t.lv ? ' · ' + mkP(t.vd / t.lv) + ' do líquido' : '')) +
     (typeof mxpBotao === 'function' ? mxpBotao('data-sp="proj"', SHP.proj, SHP_ESCURO) : '') + '</div>';
   if(SHP.proj && typeof mxpCard === 'function'){ MXP.redesenha.sp = () => spDesenhar(true); h += mxpCard(SHP.d.D, 'sp', 'Shopee', 'spGProj'); }
-  h += mkCard('Faturamento líquido por dia', 'barras = valor das notas de venda · linha = média móvel de 7 dias', '<div style="padding:14px;height:260px"><canvas id="spGDia"></canvas></div>');
+  h += mkCard('Faturamento líquido por dia', 'barras = valor das notas de venda · linha = média móvel de 7 dias · clique numa barra para ver o resumo do dia', '<div style="padding:14px;height:260px"><canvas id="spGDia"></canvas></div>');
   /* por mes, separando a fonte (Bling x OMIE) */
   const M = {}; SHP.d.V.forEach(r => { const m = r.d.slice(0, 7), o = M[m] || (M[m] = {bl: 0, om: 0, n: new Set()}); if(r.k === 'OMIE') o.om += r.l; else o.bl += r.l; o.n.add(r.n); });
   const MD = {}; Object.keys(SHP.d.D).forEach(x => { const m = x.slice(0, 7), o = MD[m] || (MD[m] = {lv: 0, pv: 0, vd: 0}); o.lv += SHP.d.D[x].lv; o.pv += SHP.d.D[x].pv; o.vd += SHP.d.D[x].vd; });
@@ -22747,7 +22748,7 @@ function spGraficos(p){
   SHP.charts.dia = new Chart(c, {type: 'bar', data: {labels: xs.map(mkDD), datasets: [
     {type: 'line', label: 'Média 7 dias', data: mm, borderColor: SHP_COR, backgroundColor: SHP_COR, pointRadius: 0, tension: .3, borderWidth: 2},
     {label: 'Líquido', data: ys, backgroundColor: SHP_ESCURO}]},
-    options: {maintainAspectRatio: false, plugins: {tooltip: {callbacks: {label: k => k.dataset.label + ': ' + mkR(k.raw)}}}, scales: {y: {ticks: {callback: v => mkR(v)}}}}});
+    options: Object.assign({maintainAspectRatio: false, plugins: {tooltip: {callbacks: {label: k => k.dataset.label + ': ' + mkR(k.raw)}}}, scales: {y: {ticks: {callback: v => mkR(v)}}}}, typeof mkDiaClique === 'function' ? mkDiaClique(xs, x => mkDiaAbrir('sp', x, {xs, ys})) : {})});
 }
 
 try{ spRegistrar(); }catch(e){ console.error('shopee: registrar', e); }
@@ -23279,7 +23280,7 @@ function mgProj(){
     MKG_IDS.map(lin).join('') +
     '<tr class="mk-tot"><td>Total</td><td>' + mkR(T.real) + '</td><td>' + mkR(T.proj) + '</td><td>' + mkR(T.total) + '<small class="mk-sub">' + mkR(Math.max(0, T.total - T.faixa)) + ' a ' + mkR(T.total + T.faixa) + '</small></td><td>100%</td><td>' + mkR(T.tAnt) + '</td><td>' + mkVar(T.total, T.tAnt) + '</td></tr>' +
     '</tbody></table></div>');
-  h += mkCard('Projeção de ' + mkNomeMes(T.mes) + ' dia a dia', 'barras cheias = realizado · claras = projeção · empilhado por canal',
+  h += mkCard('Projeção de ' + mkNomeMes(T.mes) + ' dia a dia', 'barras cheias = realizado · claras = projeção · empilhado por canal · clique num dia já realizado para ver o resumo',
     '<div style="padding:14px;height:300px"><canvas id="mgGProj"></canvas></div>');
   try{ h += mkRupturaCard(P.ml); }catch(e){ console.error('mkgeral: ruptura', e); }
   h += '<div class="mk-note warn">A projeção soma a de cada aba: Mercado Livre (ritmo dos últimos 28 dias, dia da semana e datas comemorativas da aba Mercado Livre); TikTok Shop, Amazon, Centauro e Shopee (mesmo modelo, com os multiplicadores medidos no próprio canal). ' +
@@ -23294,10 +23295,11 @@ function mgGrafico(){
   MKG_IDS.forEach(c2 => ds.push({label: MKG_NOME[c2] + ' · projeção', data: dias.map(x => { const o = pega(x, c2); return o.proj != null ? Math.max(0, o.proj - (o.real || 0)) : 0; }),
     backgroundColor: MKG_COR[c2][1], borderColor: MKG_COR[c2][0], borderWidth: 1, stack: 's'}));
   MKG.chart = new Chart(c, {type: 'bar', data: {labels: dias.map(mkDD), datasets: ds},
-    options: {maintainAspectRatio: false, plugins: {legend: {position: 'bottom', labels: {boxWidth: 12, font: {size: 11}}},
+    options: Object.assign({maintainAspectRatio: false, plugins: {legend: {position: 'bottom', labels: {boxWidth: 12, font: {size: 11}}},
       tooltip: {mode: 'index', filter: k => k.raw > 0, callbacks: {label: k => k.dataset.label + ': ' + mkR(k.raw),
         footer: ks => 'Total do dia: ' + mkR(ks.reduce((a, k) => a + (k.raw || 0), 0))}}},
-      scales: {x: {stacked: true}, y: {stacked: true, ticks: {callback: v => mkR(v)}}}}});
+      scales: {x: {stacked: true}, y: {stacked: true, ticks: {callback: v => mkR(v)}}}},
+      typeof mkDiaClique === 'function' ? mkDiaClique(dias, x => { const xr = dias.filter(y => MKG_IDS.some(c2 => (pega(y, c2).real || 0) > 0)); if(xr.indexOf(x) >= 0) mkDiaAbrir('geral', x, {xs: xr}); }) : {})});
 }
 function mgCorpo(p){
   const C = mgCalc(p.ini, p.fim), T = C.tot, pc = v => mkP(T.fat ? v / T.fat : 0);
@@ -23587,6 +23589,169 @@ body.mgo-aberto{overflow:hidden}
 #mgTip i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;box-shadow:0 0 0 1px rgba(255,255,255,.5)}
 </style>
 <script>try{ mgRegistrar(); }catch(e){ console.error('mkgeral: registrar', e); }</script>
+
+<style>
+.dp-ov{position:fixed;inset:0;background:rgba(15,20,40,.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px}
+.dp-box{background:#fff;border-radius:12px;width:min(760px,96vw);max-height:90vh;overflow:auto;box-shadow:0 18px 50px rgba(0,0,0,.3);font-size:13px;color:#1d2433}
+.dp-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:14px 18px;color:#fff;border-radius:12px 12px 0 0;position:sticky;top:0}
+.dp-head h3{margin:0;font-size:18px;font-family:'Barlow Condensed',Calibri,sans-serif;letter-spacing:.2px}
+.dp-head small{opacity:.85;display:block;margin-top:2px}
+.dp-x{background:rgba(255,255,255,.2);border:0;color:#fff;font-size:18px;width:30px;height:30px;border-radius:50%;cursor:pointer;flex:none}
+.dp-nav{display:flex;gap:6px;margin-top:6px}.dp-nav button{background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:6px;padding:2px 9px;cursor:pointer;font-size:12px}
+.dp-nav button:disabled{opacity:.35;cursor:default}
+.dp-body{padding:14px 18px 18px}
+.dp-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:8px}
+.dp-k{background:#f4f6fb;border-radius:8px;padding:8px 10px}.dp-k span{display:block;font-size:11px;color:#5b6478;text-transform:uppercase;letter-spacing:.3px}
+.dp-k b{display:block;font-size:17px;margin-top:2px}.dp-k i{display:block;font-style:normal;font-size:11px;color:#5b6478;margin-top:1px}
+.dp-pos{color:#1a8f4c!important}.dp-neg{color:#c0392b!important}
+.dp-body h4{margin:14px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.4px;color:#2A3E7E}
+.dp-body table{width:100%;border-collapse:collapse}.dp-body th,.dp-body td{padding:5px 6px;border-bottom:1px solid #eceff5;text-align:right;font-variant-numeric:tabular-nums}
+.dp-body th{font-size:11px;color:#5b6478;font-weight:600;text-transform:uppercase}.dp-body th:first-child,.dp-body td:first-child{text-align:left}
+.dp-bar{height:6px;border-radius:3px;background:#2A3E7E;opacity:.75;display:block;margin-top:3px}
+.dp-note{font-size:11.5px;color:#5b6478;margin-top:10px;line-height:1.45}
+.dp-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
+@media(max-width:640px){.dp-kpis{grid-template-columns:repeat(2,1fr)}}
+</style>
+<script>
+/* ------------------------------------------------------------ resumo do dia por canal */
+const DP_CANAL = {
+  ml: {nome: 'Mercado Livre', cor: '#2A3E7E'}, tt: {nome: 'TikTok Shop', cor: '#111111'}, az: {nome: 'Amazon', cor: '#232F3E'},
+  ce: {nome: 'Centauro', cor: '#C8102E'}, sp: {nome: 'Shopee', cor: '#EE4D2D'}};
+function dpNomeSku(code, alt){ const K = (typeof CALC === 'object' && CALC && CALC.skus) || {}; return (K[String(code || '').toUpperCase()] || {}).prod || alt || code || '?'; }
+function dpOk(c){
+  if(c === 'ml') return typeof MKT === 'object' && MKT.d;
+  if(c === 'tt') return typeof TTK === 'object' && TTK.d;
+  if(c === 'az') return typeof AMZ === 'object' && AMZ.d;
+  if(c === 'ce') return typeof CEN === 'object' && CEN.d;
+  if(c === 'sp') return typeof SHP === 'object' && SHP.d;
+  return false;
+}
+/* faturamento liquido do dia (o mesmo valor da barra "Faturado (notas)") */
+function dpFat(c, x){
+  if(!dpOk(c)) return 0;
+  if(c === 'ml'){ if(!DP.nt) DP.nt = mkNotaDia(); return DP.nt[x] || 0; }
+  const D = {tt: TTK, az: AMZ, ce: CEN, sp: SHP}[c].d.D; return (D[x] || {}).lv || 0;
+}
+/* resumo de um canal num dia: {fat, ped, un, vend, dv, vd, canc, mb, skus:[{k, t, q, v}], obs} */
+function dpResumo(c, x){
+  const R = {c, fat: dpFat(c, x), ped: 0, un: 0, vend: null, dv: 0, vd: 0, canc: 0, mbV: 0, mbB: 0, skus: []};
+  if(!dpOk(c)) return R;
+  if(c === 'ml'){
+    const t = MKT.d.T[x] || {}; R.ped = t.ped || 0; R.un = t.q || 0; R.vend = t.rec || 0; R.canc = t.canc || 0;
+    const ag = MKT.agrupar; MKT.agrupar = false;
+    try{ mkPorSku(x, x).forEach(o => { const code = o.dob || o.k; R.skus.push({k: code, t: dpNomeSku(code, o.t), q: o.q, v: o.rec});
+      R.mbV += o.rec - o.imp - o.cmv; R.mbB += o.rec; }); } finally { MKT.agrupar = ag; }
+    R.obs = 'Mercado Livre: faturamento = notas do dia; pedidos, unidades, ticket e SKUs = pedidos feitos no dia (valor pago).';
+    R.ticket = R.ped ? R.vend / R.ped : null;
+    return R;
+  }
+  const tot = {tt: ttTot, az: azTot, ce: (a, b) => ceTot(a, b), sp: (a, b) => spTot(a, b)}[c];
+  const ps = {tt: (a, b) => ttPorSku(a, b, 'V'), az: azPorSku, ce: (a, b) => cePorSku(a, b), sp: (a, b) => spPorSku(a, b)}[c];
+  const t = tot(x, x); R.ped = t.pv || 0; R.un = t.qv || 0; R.dv = t.dv || 0; R.vd = t.vd || 0;
+  ps(x, x).forEach(o => { const code = c === 'tt' ? (o.p || o.c) : o.c; R.skus.push({k: code, t: dpNomeSku(code, o.d), q: o.q, v: o.l});
+    R.mbV += (o.l || 0) - (o.imp || 0) - (o.cmv || 0); R.mbB += o.l || 0; });
+  R.ticket = R.ped ? R.fat / R.ped : null;
+  return R;
+}
+/* comparacoes: media dos 7 dias anteriores e o mesmo dia da semana passada */
+function dpComp(fn, x){
+  let s = 0; for(let i = 1; i <= 7; i++) s += fn(mkDia(x, -i));
+  return {med7: s / 7, sem: fn(mkDia(x, -7))};
+}
+
+/* ------------------------------------------------------------ desenho */
+const DP = {nt: null, ctx: null};
+function dpVar(a, b){ if(!b) return '<i>sem base</i>'; const v = a / b - 1; return '<i class="' + (v >= 0 ? 'dp-pos' : 'dp-neg') + '">' + (v >= 0 ? '+' : '−') + mkP(Math.abs(v)).replace('-', '') + '</i>'; }
+function dpK(lab, val, sub){ return '<div class="dp-k"><span>' + lab + '</span><b>' + val + '</b>' + (sub || '') + '</div>'; }
+function dpDataLonga(x){
+  const s = new Date(x + 'T12:00:00').toLocaleDateString('pt-BR', {weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric'});
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+function dpSkuTab(skus, tot, maxN){
+  const L = skus.filter(o => o.q || o.v).sort((a, b) => b.v - a.v), top = L.slice(0, maxN || 10), mx = Math.max(1, ...top.map(o => o.v));
+  if(!L.length) return '<div class="dp-note">Nenhuma venda de produto neste dia.</div>';
+  const resto = L.slice(top.length);
+  return '<table><thead><tr><th>Produto</th><th>Unidades</th><th>Valor</th><th>% do dia</th><th>Preço médio</th></tr></thead><tbody>' +
+    top.map(o => '<tr><td>' + mkEsc(String(o.t).slice(0, 70)) + (o.can ? ' <small style="color:#5b6478">' + o.can + '</small>' : '') +
+      '<span class="dp-bar" style="width:' + Math.max(3, o.v / mx * 100).toFixed(0) + '%"></span></td><td>' + mkN(o.q) + '</td><td>' + mkR(o.v) + '</td><td>' +
+      (tot ? mkP(o.v / tot) : '—') + '</td><td>' + (o.q ? mkR2(o.v / o.q) : '—') + '</td></tr>').join('') +
+    (resto.length ? '<tr><td style="color:#5b6478">+ ' + resto.length + ' outros produtos</td><td>' + mkN(resto.reduce((a, o) => a + o.q, 0)) + '</td><td>' +
+      mkR(resto.reduce((a, o) => a + o.v, 0)) + '</td><td></td><td></td></tr>' : '') + '</tbody></table>';
+}
+function dpRank(x){
+  const C = DP.ctx; if(!C || !C.xs || !C.ys) return '';
+  const v = C.ys[C.xs.indexOf(x)] || 0, pos = 1 + C.ys.filter(y => y > v).length, n = C.ys.length;
+  return dpK('No período', pos + 'º melhor', '<i>de ' + n + ' dias (' + mkDD(C.xs[0]) + ' a ' + mkDD(C.xs[n - 1]) + ')</i>');
+}
+function dpCanalHtml(c, x){
+  const R = dpResumo(c, x), cp = dpComp(y => dpFat(c, y), x), C = DP.ctx || {};
+  const base = c === 'ml' ? (R.vend || 0) : R.fat;
+  let h = '<div class="dp-kpis">' +
+    dpK('Faturamento líquido', mkR(R.fat), '<i>notas do dia</i>') +
+    dpK('Pedidos', mkN(R.ped), R.canc ? '<i>' + mkR(R.canc) + ' em pedidos cancelados</i>' : '') +
+    dpK('Unidades', mkN(R.un), '<i>' + (R.ped ? mkN1(R.un / R.ped) + ' por pedido' : '') + '</i>') +
+    dpK('Ticket médio', R.ticket != null ? mkR2(R.ticket) : '—', c === 'ml' ? '<i>valor pago ÷ pedidos</i>' : '<i>faturamento ÷ pedidos</i>') +
+    dpK('vs 7 dias anteriores', dpVar(R.fat, cp.med7).replace('<i', '<b').replace('</i>', '</b>'), '<i>média de ' + mkR(cp.med7) + ' por dia</i>') +
+    dpK('vs mesmo dia da semana passada', dpVar(R.fat, cp.sem).replace('<i', '<b').replace('</i>', '</b>'), '<i>' + mkDD(mkDia(x, -7)) + ': ' + mkR(cp.sem) + '</i>') +
+    (dpRank(x) || dpK('Descontos', mkR(R.dv), '')) +
+    dpK('Margem bruta', R.mbB ? mkP(R.mbV / R.mbB) : '—', '<i>' + (R.mbB ? mkR(R.mbV) + ' · após imposto e CMV' : 'sem venda') + '</i>') + '</div>';
+  const ext = [];
+  if(R.vend != null && c !== 'ml') ext.push('vendido (pedidos) ' + mkR(R.vend));
+  if(c === 'ml' && R.vend) ext.push('vendido (pedidos do dia) ' + mkR(R.vend) + ' · faturado (notas) ' + mkR(R.fat));
+  if(C.vd && c !== 'ml'){ const v = C.vd[C.xs.indexOf(x)]; if(v) ext.push('vendido pelos pedidos da API ' + mkR(v)); }
+  if(R.dv) ext.push('descontos nas notas ' + mkR(R.dv));
+  if(R.vd) ext.push('<span class="dp-neg">devoluções ' + mkR(R.vd) + '</span>');
+  if(ext.length) h += '<div class="dp-note" style="margin-top:0">' + ext.join(' · ') + '</div>';
+  h += '<h4>Produtos mais vendidos</h4>' + dpSkuTab(R.skus, base);
+  h += '<div class="dp-note">' + (R.obs ? R.obs + ' ' : '') + 'Margem bruta pelo mesmo cálculo da aba (CMV líquido do crédito de insumos). Use ‹ › para andar entre os dias.</div>';
+  return h;
+}
+function dpGeralHtml(x){
+  const ids = ['ml', 'tt', 'az', 'ce', 'sp'].filter(dpOk), L = ids.map(c => dpResumo(c, x)), fat = L.reduce((a, r) => a + r.fat, 0);
+  const ped = L.reduce((a, r) => a + r.ped, 0), un = L.reduce((a, r) => a + r.un, 0);
+  const cp = dpComp(y => ids.reduce((a, c) => a + dpFat(c, y), 0), x);
+  let h = '<div class="dp-kpis">' + dpK('Faturamento líquido', mkR(fat), '<i>notas de todos os canais</i>') + dpK('Pedidos', mkN(ped), '') +
+    dpK('Unidades', mkN(un), '') + dpK('Ticket médio', ped ? mkR2(fat / ped) : '—', '<i>faturamento ÷ pedidos</i>') +
+    dpK('vs 7 dias anteriores', dpVar(fat, cp.med7).replace('<i', '<b').replace('</i>', '</b>'), '<i>média de ' + mkR(cp.med7) + ' por dia</i>') +
+    dpK('vs mesmo dia da semana passada', dpVar(fat, cp.sem).replace('<i', '<b').replace('</i>', '</b>'), '<i>' + mkDD(mkDia(x, -7)) + ': ' + mkR(cp.sem) + '</i>') + '</div>';
+  h += '<h4>Por canal</h4><table><thead><tr><th>Canal</th><th>Faturamento</th><th>% do dia</th><th>Pedidos</th><th>Ticket médio</th><th>vs 7 dias</th></tr></thead><tbody>' +
+    L.sort((a, b) => b.fat - a.fat).map(r => { const k = dpComp(y => dpFat(r.c, y), x).med7;
+      return '<tr><td><span class="dp-dot" style="background:' + DP_CANAL[r.c].cor + '"></span>' + DP_CANAL[r.c].nome + '</td><td>' + mkR(r.fat) + '</td><td>' + (fat ? mkP(r.fat / fat) : '—') +
+        '</td><td>' + mkN(r.ped) + '</td><td>' + (r.ticket != null ? mkR2(r.ticket) : '—') + '</td><td>' + dpVar(r.fat, k).replace(/<\/?i[^>]*>/g, m => m.replace('i', 'span')) + '</td></tr>'; }).join('') +
+    '</tbody></table>';
+  const S = {}; L.forEach(r => r.skus.forEach(o => { const k = String(o.k || o.t).toUpperCase(), s = S[k] || (S[k] = {k, t: o.t, q: 0, v: 0, cs: {}});
+    s.q += o.q || 0; s.v += o.v || 0; s.cs[r.c] = 1; }));
+  const skus = Object.values(S).map(s => Object.assign(s, {can: Object.keys(s.cs).map(c => ({ml: 'ML', tt: 'TikTok', az: 'Amazon', ce: 'Centauro', sp: 'Shopee'})[c]).join(' · ')}));
+  h += '<h4>Produtos mais vendidos (todos os canais)</h4>' + dpSkuTab(skus, skus.reduce((a, o) => a + o.v, 0), 12);
+  h += '<div class="dp-note">Faturamento = notas do dia de cada canal (igual às abas). Ticket do Mercado Livre pelos pedidos do dia (valor pago). Produtos somados pelo código Dobro; no ML, valor dos pedidos.</div>';
+  return h;
+}
+function dpDesenhar(){
+  const C = DP.ctx; if(!C) return;
+  let ov = document.getElementById('dpOv');
+  if(!ov){ ov = document.createElement('div'); ov.id = 'dpOv'; ov.className = 'dp-ov'; document.body.appendChild(ov);
+    ov.addEventListener('click', ev => { if(ev.target === ov || ev.target.closest('.dp-x')) dpFechar(); const n = ev.target.closest('[data-dpnav]'); if(n && !n.disabled) dpAndar(+n.dataset.dpnav); });
+    document.addEventListener('keydown', dpTecla); }
+  const geral = C.c === 'geral', info = geral ? {nome: 'Marketplace · todos os canais', cor: '#2A3E7E'} : DP_CANAL[C.c];
+  const i = C.xs ? C.xs.indexOf(C.x) : -1;
+  let corpo = ''; try{ corpo = geral ? dpGeralHtml(C.x) : dpCanalHtml(C.c, C.x); }catch(e){ console.error('resumo do dia', e); corpo = '<div class="dp-note">Não consegui montar o resumo deste dia (' + mkEsc(e.message || String(e)) + ').</div>'; }
+  ov.innerHTML = '<div class="dp-box" role="dialog" aria-label="Resumo do dia"><div class="dp-head" style="background:' + info.cor + '"><div><h3>' + dpDataLonga(C.x) + '</h3><small>' + info.nome + ' · resumo do dia</small>' +
+    (C.xs ? '<div class="dp-nav"><button data-dpnav="-1"' + (i <= 0 ? ' disabled' : '') + '>‹ dia anterior</button><button data-dpnav="1"' + (i < 0 || i >= C.xs.length - 1 ? ' disabled' : '') + '>próximo dia ›</button></div>' : '') +
+    '</div><button class="dp-x" title="Fechar (Esc)">×</button></div><div class="dp-body">' + corpo + '</div></div>';
+  ov.style.display = 'flex';
+}
+function dpAndar(d){ const C = DP.ctx; if(!C || !C.xs) return; const i = C.xs.indexOf(C.x) + d; if(i < 0 || i >= C.xs.length) return; C.x = C.xs[i]; dpDesenhar(); }
+function dpTecla(ev){ const ov = document.getElementById('dpOv'); if(!ov || ov.style.display === 'none') return;
+  if(ev.key === 'Escape') dpFechar(); else if(ev.key === 'ArrowLeft') dpAndar(-1); else if(ev.key === 'ArrowRight') dpAndar(1); }
+function dpFechar(){ const ov = document.getElementById('dpOv'); if(ov) ov.style.display = 'none'; }
+/* abre o pop-up: c = 'ml' | 'tt' | 'az' | 'ce' | 'sp' | 'geral'; ctx = {xs, ys, vd} do grafico (opcional) */
+function mkDiaAbrir(c, x, ctx){ DP.nt = null; DP.ctx = Object.assign({c, x}, ctx || {}); dpDesenhar(); }
+/* opcoes do Chart.js: clicar em qualquer ponto da coluna abre o dia */
+function mkDiaClique(xs, abrir){
+  return {onClick: (e, els, ch) => { const p = ch.getElementsAtEventForMode(e, 'index', {intersect: false}, false); if(p.length && xs[p[0].index]) abrir(xs[p[0].index]); },
+          onHover: (e, els, ch) => { ch.canvas.style.cursor = 'pointer'; }};
+}
+</script>
 
 <script>
 /* ===================== ABA PEDIDOS (B2B + Marketplace) - 08/12/2026 ===================== */
