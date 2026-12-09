@@ -22241,11 +22241,14 @@ function azDreCalc(ini, fim){
     T.com = comE + X.com + falta * R.com; T.a4a = X.a4a + falta * R.a4a; T.fba = X.fba + falta * R.fba + X.out + falta * R.out;
     T.post = X.post + falta * R.post; T.ads = X.ads; T.aj = X.aj; T.ajT = X.ajT;
   }
-  T.liq = T.mb - T.com - T.a4a - T.fba - T.post;
+  T.lala = mkLala(AMZ.d, ini, fim);
+  T.liq = T.mb - T.com - T.a4a - T.fba - T.post - T.lala;
   T.res = T.liq - T.ads + T.aj;
   T.semCmv = V.filter(o => o.sem).reduce((a, o) => a + o.l, 0);
   return T;
 }
+/* 09/12/2026 (Igor): Lalamove ate o ponto de coleta (Amazon/Shopee). d.lala.dia = [[data, R$, corridas]] */
+function mkLala(d, ini, fim){ const L = d && d.lala && d.lala.dia; if(!L) return 0; let s = 0; L.forEach(r => { if(r[0] >= ini && r[0] <= fim) s += +r[1] || 0; }); return s; }
 const AZ_COMISSAO = 0.12;
 const AZ_DRE = [
   ['Receita', null, 'sec'],
@@ -22257,7 +22260,7 @@ const AZ_DRE = [
   ['− CMV líquido', T => -T.cmv],
   ['= Margem bruta', T => T.mb, 'tot'], ['% margem bruta', T => T.fatLiq ? T.mb / T.fatLiq : null, 'pct'],
   ['Custos de vender no canal', null, 'sec'],
-  ['− Comissão da Amazon', T => -T.com], ['− Taxa Amazon for All', T => -T.a4a], ['− Taxa FBA (envio pela Amazon)', T => -T.fba], ['− Frete DBA (etiqueta da Amazon)', T => -T.post],
+  ['− Comissão da Amazon', T => -T.com], ['− Taxa Amazon for All', T => -T.a4a], ['− Taxa FBA (envio pela Amazon)', T => -T.fba], ['− Frete DBA (etiqueta da Amazon)', T => -T.post], ['− Lalamove até o ponto de coleta', T => -T.lala],
   ['± Outras cobranças e créditos (armazenagem, DIFAL do frete, reembolsos de estoque…)', T => T.aj],
   ['= Margem de contribuição', T => T.liq + T.aj, 'tot'], ['% margem de contribuição', T => T.fatLiq ? (T.liq + T.aj) / T.fatLiq : null, 'pct'],
   ['Investimentos', null, 'sec'],
@@ -22276,7 +22279,8 @@ function azDre(p){
     : '<div class="mk-note">' + (p.ini < AZ_API_INI ? '⚠ Antes de ' + mkDD(AZ_API_INI) + ' a comissão é ESTIMADA em 12% (o financeiro da API começa em mai/25). ' : '') +
       '<b>Valores reais da API da Amazon</b>: comissão, Amazon for All, taxa FBA, frete DBA, anúncios e outras cobranças. ' + (T.pctLiq != null ? mkP(T.pctLiq) + ' do período já foi liquidado; ' : '') +
       'o resto usa a taxa média real de 120 dias (comissão ' + mkP(R.com) + ', Amazon for All ' + mkP(R.a4a) + ', frete DBA ' + mkP(R.post) + ' do total do pedido). Anúncios e outras cobranças entram pela data do lançamento.</div>';
-  return aviso +
+  const avLala = '<div class="mk-note"><b>Lalamove</b>: custo real das corridas até o ponto de coleta da Amazon (sistema de corridas do OPERA). Desde 17/11/2026 cada corrida é dividida entre as notas que levou, na data da nota; antes, o custo fica na data da corrida (inclui buscar caixas para os pedidos).' + (AMZ.d.lala && AMZ.d.lala.ult ? ' Última corrida: ' + mkDD(AMZ.d.lala.ult) + '.' : '') + '</div>';
+  return aviso + avLala +
     '<div class="kpirow">' + mkKpi('Faturamento líquido 3P', mkR(T.fatLiq), mkN(T.pv) + ' pedidos · depois das devoluções', 'accent') +
     mkKpi('Margem bruta', mkR(T.mb), mkP(T.fatLiq ? T.mb / T.fatLiq : 0) + ' · depois de impostos e CMV') +
     mkKpi('Margem de contribuição', mkR(T.liq + T.aj), mkP(T.fatLiq ? (T.liq + T.aj) / T.fatLiq : 0) + (T.real ? ' · comissão, FBA e frete reais' : ' · comissão est. 12%'), (T.liq + T.aj) >= 0 ? 'pos' : 'alerta') +
@@ -22520,7 +22524,7 @@ try{ ceRegistrar(); }catch(e){ console.error('centauro: registrar', e); }
 <script>
 /* ===================== ABA SHOPEE (notas Bling + OMIE) - 08/12/2026 ===================== */
 const SHP = {d: null, carregando: false, erro: null, aba: 'geral', fam: '', busca: '', gs: {k: 'l', dir: -1}, charts: {}, patch: false, proj: false};
-const SHP_ABAS = [['geral', 'Visão geral'], ['skus', 'Venda por SKU'], ['dre', 'DRE']];
+const SHP_ABAS = [['geral', 'Visão geral'], ['skus', 'Venda por SKU'], ['dre', 'DRE'], ['estoca', 'Pedidos na Estoca']];
 const SHP_COR = '#EE4D2D', SHP_ESCURO = '#1A1A1A';
 
 function spRegistrar(){
@@ -22613,7 +22617,7 @@ function spDesenhar(manter){
   if(SHP.erro){ alvo.innerHTML = h + mkCard('Não consegui carregar', '', '<div class="mk-note">' + mkEsc(SHP.erro) + '</div>'); return; }
   if(!d){ alvo.innerHTML = h; return; }
   h += '<div class="mk-tabs">' + SHP_ABAS.map(a => '<button data-sp="aba:' + a[0] + '" class="' + (SHP.aba === a[0] ? 'on' : '') + '">' + a[1] + '</button>').join('') + '</div>';
-  try{ h += ({geral: spGeral, skus: spSkus, dre: spDre}[SHP.aba] || spGeral)(pr); }
+  try{ h += ({geral: spGeral, skus: spSkus, dre: spDre, estoca: () => pedMktCard('sp', () => { if(typeof CURRENT !== 'undefined' && CURRENT === 'shopee') spDesenhar(true); })}[SHP.aba] || spGeral)(pr); }
   catch(e){ console.error('shopee: tela', e); h += mkCard('Erro ao montar a tela', '', '<div class="mk-note">' + mkEsc(e.message) + '</div>'); }
   h += '<div class="mk-note">Shopee = venda ao consumidor na loja da Dobro na Shopee. Fonte: notas do OMIE (canal Shopee) desde 09/12/2026 e as poucas do Bling (loja_shopee) de 2024. ' +
        'Ainda sem API da Shopee: só o faturado. Desde 09/12/2026 a Shopee fica fora do comercial PJ.</div>';
@@ -22694,7 +22698,8 @@ function spDreCalc(ini, fim, d){
   /* 09/12/2026: comissao e frete do marketplace_canal (canal 'Shopee'); vazios = zero, com aviso na DRE */
   { const x = spComVendas(ini, fim, d); T.com = x.l ? x.c * T.fatLiq / x.l : 0; }   /* comissao por faixa, liquida das devolucoes */
   T.frete = T.fatLiq * spFrete(d); T.ads = 0;
-  T.liq = T.mb - T.com - T.frete;
+  T.lala = mkLala(d, ini, fim);
+  T.liq = T.mb - T.com - T.frete - T.lala;
   T.res = T.liq - T.ads;
   T.semCmv = V.filter(o => o.sem).reduce((a, o) => a + o.l, 0);
   return T;
@@ -22709,7 +22714,7 @@ const SP_DRE = [
   ['− CMV líquido', T => -T.cmv],
   ['= Margem bruta', T => T.mb, 'tot'], ['% margem bruta', T => T.fatLiq ? T.mb / T.fatLiq : null, 'pct'],
   ['Custos de vender no canal', null, 'sec'],
-  ['− Comissão da Shopee', T => -T.com], ['− Frete', T => -T.frete],
+  ['− Comissão da Shopee', T => -T.com], ['− Frete', T => -T.frete], ['− Lalamove até o ponto de coleta', T => -T.lala],
   ['= Margem de contribuição', T => T.liq, 'tot'], ['% margem de contribuição', T => T.fatLiq ? T.liq / T.fatLiq : null, 'pct'],
   ['Investimentos', null, 'sec'],
   ['− Anúncios', T => -T.ads],
@@ -22720,7 +22725,7 @@ function spDre(p){
   const meses = Object.keys(mkMesesFrac(p)).sort(), T = spDreCalc(p.ini, p.fim);
   const tabela = mkDreHtml({titulo: 'DRE · Shopee', L: SP_DRE, cols: mkDreCols(p, (a, b) => spDreCalc(a, b)), base: x => x.fatLiq, ped: x => x.pv});
   return '<div class="mk-note warn">⚠ Comissão da Shopee pela faixa de preço de cada item (' + 'até R$ 79,99: 20% + R$ 4,50 · R$ 80 a 99,99: 14% + R$ 16 · R$ 100 a 199,99: 14% + R$ 20 · R$ 200 ou mais: 14% + R$ 26 por item). ' +
-      'No período, dá ' + mkP(T.fatLiq ? T.com / T.fatLiq : 0) + ' do faturamento líquido. O subsídio Pix é pago pela Shopee, não entra. Sem API da Shopee, frete e anúncios ainda não entram.</div>' +
+      'No período, dá ' + mkP(T.fatLiq ? T.com / T.fatLiq : 0) + ' do faturamento líquido. O subsídio Pix é pago pela Shopee, não entra. Lalamove até o ponto de coleta: custo real das corridas com canal Shopee no OPERA (nenhuma até agora). Sem API da Shopee, frete do comprador e anúncios ainda não entram.</div>' +
     '<div class="kpirow">' + mkKpi('Faturamento líquido', mkR(T.fatLiq), mkN(T.pv) + ' pedidos · depois das devoluções', 'accent') +
     mkKpi('Margem bruta', mkR(T.mb), mkP(T.fatLiq ? T.mb / T.fatLiq : 0) + ' · depois de impostos e CMV') +
     mkKpi('Margem de contribuição', mkR(T.liq), mkP(T.fatLiq ? T.liq / T.fatLiq : 0) + ' · ' + 'depois da comissão de ' + mkP(T.fatLiq ? T.com / T.fatLiq : 0), T.liq >= 0 ? 'pos' : 'alerta') +
@@ -22837,11 +22842,11 @@ function mgCanal(c, ini, fim){
   } else if(c === 'sp'){
     /* 09/12/2026: Shopee - comissao por faixa de preco do item (spComVendas); sem API, sem anuncios */
     const T = mgSpOk() ? spDreCalc(ini, fim) : {fatLiq: 0, imp: 0, cmv: 0, com: 0, frete: 0, pv: 0};
-    o = {nota: T.fatLiq, reemb: null, fat: T.fatLiq, imp: T.imp, cmv: T.cmv, tax: T.com, fr: T.frete, arm: null, out: null, ads: null, amo: null, antec: null, ped: T.pv};
+    o = {nota: T.fatLiq, reemb: null, fat: T.fatLiq, imp: T.imp, cmv: T.cmv, tax: T.com, fr: T.frete + (T.lala || 0), arm: null, out: null, ads: null, amo: null, antec: null, ped: T.pv};
   } else {
     const T = azDreCalc(ini, fim);
-    o = T.real ? {nota: T.fatLiq, reemb: null, fat: T.fatLiq, imp: T.imp, cmv: T.cmv, tax: T.com + T.a4a, fr: T.fba + T.post, arm: null, out: T.aj ? -T.aj : null, ads: T.ads, amo: null, antec: null, ped: T.pv, real: true, pctLiq: T.pctLiq}   /* 24/11: API da Amazon */
-               : {nota: T.fatLiq, reemb: null, fat: T.fatLiq, imp: T.imp, cmv: T.cmv, tax: T.com, fr: MKG_FALTA, arm: MKG_FALTA, out: null, ads: MKG_FALTA, amo: null, antec: null, ped: T.pv};
+    o = T.real ? {nota: T.fatLiq, reemb: null, fat: T.fatLiq, imp: T.imp, cmv: T.cmv, tax: T.com + T.a4a, fr: T.fba + T.post + (T.lala || 0), arm: null, out: T.aj ? -T.aj : null, ads: T.ads, amo: null, antec: null, ped: T.pv, real: true, pctLiq: T.pctLiq}   /* 24/11: API da Amazon */
+               : {nota: T.fatLiq, reemb: null, fat: T.fatLiq, imp: T.imp, cmv: T.cmv, tax: T.com, fr: T.lala || MKG_FALTA, arm: MKG_FALTA, out: null, ads: MKG_FALTA, amo: null, antec: null, ped: T.pv};
   }
   const v = k => (typeof o[k] === 'number' ? o[k] : 0);
   o.mb = v('fat') - v('imp') - v('impRep') - v('cmv');
@@ -22948,10 +22953,10 @@ function mgAviso(p, C){
   const pl = o => o.pctLiq != null ? mkP(o.pctLiq) + ' do período já liquidado; o resto pela taxa média real recente' : 'taxas reais da API';
   if(tt.real) li.push('<b>TikTok</b>: ' + pl(tt) + ' (comissão, SFP, afiliado, taxa por item, frete, repasse do desconto e GMV Max)');
   else est.push('TikTok (taxas pelo % do extrato de out/26)');
-  if(az.real) li.push('<b>Amazon</b>: ' + pl(az) + ' (comissão, Amazon for All, FBA, frete DBA e Product Ads)');
+  if(az.real) li.push('<b>Amazon</b>: ' + pl(az) + ' (comissão, Amazon for All, FBA, frete DBA, Lalamove até a coleta e Product Ads)');
   else est.push('Amazon (comissão 12%, sem frete, FBA e anúncios)');
   li.push('<b>Centauro</b>: comissão de ' + mkP(typeof ceComissao === 'function' ? ceComissao() : 0.18) + ' (provisória) e frete zero (etiqueta da Centauro) — ainda sem API, sem anúncios');
-  if(C.sp && C.sp.fat) li.push('<b>Shopee</b>: ' + 'comissão por faixa de preço do item (' + mkP(C.sp.tax / C.sp.fat) + ' no período) — sem API, sem frete e anúncios');
+  if(C.sp && C.sp.fat) li.push('<b>Shopee</b>: ' + 'comissão por faixa de preço do item (' + mkP(C.sp.tax / C.sp.fat) + ' no período) — sem API; frete = Lalamove até a coleta, sem anúncios');
   if(typeof TT_API_INI === 'string' && p.ini < TT_API_INI && tt.real) est.push('TikTok antes de ' + mkDD(TT_API_INI));
   if(typeof AZ_API_INI === 'string' && p.ini < AZ_API_INI && az.real) est.push('Amazon antes de ' + mkDD(AZ_API_INI));
   return '<div class="mk-note' + (est.length ? ' warn' : '') + '">' + (est.length ? '⚠ Parte do período é ESTIMADA: ' + est.join('; ') + '. ' : '✓ ') +
@@ -23309,7 +23314,7 @@ function mgCorpo(p){
     tabela +
     '<div class="mk-note"><b>Faturamento líquido</b> = valor das notas, sem devoluções. <b>Receita líquida</b> = faturamento + o desconto que o TikTok pagou ao comprador e repassa à Dobro no acerto (não está na nota). ' +
     '"—" = não se aplica ao canal · "falta" = o custo existe, mas ainda não temos o dado (entra como zero no total). ' +
-    'Comissões e tarifas: ML = tarifa de venda; TikTok = comissão + SFP + afiliados + taxa por item; Amazon = comissão + Amazon for All; Centauro = comissão de 18% (provisória); Shopee = comissão por faixa de preço do item (20% + R$ 4,50 até R$ 79,99; 14% + R$ 16 a R$ 26 acima). Frete: TikTok = frete das vendas; Amazon = taxa FBA + etiqueta DBA; Centauro = zero (etiqueta da Centauro); Shopee = ainda sem dado. ' +
+    'Comissões e tarifas: ML = tarifa de venda; TikTok = comissão + SFP + afiliados + taxa por item; Amazon = comissão + Amazon for All; Centauro = comissão de 18% (provisória); Shopee = comissão por faixa de preço do item (20% + R$ 4,50 até R$ 79,99; 14% + R$ 16 a R$ 26 acima). Frete: TikTok = frete das vendas; Amazon = taxa FBA + etiqueta DBA + Lalamove até o ponto de coleta; Centauro = zero (etiqueta da Centauro); Shopee = Lalamove até o ponto de coleta (a etiqueta ainda sem dado). ' +
     'Mercado Livre pelas notas do OMIE (base OMIE da aba dele) (Ads, Full e outras cobranças vêm por mês na fatura; num período parcial entram proporcionais aos dias).</div>');
   /* varios meses: resultado de cada canal por mes */
   const meses = Object.keys(mkMesesFrac(p)).sort();
@@ -23587,7 +23592,7 @@ body.mgo-aberto{overflow:hidden}
 /* ===================== ABA PEDIDOS (B2B + Marketplace) - 08/12/2026 ===================== */
 const PED = {d: null, carregando: null, erro: null, aba: 'b2b', sit: 'aberto', busca: '', vend: '', redesenha: {}, patch: false, mb: {}, mf: {}};
 const PED_ETAPAS = ['Pedido', 'Faturado', 'Separação', 'Expedido', 'Em trânsito', 'Entregue'];
-const PED_MKT_NOME = {tt: 'TikTok Shop', az: 'Amazon (DBA)', ce: 'Centauro'};
+const PED_MKT_NOME = {tt: 'TikTok Shop', az: 'Amazon (DBA)', ce: 'Centauro', sp: 'Shopee'};
 const PED_MKT_FASES = [['lib', 'Aguardando separação'], ['sep', 'Em separação'], ['emb', 'Pronto p/ coleta'], ['desp', 'Despachado'], ['ent', 'Entregue'], ['rup', 'Sem estoque'], ['prob', 'Extravio / avaria / devolvido']];
 
 function pedRegistrar(){
@@ -23913,7 +23918,7 @@ function pedMktCard(c, redesenhar){
 }
 /* resumo dos 3 canais (aba Geral do Marketplace e aba Pedidos > Marketplace) */
 function pedMktTabela(){
-  const lin = ['tt', 'az', 'ce'].map(c => { const r = pedMktResumo(c);
+  const lin = ['tt', 'az', 'ce', 'sp'].map(c => { const r = pedMktResumo(c);
     return '<tr><td><b>' + PED_MKT_NOME[c] + '</b></td><td class="num">' + mkN(r.ab.length) + '</td><td class="num' + (r.parados.length ? ' pd-ruim' : '') + '">' + mkN(r.parados.length) + '</td><td class="num' + (r.rup ? ' pd-ruim' : '') + '">' + mkN(r.rup) +
       '</td><td class="num">' + pedHoras(r.med) + '</td><td class="num">' + mkN(r.cont.ent) + '</td><td class="num">' + mkN(r.n) + '</td></tr>'; }).join('');
   return '<div class="mk-scroll"><table class="pd-tab"><thead><tr><th>Canal</th><th class="num">Em aberto</th><th class="num">Parados +24 h</th><th class="num">Sem estoque</th><th class="num">Liberação → despacho</th><th class="num">Entregues (30 d)</th><th class="num">Pedidos (30 d)</th></tr></thead><tbody>' + lin + '</tbody></table></div>';
@@ -23923,11 +23928,11 @@ function pedMktGeralCard(redesenhar){
   if(redesenhar) PED.redesenha.geral = redesenhar;
   if(!PED.d){ if(!PED.carregando && !PED.erro) pedCarregar(false);
     return mkCard('Pedidos na Estoca', '', '<div class="mk-note">' + (PED.erro ? 'Não consegui carregar: ' + mkEsc(PED.erro) : 'Carregando os pedidos…') + '</div>'); }
-  return mkCard('Pedidos na Estoca por canal', 'TikTok, Amazon (DBA) e Centauro · o Mercado Livre Full não passa pela Estoca · sync de 30 min (último: ' + pedDH(PED.d.mkt.sync_em) + ')', pedMktTabela());
+  return mkCard('Pedidos na Estoca por canal', 'TikTok, Amazon (DBA), Centauro e Shopee · o Mercado Livre Full não passa pela Estoca · sync de 30 min (último: ' + pedDH(PED.d.mkt.sync_em) + ')', pedMktTabela());
 }
 function pedMktTela(){
   let h = mkCard('Resumo por canal', 'pedidos que saem do armazém da Estoca · o Mercado Livre Full não passa por ela', pedMktTabela());
-  ['tt', 'az', 'ce'].forEach(c => { h += mkCard(PED_MKT_NOME[c], 'últimos 30 dias + todos em aberto', '<div style="padding:4px 14px 14px">' + pedMktCorpo(c) + '</div>'); });
+  ['tt', 'az', 'ce', 'sp'].forEach(c => { h += mkCard(PED_MKT_NOME[c], 'últimos 30 dias + todos em aberto', '<div style="padding:4px 14px 14px">' + pedMktCorpo(c) + '</div>'); });
   h += '<div class="mk-note">Fonte: API da Estoca (loja do B2C, onde saem TikTok, Amazon DBA e Centauro), sincronizada a cada 30 min. “Parado” = nota liberada há mais de 24 h e ainda não despachado. Sem dados do comprador.</div>';
   return h;
 }
