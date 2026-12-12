@@ -29458,6 +29458,679 @@ slCenaPintar = function(atores, reuniao){ _slCenaPintar9(atores, reuniao);
   '.sl-parar-voz{position:fixed;right:22px;bottom:22px;z-index:9999;background:#E04B3A;color:#fff;border:0;border-radius:22px;padding:10px 18px;font:700 14px system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}';
   document.head.appendChild(s); })();
 
+/* =================== PERGUNTE INTELIGENTE (Igor, 12/12/2026 - caminho A, sem IA) ===================
+   A barra entende a pergunta inteira: QUANDO (mes, semana, ano, ultimos N dias, trimestre, duas datas para comparar),
+   QUEM/O QUE (vendedor, Modelo, cliente ou rede, familia, produto/sabor, canal, UF, regiao, marketplace)
+   e O QUE SE QUER (faturamento, pedidos, clientes, ticket, unidades, devolucao, margem, ranking, comparacao, evolucao,
+   meta e projecao, parados, em risco, mix que falta, novos, recuperados, ultimo/maior pedido, tabela e preco medio,
+   desconto, bonificacao, amostra, PMA, degustacao, pedidos atrasados).
+   Toda conta e feita aqui, nas linhas que o perfil ve (slVisRow). Quem responde e o executivo do assunto.
+   Extras: sugestoes enquanto digita, perguntas prontas por perfil, historico (localStorage), microfone, grafico. */
+const SLQ_MES = ['janeiro', 'fevereiro', 'marco', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const SLQ_MESAB = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+const SLQ_NUM = {um: 1, uma: 1, dois: 2, duas: 2, tres: 3, quatro: 4, cinco: 5, seis: 6, sete: 7, oito: 8, nove: 9, dez: 10, doze: 12, quinze: 15, vinte: 20, trinta: 30, quarenta: 40, cinquenta: 50, sessenta: 60, noventa: 90, cem: 100};
+const SLQ_UFS = ['AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO'];
+const SLQ_UF_MIN = new Set(['sp', 'rj', 'mg', 'pr', 'sc', 'rs', 'go', 'df', 'ba', 'pe', 'ce', 'es', 'ms', 'mt', 'rn', 'pb', 'pi', 'al', 'ro', 'rr', 'ac', 'ap']);
+const SLQ_UF_NOME = [['rio grande do norte', 'RN'], ['rio grande do sul', 'RS'], ['mato grosso do sul', 'MS'], ['mato grosso', 'MT'], ['rio de janeiro', 'RJ'], ['sao paulo', 'SP'], ['minas gerais', 'MG'], ['espirito santo', 'ES'],
+  ['santa catarina', 'SC'], ['distrito federal', 'DF'], ['brasilia', 'DF'], ['parana', 'PR'], ['bahia', 'BA'], ['goias', 'GO'], ['pernambuco', 'PE'], ['ceara', 'CE'], ['amazonas', 'AM'], ['maranhao', 'MA'], ['paraiba', 'PB'],
+  ['alagoas', 'AL'], ['sergipe', 'SE'], ['piaui', 'PI'], ['tocantins', 'TO'], ['rondonia', 'RO'], ['roraima', 'RR'], ['acre', 'AC'], ['amapa', 'AP'], ['minas', 'MG']];
+const SLQ_REG = [['centro oeste', 'Centro-Oeste'], ['centro-oeste', 'Centro-Oeste'], ['nordeste', 'Nordeste'], ['sudeste', 'Sudeste'], ['norte', 'Norte'], ['sul', 'Sul']];
+const SLQ_CANAL = [['varejo alimentar', 'Varejo Alimentar'], ['supermercados', 'Varejo Alimentar'], ['supermercado', 'Varejo Alimentar'], ['mercados', 'Varejo Alimentar'], ['alimentar', 'Varejo Alimentar'],
+  ['canal verde', 'Canal Verde'], ['lojas naturais', 'Canal Verde'], ['loja natural', 'Canal Verde'], ['body shop', 'Body Shop'], ['bodyshop', 'Body Shop'], ['esportivos', 'Esportivo'], ['esportivo', 'Esportivo'], ['academias', 'Esportivo'], ['academia', 'Esportivo'],
+  ['distribuidores', 'Distribuidor'], ['distribuidoras', 'Distribuidor'], ['distribuidor', 'Distribuidor'], ['distribuidora', 'Distribuidor'], ['farmacias', 'Farma'], ['farmacia', 'Farma'], ['drogarias', 'Farma'], ['drogaria', 'Farma'], ['farma', 'Farma']];
+const SLQ_MOD = [['regional 1', 'RCA'], ['regional um', 'RCA'], ['regionais 1', 'RCA'], ['r1', 'RCA'], ['representantes', 'RCA'], ['rcas', 'RCA'], ['rca', 'RCA'],
+  ['regional 2', 'Regionais 2 + Distr/Aliment'], ['regional dois', 'Regionais 2 + Distr/Aliment'], ['regionais 2', 'Regionais 2 + Distr/Aliment'], ['r2', 'Regionais 2 + Distr/Aliment'],
+  ['time interno', 'Time interno'], ['interno', 'Time interno'], ['inside sales', 'Time interno'], ['key account', 'Key Account'], ['key accounts', 'Key Account'], ['grandes redes', 'Key Account'], ['ka', 'Key Account']];
+const SLQ_MKT = [['mercado livre', 'ml'], ['mercadolivre', 'ml'], ['meli', 'ml'], ['ml', 'ml'], ['tiktok shop', 'tt'], ['tik tok', 'tt'], ['tiktok', 'tt'], ['shopee', 'sp'], ['amazon', 'az'], ['centauro', 'ce']];
+const SLQ_FAM = [['carbs gel', ['Carbs Gel']], ['carbs 40', ['Carbs 40']], ['carbs40', ['Carbs 40']], ['carbs', ['Carbs Gel', 'Carbs 40']], ['carboidrato', ['Carbs Gel', 'Carbs 40']],
+  ['hidro gel', ['Hidrogel']], ['hidrogel', ['Hidrogel']], ['hidra eletrolitos', ['Hidra Eletrólitos']], ['eletrolitos', ['Hidra Eletrólitos']], ['eletrolito', ['Hidra Eletrólitos']], ['hidra iso', ['Hidra Iso']], ['isotonico', ['Hidra Iso']], ['pastilha', ['Hidra Iso']],
+  ['hidra rtd', ['Hidra RTD']], ['rtd', ['Hidra RTD']], ['hidra', ['Hidra Eletrólitos', 'Hidra Iso', 'Hidra RTD']], ['hidratacao', ['Hidra Eletrólitos', 'Hidra Iso', 'Hidra RTD']],
+  ['bt nitrato gel', ['BT Nitrato Gel']], ['bt nitrato lata', ['BT Nitrato Lata']], ['btnit400', ['BT Nitrato Lata']], ['bt nitrato shot', ['BT Nitrato Shot']], ['btshot400', ['BT Nitrato Shot']], ['btshot', ['BT Nitrato Shot']],
+  ['bt nitrato sache', ['BT Nitrato Sachê']], ['bt nitrato', ['BT Nitrato Gel', 'BT Nitrato Lata', 'BT Nitrato Shot', 'BT Nitrato Sachê']], ['nitrato', ['BT Nitrato Gel', 'BT Nitrato Lata', 'BT Nitrato Shot', 'BT Nitrato Sachê']],
+  ['bt gel', ['BT Gel']], ['beterraba', ['BT Gel', 'BT Nitrato Gel', 'BT Nitrato Lata', 'BT Nitrato Shot', 'BT Nitrato Sachê']], ['bt', ['BT Gel', 'BT Nitrato Gel', 'BT Nitrato Lata', 'BT Nitrato Shot', 'BT Nitrato Sachê']],
+  ['proteina vegetal', ['Proteína']], ['sport protein', ['Proteína']], ['proteinas', ['Proteína']], ['proteina', ['Proteína']], ['whey protein', ['Whey']], ['whey', ['Whey']],
+  ['creatina', ['Isolados']], ['beta alanina', ['Isolados']], ['beta-alanina', ['Isolados']], ['isolados', ['Isolados']], ['granel', ['Granel']], ['brindes', ['Brinde/Acessório']], ['brinde', ['Brinde/Acessório']],
+  ['geis', ['Carbs Gel', 'Carbs 40', 'Hidrogel', 'BT Gel', 'BT Nitrato Gel']], ['gel', ['Carbs Gel', 'Carbs 40', 'Hidrogel', 'BT Gel', 'BT Nitrato Gel']]];
+/* palavras que a pergunta pode ter e nao sao nome de cliente nem de produto */
+const SLQ_STOP = new Set(('a o as os um uma uns umas de do da dos das d em no na nos nas num numa por pelo pela pelos pelas para pra pro pros e ou com sem que qual quais quem quanto quanta quantos quantas como onde quando porque ' +
+  'mais menos muito pouco foi foram era sao e eh esta estao estava ser ter tem teve tiveram ja ainda so somente apenas tambem ate desde entre sobre ao aos me mim meu minha meus minhas eu nos nosso nossa nossos nossas voce voces ele ela eles elas lhe seu sua seus suas dele dela ' +
+  'vendeu venderam vender vendemos vendi vende vendendo vendido vendida vendidos venda vendas comprou compraram comprar compra compras comprando compram compre comprei comprado faturou faturaram faturamos faturamento faturar fatura faturado receita total totais valor valores ' +
+  'hoje ontem mes meses ano anos semana semanas dia dias periodo atual passado passada anterior ultimo ultima ultimos ultimas proximo corrente agora acumulado inteiro todo toda todos todas cada este esta esse essa isso isto neste nesta nesse nessa deste desta desse dessa ' +
+  'top maior maiores menor menores melhor melhores pior piores ranking lista listar liste mostre mostra mostrar me diga diz fala falar quero queria saber ver veja preciso principais primeiro primeiros primeira primeiras lider lideres campeao ' +
+  'cliente clientes loja lojas vendedor vendedores vendedora vendedoras representante representantes produto produtos sku skus item itens familia familias categoria categorias linha linhas sabor sabores estado estados uf ufs regiao regioes canal canais segmento segmentos modelo modelos area areas regionais ' +
+  'pedido pedidos nota notas nf nfs unidade unidades quantidade qtd caixa caixas display displays volume ticket medio media devolucao devolucoes devolveu devolveram margem cmv lucro rentabilidade positivacao positivados positivou positivaram ' +
+  'meta metas falta faltam projecao ritmo bater bateu bateram batemos fechar fecha fechamos fechamento chegar perto longe parado parados parada paradas risco inativo inativos sumiu sumiram perdido perdidos nunca levou levaram leva levam ' +
+  'novo novos nova novas recuperado recuperados voltou voltaram reativado reativados quando faz tempo maior compar comparar comparado comparando compare comparacao versus vs x contra relacao frente cresceu cresceram crescimento caiu cairam queda subiu aumentou diminuiu piorou melhorou variacao evolucao historico tendencia mensal diario ' +
+  'tabela preco precos custa custo desconto descontos bonificacao bonificacoes amostra amostras pma radar degustacao degustacoes atrasado atrasados atraso entrega entregas estoca ruptura envio envios aberto abertos transportadora ' +
+  'dobro empresa geral b2b comercial time equipe carteira gente pessoal vez vezes porcento percentual participacao share quanto quantia oi ola bom boa tarde noite obrigado ajuda ajudar perguntar pergunta pode posso consegue sabe dias mesmo ' +
+  'fez fizeram fizemos deu deram anda andando indo vai vamos vou estamos estou temos tenho ficou ficaram detalhe detalhes resumo numero numeros dados nao sim mas ha faz abaixo acima dentro fora trimestre semestre previsao mix oportunidade brasil rede redes positivei positivamos tudo algum alguma alguns qualquer quais concentracao concentrado dependencia dependente degustacoes bonificacoes devolucoes atrasadas ruptura grafico porque obrigada valeu').split(' '));
+
+function slQPad(n){ return String(n).padStart(2, '0'); }
+function slQAdd(d, n){ const x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() + n); return x.toLocaleDateString('sv'); }
+function slQAno(){ return slHoje().slice(0, 4); }
+function slQMesP(i){ const a = slQAno(), de = a + '-' + slQPad(i + 1) + '-01'; let ate = new Date(+a, i + 1, 0).toLocaleDateString('sv'); const parcial = ate > slHoje(); if(parcial) ate = slHoje();
+  return {tipo: 'mes', mes: MESES_ORD[i], de, ate, rot: 'em ' + MESES_ORD[i].toLowerCase(), chave: a + '-' + slQPad(i + 1), i, parcial, futuro: de > slHoje()}; }
+function slQPers(de, ate, rot){ return {tipo: 'pers', de, ate, rot, chave: de.slice(0, 7) === ate.slice(0, 7) ? de.slice(0, 7) : null}; }
+function slQAnoP(){ return Object.assign(slQPers(slQAno() + '-01-01', slHoje(), 'em ' + slQAno()), {ano: 1}); }
+function slQDataTxt(d){ return d.slice(8, 10) + '/' + d.slice(5, 7); }
+/* a sala tem o seu proprio periodo (Mes atual/Ontem/Personalizado): e o padrao quando a pergunta nao diz quando */
+function slQPadrao(){ const P = slPeriodo(); if(P.tipo === 'mes') return slQMesP(MESES_ORD.indexOf(P.mes)); return Object.assign({}, P); }
+function slQAnterior(P){
+  if(P.ano) return null;
+  if(P.tipo === 'mes'){ if(P.i <= 0) return null;
+    if(P.parcial){ const dia = +P.ate.slice(8, 10), de = slQAno() + '-' + slQPad(P.i) + '-01', fim = new Date(+slQAno(), P.i, 0).toLocaleDateString('sv'); let ate = slQAno() + '-' + slQPad(P.i) + '-' + slQPad(dia); if(ate > fim) ate = fim;
+      return slQPers(de, ate, 'de 1 a ' + dia + ' de ' + MESES_ORD[P.i - 1].toLowerCase()); }
+    return slQMesP(P.i - 1); }
+  const n = slDias(P.de, P.ate) + 1, ate = slQAdd(P.de, -1), de = slQAdd(ate, -(n - 1));
+  if(de.slice(0, 4) !== slQAno()) return null;
+  return slQPers(de, ate, n === 1 ? 'em ' + slQDataTxt(de) : 'nos ' + n + ' dias anteriores (' + slQDataTxt(de) + ' a ' + slQDataTxt(ate) + ')');
+}
+/* mes corrente pela data (para comparar pedaco com pedaco) */
+function slQPorData(P){ return P.tipo === 'mes' && P.parcial ? slQPers(P.de, P.ate, 'de 1 a ' + (+P.ate.slice(8, 10)) + ' de ' + P.mes.toLowerCase()) : P; }
+
+/* ---------- indices (cache por usuario + base) ---------- */
+function slQIdx(){
+  const chave = SESSION.user + '|' + ROWS.length; if(SL.qIdx && SL.qIdx.chave === chave) return SL.qIdx;
+  const ano = slQAno(), cli = {}, vTodos = new Set(), skus = {};
+  ROWS.forEach(r => { if(r.v) vTodos.add(r.v); if(!r.venda) return;
+    if(r.cn && slVisRow(r) && r.d && r.d.slice(0, 4) === ano){ const o = cli[r.cn] || (cli[r.cn] = {cn: r.cn, nome: slCliNome(r), fat: 0, v: {}}); o.fat += r.fat || 0; o.v[r.v] = (o.v[r.v] || 0) + (r.fat || 0); }
+    if(r.sk && !skus[r.sk]) skus[r.sk] = slFam(r); });
+  const C = Object.values(cli).map(o => Object.assign(o, {n: slNorm(o.nome), dono: Object.keys(o.v).sort((a, b) => o.v[b] - o.v[a])[0]})).sort((a, b) => b.fat - a.fat);
+  const vis = new Set(slVendsVisiveis()), V = [...vTodos].filter(v => !/^(INATIVO|Outras entradas|Em Aberto|COTA|Dobro|MKT Dobro|A definir)$/i.test(v)).map(v => { const n = slNorm(v.replace(/^RCA - /, '')); return {v, n, p: n.split(' ')[0], vis: vis.has(v) || slTodos()}; });
+  const P = Object.keys(skus).map(sk => ({sk, fam: skus[sk], n: slNorm(((typeof prodName === 'function' && prodName(sk)) || sk).replace(/^Dobro /i, ''))}));
+  const sab = new Set(); P.forEach(p => p.n.split(/[^a-z0-9]+/).forEach(w => { if(w.length >= 4 && !SLQ_STOP.has(w) && !/^\d/.test(w)) sab.add(w); }));
+  SLQ_FAM.forEach(([a]) => a.split(' ').forEach(w => sab.delete(w))); ['dobro', 'sabor', 'pote', 'stick', 'sache', 'display', 'cafeina'].forEach(w => sab.delete(w));
+  const fora = []; if(!slTodos()){ const vistos = new Set(C.map(c => c.cn)), ja = new Set(); ROWS.forEach(r => { if(r.venda && r.cn && !vistos.has(r.cn) && !ja.has(r.cn)){ ja.add(r.cn); fora.push(slNorm(slCliNome(r))); } }); }
+  return SL.qIdx = {chave, C, V, P, sab, fora};
+}
+
+/* ---------- 1. ENTENDER: quando, quem, o que ---------- */
+function slQEntender(q){
+  const orig = String(q || ''), n0 = ' ' + slNorm(orig).replace(/[º°ª]/g, 'o').replace(/[?!.;,:()"']/g, ' ').replace(/\s+/g, ' ') + ' ';
+  let s = n0; const E = {q: orig, n: n0, pers: [], vend: [], vendFora: [], ambV: [], mo: [], ca: [], uf: [], reg: [], fam: [], famPos: [], sk: [], cli: [], mkt: [], top: 0, desc: 0, eu: 0};
+  const tira = (re, fn) => { s = s.replace(re, function(){ const r = fn.apply(null, arguments); return r === false ? arguments[0] : ' '; }); };
+  const num = x => x == null ? null : (/^\d+$/.test(x) ? +x : SLQ_NUM[x] || null);
+  const NUMRE = '(\\d+|' + Object.keys(SLQ_NUM).join('|') + ')';
+  const MESRE = '(' + SLQ_MES.map(m => m === 'marco' ? 'marco(?! (?:antonio|marini))' : m).join('|') + ')';
+  const compara = /\bcompar|\bvs\b|\bversus\b|\bx\b|\bcontra\b|em relacao|frente a/.test(n0);
+  /* --- periodos --- */
+  const pos = m => n0.indexOf(m.trim());
+  tira(/\b(\d{1,2})\/(\d{1,2})(?:\/\d{2,4})?\s+(?:a|ate|e)\s+(\d{1,2})\/(\d{1,2})(?:\/\d{2,4})?\b/g, (m, d1, m1, d2, m2) => { const a = slQAno(), de = a + '-' + slQPad(m1) + '-' + slQPad(d1), ate = a + '-' + slQPad(m2) + '-' + slQPad(d2);
+    E.pers.push({P: slQPers(de, ate, 'de ' + slQDataTxt(de) + ' a ' + slQDataTxt(ate)), p: pos(m)}); });
+  tira(/\b(\d{1,2})\/(\d{1,2})(?:\/\d{2,4})?\b/g, (m, d1, m1) => { const de = slQAno() + '-' + slQPad(m1) + '-' + slQPad(d1); E.pers.push({P: slQPers(de, de, 'em ' + slQDataTxt(de)), p: pos(m)}); });
+  if(!compara) tira(new RegExp('\\b(?:de|entre) ' + MESRE + ' (?:a|ate|e) ' + MESRE + '\\b', 'g'), (m, a1, a2) => { const i = SLQ_MES.indexOf(a1), j = SLQ_MES.indexOf(a2); const A = slQMesP(Math.min(i, j)), B = slQMesP(Math.max(i, j));
+    E.pers.push({P: slQPers(A.de, B.ate, 'de ' + MESES_ORD[Math.min(i, j)].toLowerCase() + ' a ' + MESES_ORD[Math.max(i, j)].toLowerCase()), p: pos(m)}); });
+  tira(new RegExp('\\bultim[oa]s? ' + NUMRE + ' (dias|semanas|meses)\\b', 'g'), (m, x, u) => { const k = num(x) || 30, d = u === 'dias' ? k : u === 'semanas' ? k * 7 : k * 30; const de = slQAdd(slHoje(), -(d - 1));
+    E.pers.push({P: slQPers(de < slQAno() + '-01-01' ? slQAno() + '-01-01' : de, slHoje(), 'nos últimos ' + k + ' ' + u), p: pos(m)}); });
+  tira(/\bultim[oa]s (dias|semana|mes)\b/g, (m, u) => { const d = u === 'dias' ? 7 : u === 'semana' ? 7 : 30; E.pers.push({P: slQPers(slQAdd(slHoje(), -(d - 1)), slHoje(), 'nos últimos ' + d + ' dias'), p: pos(m)}); });
+  tira(/\b(primeiro|1o|1|segundo|2o|2|terceiro|3o|3|quarto|4o|4) trimestre\b/g, (m, t) => { const k = {primeiro: 0, '1o': 0, '1': 0, segundo: 1, '2o': 1, '2': 1, terceiro: 2, '3o': 2, '3': 2, quarto: 3, '4o': 3, '4': 3}[t];
+    const A = slQMesP(k * 3), B = slQMesP(k * 3 + 2); E.pers.push({P: slQPers(A.de, B.ate, 'no ' + (k + 1) + 'º trimestre'), p: pos(m)}); });
+  tira(/\b(este|esse|neste|nesse|deste|desse) trimestre\b|\btrimestre (atual|passado)\b/g, (m, a, b) => { const k = Math.floor(new Date().getMonth() / 3) - (b === 'passado' ? 1 : 0); if(k < 0) return;
+    const A = slQMesP(k * 3), B = slQMesP(k * 3 + 2); E.pers.push({P: slQPers(A.de, B.ate, 'no ' + (k + 1) + 'º trimestre'), p: pos(m)}); });
+  tira(/\b(primeiro|1o|1|segundo|2o|2) semestre\b/g, (m, t) => { const k = /^(primeiro|1o|1)$/.test(t) ? 0 : 1; const A = slQMesP(k * 6), B = slQMesP(k * 6 + 5); E.pers.push({P: slQPers(A.de, B.ate, 'no ' + (k + 1) + 'º semestre'), p: pos(m)}); });
+  tira(/\b(semana passada|ultima semana|semana anterior)\b/g, m => { const d = new Date(slHoje() + 'T12:00:00'), w = (d.getDay() + 6) % 7, seg = slQAdd(slHoje(), -w - 7); E.pers.push({P: slQPers(seg, slQAdd(seg, 6), 'na semana passada'), p: pos(m)}); });
+  tira(/\b(esta|essa|nesta|nessa|na|da|desta|dessa) semana\b/g, m => { const W = slSemana(); E.pers.push({P: slQPers(W.de, W.ate, 'nesta semana'), p: pos(m)}); });
+  tira(/\b(mes passado|ultimo mes|mes anterior)\b/g, m => { const i = new Date().getMonth() - 1; if(i >= 0) E.pers.push({P: slQMesP(i), p: pos(m)}); });
+  tira(/\b(este|esse|neste|nesse|deste|desse|no|do) mes\b|\bmes (atual|corrente)\b/g, m => { E.pers.push({P: slQMesP(new Date().getMonth()), p: pos(m)}); });
+  tira(/\b(este|esse|neste|nesse|deste|desse|no|do) ano\b|\bano (todo|inteiro)\b|\bem 2026\b|\b2026\b|\bacumulado\b|\bate agora\b|\bytd\b|\bate hoje\b/g, m => { E.pers.push({P: slQAnoP(), p: pos(m)}); });
+  tira(/\bhoje\b/g, m => { E.pers.push({P: slQPers(slHoje(), slHoje(), 'hoje'), p: pos(m)}); });
+  tira(/\bontem\b/g, m => { let u = ''; ROWS.forEach(r => { if(r.venda && r.d && r.d < slHoje() && r.d > u) u = r.d; }); if(u) E.pers.push({P: slQPers(u, u, u === slOntemCal() ? 'ontem' : 'no último dia com nota (' + slQDataTxt(u) + ')'), p: pos(m)}); });
+  tira(new RegExp('\\b' + MESRE + '\\b', 'g'), (m, a) => { E.pers.push({P: slQMesP(SLQ_MES.indexOf(a)), p: pos(m)}); });
+  tira(new RegExp('\\b(em|de|no|e|a|ate|x|vs|com|contra) (' + SLQ_MESAB.join('|') + ')\\b(?! (maiores|melhores|primeiros|clientes|produtos|vendedores|dias|lojas))', 'g'), (m, p1, a) => { E.pers.push({P: slQMesP(SLQ_MESAB.indexOf(a)), p: pos(m)}); });
+  E.pers.sort((a, b) => a.p - b.p);
+  /* --- quantos (top N, N dias) --- */
+  tira(new RegExp('\\bha (mais de )?' + NUMRE + ' dias\\b|\\b' + NUMRE + ' dias (sem|parad)', 'g'), (m, a, x, y) => { E.dias = num(x || y); return false; });
+  tira(new RegExp('\\btop ?' + NUMRE + '\\b'), (m, x) => { E.top = num(x); });
+  tira(new RegExp('\\b' + NUMRE + ' (maiores|melhores|primeiros|piores|menores|principais)\\b'), (m, x) => { E.top = num(x); return false; });
+  tira(new RegExp('\\b(?:os|as) ' + NUMRE + ' (clientes|produtos|vendedores|lojas|skus|itens)\\b'), (m, x) => { E.top = num(x); return false; });
+  /* --- marketplace (antes de "mercado" e dos nomes de cliente) --- */
+  const ehMktCtx = /\bmarketplaces?\b|\bmkt\b|\b3p\b|\bcanal digital\b/.test(n0);
+  SLQ_MKT.forEach(([a, c]) => { if((c === 'az' || c === 'ce') && !ehMktCtx) return; tira(new RegExp('\\b' + a + '\\b', 'g'), () => { if(!E.mkt.includes(c)) E.mkt.push(c); }); });
+  if(/\bmarketplaces?\b|\bmkt\b/.test(s)){ E.mktTodos = 1; tira(/\bmarketplaces?\b|\bmkt\b/g, () => {}); }
+  /* --- UF, regiao, canal, Modelo --- */
+  SLQ_UF_NOME.forEach(([a, u]) => tira(new RegExp('\\b' + a + '\\b', 'g'), () => { if(!E.uf.includes(u)) E.uf.push(u); }));
+  SLQ_REG.forEach(([a, g]) => tira(new RegExp('\\b(regiao |no |na |do |da )?' + a.replace('-', '[- ]') + '\\b', 'g'), () => { if(!E.reg.includes(g)) E.reg.push(g); }));
+  const ufOrig = new Set((orig.match(/\b[A-Z]{2}\b/g) || []).filter(x => SLQ_UFS.includes(x)).map(x => x.toLowerCase()));
+  tira(/\b([a-z]{2})\b/g, (m, u) => { if(ufOrig.has(u) || (SLQ_UF_MIN.has(u) && /\b(em|no|na|de|do|da|e) $/.test(s.slice(0, s.indexOf(' ' + u + ' ') + 1)))){ const U = u.toUpperCase(); if(!E.uf.includes(U)) E.uf.push(U); return; } return false; });
+  SLQ_CANAL.forEach(([a, c]) => tira(new RegExp('\\b(canal |segmento )?' + a + '\\b', 'g'), () => { if(!E.ca.includes(c)) E.ca.push(c); }));
+  SLQ_MOD.forEach(([a, m]) => tira(new RegExp('\\b(a |o |da |do |na |no )?' + a + '\\b', 'g'), () => { if(!E.mo.includes(m)) E.mo.push(m); }));
+  /* --- familias (guarda a posicao: "compram A mas nao B") --- */
+  SLQ_FAM.forEach(([a, f]) => tira(new RegExp('\\b' + a + '\\b', 'g'), m => { E.famPos.push({f, p: n0.indexOf(' ' + a + ' ')}); f.forEach(x => { if(!E.fam.includes(x)) E.fam.push(x); }); }));
+  /* --- eu / minha carteira --- */
+  if(/\b(eu|meu|minha|meus|minhas|mim|comigo)\b/.test(s)){ E.eu = 1; }
+  /* --- vendedores: nome completo primeiro, depois o primeiro nome --- */
+  const I = slQIdx();
+  I.V.slice().sort((a, b) => b.n.length - a.n.length).forEach(x => { if(x.n.indexOf(' ') < 0) return; tira(new RegExp('\\b' + x.n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'g'), () => { (x.vis ? E.vend : E.vendFora).push(x.v); }); });
+  const prim = {}; I.V.forEach(x => { (prim[x.p] = prim[x.p] || []).push(x); });
+  Object.keys(prim).forEach(p => { if(p.length < 3 || SLQ_STOP.has(p)) return; tira(new RegExp('\\b' + p + '\\b', 'g'), () => { const L = prim[p], vis = L.filter(x => x.vis);
+    if(!vis.length){ L.forEach(x => E.vendFora.push(x.v)); return; }
+    if(vis.length === 1) E.vend.push(vis[0].v); else E.ambV.push(vis.map(x => x.v)); }); });
+  if(E.eu && !E.vend.length && slVendsVisiveis().includes(SESSION.user)) E.vend.push(SESSION.user);
+  if(SL.qForceV){ E.vend = [SL.qForceV]; E.ambV = []; SL.qForceV = null; }
+  /* --- o que sobrou: CNPJ, cliente/rede, sabor --- */
+  const dig = orig.replace(/[^\d]/g, ''); if(dig.length >= 8){ E.cli = I.C.filter(c => String(c.cn).replace(/\D/g, '').startsWith(dig)).map(c => c.cn); s = s.replace(/[\d./-]{8,}/g, ' '); }
+  const resto = s.split(' ').filter(w => w && !SLQ_STOP.has(w) && !/^\d+$/.test(w));
+  const sabs = resto.filter(w => I.sab.has(w) && !I.C.some(c => c.n.split(' ').includes(w)));
+  if(sabs.length){ E.sk = I.P.filter(p => (!E.fam.length || E.fam.includes(p.fam)) && sabs.every(w => p.n.includes(w))).map(p => p.sk); E.sabor = sabs; }
+  const frase = resto.filter(w => !sabs.includes(w)).join(' ').trim();
+  if(!E.cli.length && frase.length >= 3){
+    let L = I.C.filter(c => c.n.includes(frase));
+    if(!L.length){ const ws = frase.split(' ').filter(w => w.length >= 3); if(ws.length) L = I.C.filter(c => ws.every(w => c.n.includes(w))); }
+    if(L.length && L.length <= 40){ E.cli = L.map(c => c.cn); E.cliFrase = frase; } else E.naoEntendi = frase;
+  }
+  E.r = s; return E;
+}
+
+/* ---------- 2. o filtro das linhas ---------- */
+function slQFiltro(E, sem){
+  sem = sem || {};
+  const V = E.vend.length ? new Set(E.vend) : null, C = E.cli.length && !sem.cli ? new Set(E.cli) : null, F = E.fam.length && !sem.fam ? new Set(E.fam) : null, S = E.sk.length ? new Set(E.sk) : null;
+  return r => slVisRow(r) && (!V || V.has(r.v)) && (!E.mo.length || E.mo.includes(r.mo)) && (!E.ca.length || E.ca.includes(r.ca)) && (!E.uf.length || E.uf.includes(r.uf)) && (!E.reg.length || E.reg.includes(r.reg)) &&
+    (!C || C.has(r.cn)) && (!F || F.has(slFam(r))) && (!S || S.has(r.sk));
+}
+function slQQuem(E, curto){
+  const p = [];
+  if(E.vend.length) p.push(E.vend.map(v => v === SESSION.user ? 'você' : slPrimeiro(v.replace(/^RCA - /, ''))).join(' e '));
+  if(E.mo.length) p.push(E.mo.map(m => ({'RCA': 'a Regional 1', 'Regionais 2 + Distr/Aliment': 'a Regional 2', 'Key Account': 'o Key Account', 'Time interno': 'o Time interno'}[m] || m)).join(' e '));
+  if(E.cli.length) p.push(E.cli.length === 1 ? slEsc(slQIdx().C.find(c => c.cn === E.cli[0]).nome) : E.cli.length + ' lojas com "' + slEsc(E.cliFrase || '') + '" no nome');
+  if(curto) return p.join(', ');
+  const f = [];
+  if(E.sk.length) f.push(E.sk.length === 1 ? slEsc((typeof prodName === 'function' && prodName(E.sk[0])) || E.sk[0]) : E.fam.join(' / ') + ' sabor ' + (E.sabor || []).join(' '));
+  else if(E.fam.length) f.push(E.fam.join(', '));
+  if(E.ca.length) f.push('canal ' + E.ca.join(', ')); if(E.uf.length) f.push(E.uf.join(', ')); if(E.reg.length) f.push(E.reg.join(', '));
+  return {quem: p.join(', '), oque: f.join(' · ')};
+}
+function slQEnt(E, P, extra){
+  const c = [];
+  if(E.pers.length >= 2) E.pers.forEach(x => c.push('📅 ' + slEsc(x.P.rot.replace(/^(em|nos|no|na|de|nesta) /, ''))));
+  else if(P) c.push('📅 ' + slEsc(P.rot.replace(/^(em|nos|no|na|de|nesta) /, '')));
+  E.vend.forEach(v => c.push('👤 ' + slEsc(v.replace(/^RCA - /, ''))));
+  E.mo.forEach(m => c.push('🏢 ' + slEsc(m)));
+  if(E.cli.length) c.push('🏪 ' + (E.cli.length === 1 ? slEsc(slQIdx().C.find(x => x.cn === E.cli[0]).nome) : E.cli.length + ' lojas "' + slEsc(E.cliFrase || '') + '"'));
+  if(E.sk.length) c.push('🧃 ' + (E.sk.length === 1 ? slEsc((typeof prodName === 'function' && prodName(E.sk[0])) || E.sk[0]) : E.sk.length + ' SKUs ' + slEsc((E.sabor || []).join(' '))));
+  else E.fam.forEach(f => c.push('🧃 ' + slEsc(f)));
+  E.ca.forEach(x => c.push('🛒 ' + slEsc(x))); E.uf.forEach(x => c.push('📍 ' + x)); E.reg.forEach(x => c.push('🗺️ ' + slEsc(x)));
+  E.mkt.forEach(x => c.push('🛍️ ' + ({ml: 'Mercado Livre', tt: 'TikTok Shop', az: 'Amazon', sp: 'Shopee', ce: 'Centauro'}[x])));
+  (extra || []).forEach(x => c.push(x));
+  if(E.naoEntendi) c.push('❔ ignorei "' + slEsc(E.naoEntendi) + '"');
+  return '<div class="sl-q-ent">Entendi: ' + c.map(x => '<span>' + x + '</span>').join('') + '</div>';
+}
+
+/* ---------- 3. contas ---------- */
+const SLQ_DIM = {
+  cliente: {k: r => r.cn, rot: k => { const c = slQIdx().C.find(x => x.cn === k); return c ? c.nome : k; }, lk: (k, t) => slLk(k, t), nome: 'Cliente'},
+  vendedor: {k: r => r.v, rot: k => String(k).replace(/^RCA - /, ''), lk: k => slLkV(k), nome: 'Vendedor'},
+  produto: {k: r => r.sk, rot: k => ((typeof prodName === 'function' && prodName(k)) || k).replace(/^Dobro /i, ''), nome: 'Produto'},
+  familia: {k: r => slFam(r), rot: k => k, nome: 'Família'},
+  uf: {k: r => r.uf, rot: k => k, nome: 'UF'},
+  canal: {k: r => r.ca, rot: k => k, nome: 'Canal'},
+  regiao: {k: r => r.reg, rot: k => k, nome: 'Região'},
+  modelo: {k: r => r.mo, rot: k => k, nome: 'Modelo'},
+  mes: {k: r => r.m, rot: k => k, nome: 'Mês'},
+  dia: {k: r => r.d, rot: k => slQDataTxt(k), nome: 'Dia'}};
+function slQGrupo(dim, f, P){
+  const D = SLQ_DIM[dim], G = {};
+  ROWS.forEach(r => { if(!(r.venda || r.tipo === 0) || !slNoPer(r, P) || !f(r)) return; const k = D.k(r); if(k == null || k === '') return;
+    const o = G[k] || (G[k] = {k, fat: 0, q: 0, ped: new Set(), cli: new Set(), dev: 0, mcF: 0, mcB: 0});
+    o.fat += r.fat || 0;
+    if(r.venda){ o.q += r.q || 0; if(r.nf) o.ped.add(r.nf); if(r.cn) o.cli.add(r.cn); o.mcF += r.fat || 0; o.mcB += (r.fat || 0) - (r.cmv || 0) - (r.imp || 0) - (r.fr || 0) - (r.com || 0); }
+    else o.dev += -(r.fat || 0); });
+  return G;
+}
+const SLQ_MET = {
+  fat: {nome: 'Faturamento', v: o => o.fat, f: slR}, ped: {nome: 'Pedidos', v: o => o.ped.size, f: slN}, cli: {nome: 'Clientes', v: o => o.cli.size, f: slN},
+  tk: {nome: 'Ticket médio', v: o => o.ped.size ? o.fat / o.ped.size : 0, f: slR}, q: {nome: 'Unidades', v: o => o.q, f: slN}, dev: {nome: 'Devolução', v: o => o.dev, f: slR},
+  mc: {nome: 'Margem contrib.', v: o => o.mcF ? o.mcB / o.mcF : 0, f: slP}, pm: {nome: 'Preço médio', v: o => o.q ? o.fat / o.q : 0, f: x => slR2(x)}};
+function slQTot(f, P){ const G = slQGrupo('modelo', f, P), o = {fat: 0, q: 0, ped: new Set(), cli: new Set(), dev: 0, mcF: 0, mcB: 0};
+  Object.values(G).forEach(g => { o.fat += g.fat; o.q += g.q; o.dev += g.dev; o.mcF += g.mcF; o.mcB += g.mcB; g.ped.forEach(x => o.ped.add(x)); g.cli.forEach(x => o.cli.add(x)); }); return o; }
+function slQTabela(cols, linhas){ return '<table class="sl-tab"><tr>' + cols.map((c, i) => '<th' + (i ? ' class="n"' : '') + '>' + c + '</th>').join('') + '</tr>' + linhas.map(l => '<tr>' + l.map((x, i) => '<td' + (i ? ' class="n"' : '') + '>' + x + '</td>').join('') + '</tr>').join('') + '</table>'; }
+function slQGraf(tit, L, fmt){ SL.qGraf = {tit, L: L.slice(0, 15), fmt}; }
+
+/* ---------- 4. qual executivo responde ---------- */
+function slQExe(E, ass){
+  if(ass && SL_EXE[ass]) return ass; if(ass === 'geovanna') return 'geovanna';
+  const mo = E.mo[0] || (E.vend.length ? (ROWS.find(r => r.v === E.vend[0]) || {}).mo : null);
+  return (mo && SL_EXE_MOD[mo]) || (E.mkt.length || E.mktTodos ? 'igor' : 'enzo');
+}
+
+/* ---------- 5. responder ---------- */
+function slQResponder(q){
+  const E = slQEntender(q), n = E.n, perfil = slPerfil(), adm = perfil === 'admin';
+  const P1 = E.pers[0] ? E.pers[0].P : null, P = P1 || (E.cli.length ? slQAnoP() : slQPadrao()), f = slQFiltro(E);
+  const tem = re => re.test(n);
+  const ranking = tem(/\btop\b|\bmaior(es)?\b|\bmelhor(es)?\b|\branking\b|\bprincipais\b|quem mais|que mais|\bmais (vend|compr|fatur)|\blider|\bcampe|\bpior(es)?\b|\bmenor(es)?\b|quem menos|que menos|menos (vend|compr)|\bcada\b|\bpor (cliente|vendedor|produto|familia|categoria|estado|uf|canal|regiao|modelo|area|sabor)|\bquais (os |as )?(clientes|vendedores|produtos|familias|estados|canais|lojas)\b|\bqual (o |a )?(cliente|vendedor|produto|familia|estado|canal|loja|sabor)\b|\bquem (vendeu|comprou|faturou)\b/);
+  const asc = tem(/\bpior(es)?\b|\bmenor(es)?\b|quem menos|que menos|menos (vend|compr)/);
+  const cai = tem(/\bcaiu\b|\bcairam\b|\bqueda\b|\bcaindo\b|\bpiorou\b|\bdiminu|\bperdeu\b|\bperdemos\b|\brecuo\b/), sobe = tem(/\bcresceu\b|\bcresceram\b|\bsubiu\b|\baument|\bmelhorou\b|\bcrescimento\b|\bganhou\b|\bcrescendo\b/);
+  const compara = tem(/\bcompar|\bvs\b|\bversus\b|\bx\b|\bcontra\b|em relacao|frente a|\bvariacao\b/) || E.pers.length >= 2 || cai || sobe;
+  let dim = tem(/\bvendedor(es|a|as)?\b|\brepresentantes?\b|quem (mais |menos )?(vend|fatur)|\bequipe\b/) ? 'vendedor' : tem(/\bprodutos?\b|\bskus?\b|\bitens\b|\bitem\b|\bsabor(es)?\b/) ? 'produto' :
+    tem(/\bfamilias?\b|\bcategorias?\b|\blinhas?\b/) ? 'familia' : tem(/\bestados\b|\bufs?\b|\bpor estado\b|\bqual estado\b/) ? 'uf' : tem(/\bcanais\b|\bsegmentos\b|\bpor canal\b|\bqual canal\b/) ? 'canal' :
+    tem(/\bregioes\b|\bpor regiao\b|\bqual regiao\b/) ? 'regiao' : tem(/\bmodelos\b|\bareas\b|\bpor modelo\b|\bregionais\b(?! [12])/) ? 'modelo' : tem(/\bclientes?\b|\blojas?\b|quem (mais |menos )?compr|\bcompradores\b|\bredes\b/) ? 'cliente' : null;
+  let met = tem(/\bmargem\b|\bcmv\b|\blucro\b|\brentabil/) ? 'mc' : tem(/\bticket\b/) ? 'tk' : tem(/preco medio|\ba quanto (vend|sai)/) ? 'pm' : tem(/\bunidades\b|\bquantidade\b|\bqtd\b|\bcaixas\b|\bdisplays?\b|\bvolume\b/) ? 'q' :
+    tem(/\bdevoluc|\bdevolv/) ? 'dev' : tem(/quant[oa]s (clientes|lojas)|\bpositiva|numero de clientes|\bquantos compraram\b/) ? 'cli' : tem(/quant[oa]s (pedidos|notas)|\bnumero de pedidos\b|\bpedidos\b(?! (atrasad|em aberto|parad))|\bnotas\b/) && !tem(/\bmaior(es)? (pedido|nota)/) ? 'ped' : 'fat';
+  const out = {k: null, html: '', P, ext: []};
+  const R = (k, html, ext) => ({k: slQExe(E, k), html: slQEnt(E, out.P, ext) + html});
+
+  /* 0. ambiguidade de nome e quem esta fora da visao */
+  if(E.ambV.length && !E.vend.length){ SL.qAmb = {q, alts: E.ambV[0]};
+    return {k: 'enzo', html: 'Tem mais de uma pessoa com esse nome. Qual delas?', extra: '<div class="ops">' + E.ambV[0].map((v, i) => '<button class="sl-pil" data-sl="qamb:' + i + '">' + slEsc(v.replace(/^RCA - /, '')) + '</button>').join('') + '</div>'}; }
+  if(E.vendFora.length && !E.vend.length) return {k: 'enzo', html: 'Os números de <b>' + slEsc(E.vendFora.map(v => v.replace(/^RCA - /, '')).join(', ')) + '</b> ficam com o supervisor ' + (E.vendFora.length > 1 ? 'deles' : 'dele') + '. Aqui eu respondo sobre o que o seu perfil vê no Portal.'};
+  if(E.naoEntendi && !E.cli.length && slQIdx().fora.some(nm => nm.includes(E.naoEntendi))) return {k: 'enzo', html: 'O cliente "' + slEsc(E.naoEntendi) + '" não está na carteira que o seu perfil vê. Os números dele ficam com o vendedor e o supervisor da conta.'};
+  if(E.pers.some(x => x.P.futuro)) return {k: 'pedro', html: 'Esse mês ainda não chegou. O Portal tem as vendas de janeiro até hoje (' + slQDataTxt(slHoje()) + ').'};
+
+  /* 1. ajuda e cumprimento */
+  if(tem(/\bajuda\b|o que (eu )?(posso|da pra|consigo) perguntar|\bexemplos?\b|como (funciona|usar|pergunto)/) || /^\s*(oi|ola|bom dia|boa tarde|boa noite|e ai)\s*$/.test(n)) return slQAjuda();
+
+  /* 2. assuntos com dono proprio */
+  if(tem(/\bconcentra|\bdependen/)) return adm ? R('naira', slRespConc().join('')) : {k: 'naira', html: 'A concentração de clientes fica com a diretoria.'};
+  if(met === 'mc' && !adm) return {k: 'naira', html: 'Margem e custos ficam só com a diretoria. Posso te dizer faturamento, pedidos, clientes, unidades e devoluções.'};
+  if(tem(/\bpma\b|\bradar\b|abaixo do preco|preco minimo|\bviolac|\bsellers?\b|\banuncios?\b/)) return slQPma(E, R);
+  if(tem(/\bdegust/)) return slQDeg(E, P, R, dim);
+  if(tem(/\batrasad|\bentreg|\bestoca\b|\bruptura|falta de (produto|estoque)|\benvios?\b|\btransportadora|\brastrei|em aberto|\bseparac|\bexpedi/)) return slQLog(E, R);
+  if(tem(/\bdesconto|abaixo da tabela/)) return R(null, slRespDesconto(f, P, perfil !== 'vend').join(''));
+  if(tem(/\bmeta\b|\bmetas\b|falta (pra|para)|quanto falta|\bprojec|\britmo\b|\bbater\b|\bbateu\b|\bbateram\b|vai fechar|vamos fechar|fechar o mes|fecha o mes|\bfechamos\b/)) return slQMeta(E, P1, R, tem);
+  if(tem(/\bem risco\b|\brisco\b/)){ out.P = null; } if(tem(/\bem risco\b|\brisco\b/)) return R(null, slRespRisco(v => (!E.vend.length || E.vend.includes(v)) && (!E.mo.length || slVendsDoModelo(E.mo[0]).has(v))).join(''));
+  const temNeg = tem(/\bnunca\b|\bnao (compra|compram|comprou|compraram|leva|levam|levou|levaram|tem|tem)\b|\bainda nao\b|\bmas nao\b|\bsem (comprar )?(o |a )?$/) ;
+  if(E.fam.length && (temNeg || tem(/\bsem\b/)) && !E.dias){ out.P = null; return slQMix(E, R); }
+  if(tem(/\bparad|sem compr|\bnao compra(m)? (ha|desde)|\binativ|\bsumi|\bperdid|deixou de compr|deixaram de compr/) || (E.dias && tem(/\bsem\b|\bnao\b/))){ out.P = null; return slQParados(E, R); }
+  if(tem(/\bnovos? clientes?\b|\bclientes? novos?\b|primeira compra|primeiro pedido|\bestrearam\b|\bestreou\b|\bpositivou pela primeira/)) return slQNovos(E, P, f, R, 0);
+  if(tem(/\brecuper|voltou a compr|voltaram a compr|\breativ/)) return slQNovos(E, P, f, R, 1);
+  if(tem(/\bultim[oa]s? (pedido|compra|nota|venda)|quando (foi|comprou|compraram|fez)|faz quanto tempo|ha quanto tempo/)){ out.P = null; return slQUltimo(E, f, R); }
+  if(tem(/\bmaior(es)? (pedido|nota|venda|compra)s?\b|\bpedidos? (grande|maior)/)) return slQMaiorPed(E, P, f, R);
+  if(tem(/\btabela\b|quanto custa|\bpreco (de|da|do)\b|\bprecos\b/) && !tem(/preco medio/)) return slQTabelaPreco(E, P, f, R);
+  if(tem(/\bbonific/)) return slQBonif(E, P, f, R, 'bonif');
+  if(tem(/\bamostras?\b/)) return slQBonif(E, P, f, R, 'amostra');
+  if(E.mkt.length || (E.mktTodos && !E.vend.length && !E.cli.length)) return slQMkt(E, R, compara, tem);
+  if(tem(/\bpor mes\b|mes a mes|\bmensal\b|\bcada mes\b|\bevoluc|\bhistorico\b|\btendencia\b|\bmes por mes\b/)) return slQSerie(E, f, met, R, 'mes', P1);
+  if(tem(/\bpor dia\b|dia a dia|\bdiario\b|\bcada dia\b/)) return slQSerie(E, f, met, R, 'dia', P);
+  if(E.cli.length && !dim && tem(/\bo que\b|quais produtos|que produtos|\bcompra o que\b|\bmix\b|\bleva\b|\blevam\b/)) dim = tem(/\bfamilia|\bcategoria|\blinha/) ? 'familia' : 'produto';
+  if(E.cli.length && tem(/\bde quem\b|quem atende|\bvendedor (do|da|de)\b|\bcarteira de quem\b/)) return slQDono(E, R);
+  if(compara) return slQComparar(E, P, f, met, (ranking || cai || sobe) ? dim : null, cai, sobe, R);
+  if(dim && ranking) return slQRank(E, P, f, met, dim, asc, R, tem);
+  /* so um nome (cliente/vendedor/produto) sem pergunta: o resumo de sempre */
+  const soNome = !tem(/\bquant|\bqual\b|\bquais\b|\bfatur|\bvend|\bcompr|\bpedido|\bnota|\bunidade|\bticket|\bdevol|\bmargem|\bcomo (esta|foi|anda|vai)\b/);
+  if(soNome && E.cli.length === 1 && !E.fam.length) return {resumo: {k: 'c', id: E.cli[0], rot: slQIdx().C.find(c => c.cn === E.cli[0]).nome}};
+  if(soNome && E.vend.length === 1 && !E.fam.length && !E.cli.length) return {resumo: {k: 'v', id: E.vend[0], rot: E.vend[0]}};
+  if(soNome && !E.pers.length && !E.vend.length && !E.cli.length && !E.fam.length && !E.mo.length && !E.ca.length && !E.uf.length && !E.reg.length) return {velho: 1};
+  return slQGeral(E, P, f, met, R);
+}
+
+/* ---------- respostas ---------- */
+function slQGeral(E, P, f, met, R){
+  const o = slQTot(f, P), Q = slQQuem(E), quem = Q.quem || (slTodos() ? 'A Dobro' : slVendsVisiveis().length > 1 ? 'Sua equipe' : 'Você');
+  const verbo = E.cli.length ? 'comprou' : (Q.quem ? 'vendeu' : (slTodos() ? 'faturou' : 'vendeu'));
+  if(met === 'mc'){ return R('naira', (Q.quem || Q.oque ? slEsc(quem) + (Q.oque ? ' (' + Q.oque + ')' : '') + ': ' : '') + 'margem de contribuição de <b>' + slP(o.mcF ? o.mcB / o.mcF : null) + '</b> ' + slEsc(P.rot) + ' sobre ' + slR(o.mcF) + ' em notas (' + slR(o.mcB) + ').'); }
+  if(!o.fat && !o.ped.size && !o.dev){ let u = ''; ROWS.forEach(r => { if(r.venda && r.d && r.d < P.de && f(r) && r.d > u) u = r.d; });
+    return R(null, 'Não achei venda ' + slEsc(P.rot) + (Q.quem || Q.oque ? ' para ' + slEsc([Q.quem, Q.oque].filter(Boolean).join(', ')) : '') + ' nas linhas que você vê.' + (u ? ' A última foi em <b>' + slQDataTxt(u) + '</b> (' + MESES_ORD[+u.slice(5, 7) - 1].toLowerCase() + ').' : '')); }
+  let t = '<b>' + quem.charAt(0).toUpperCase() + quem.slice(1) + '</b> ' + verbo + (Q.oque ? ' de <b>' + Q.oque + '</b>' : '') + ' <b>' + slR(o.fat) + '</b> ' + slEsc(P.rot) + ', em ' + slPl(o.ped.size, 'pedido') + (E.cli.length === 1 ? '' : ' para ' + slPl(o.cli.size, 'cliente')) + '.';
+  if(o.ped.size) t += ' Ticket médio de ' + slR(o.fat / o.ped.size) + '.';
+  if(E.fam.length || E.sk.length || met === 'q' || met === 'pm') t += ' ' + slN(o.q) + ' unidades' + (o.q ? ' (preço médio ' + slR2(o.fat / o.q) + ')' : '') + '.';
+  if(o.dev > 0) t += ' Já descontadas ' + slR(o.dev) + ' de devolução.';
+  /* participacao no total que a pessoa ve */
+  if(E.fam.length || E.ca.length || E.uf.length || E.reg.length || E.sk.length){ const t2 = slQTot(slQFiltro({vend: E.vend, mo: E.mo, cli: E.cli, fam: [], sk: [], ca: [], uf: [], reg: []}), P); if(t2.fat > 0 && o.fat / t2.fat >= 0.005) t += ' É <b>' + slP(o.fat / t2.fat) + '</b> do total ' + (Q.quem ? 'de ' + slEsc(Q.quem) : '') + ' no período.'; }
+  if(met === 'ped') t = '<b>' + slN(o.ped.size) + ' pedidos</b> ' + slEsc(P.rot) + (Q.quem || Q.oque ? ' (' + slEsc([Q.quem, Q.oque].filter(Boolean).join(', ')) + ')' : '') + ', somando ' + slR(o.fat) + '.';
+  if(met === 'cli') t = '<b>' + slPl(o.cli.size, 'cliente') + '</b> ' + (o.cli.size === 1 ? 'comprou' : 'compraram') + (Q.oque ? ' ' + Q.oque : '') + ' ' + slEsc(P.rot) + (Q.quem ? ' (' + slEsc(Q.quem) + ')' : '') + ', em ' + slPl(o.ped.size, 'pedido') + ' e ' + slR(o.fat) + '.';
+  if(met === 'dev') t = 'Devoluções ' + slEsc(P.rot) + (Q.quem || Q.oque ? ' (' + slEsc([Q.quem, Q.oque].filter(Boolean).join(', ')) + ')' : '') + ': <b>' + slR(o.dev) + '</b>' + (o.fat + o.dev > 0 ? ', ' + slP(o.dev / (o.fat + o.dev)) + ' das notas' : '') + '.';
+  if(met === 'tk') t = 'Ticket médio ' + slEsc(P.rot) + (Q.quem || Q.oque ? ' (' + slEsc([Q.quem, Q.oque].filter(Boolean).join(', ')) + ')' : '') + ': <b>' + slR(o.ped.size ? o.fat / o.ped.size : 0) + '</b> em ' + slPl(o.ped.size, 'pedido') + '.';
+  /* mes a mes junto, quando o periodo e o ano */
+  let tab = '';
+  if(P.ano || (P.tipo === 'pers' && slDias(P.de, P.ate) > 45)){ const G = slQGrupo('mes', f, P), L = MESES_ORD.filter(m => G[m]).map(m => [m, SLQ_MET[met].v(G[m])]); slQGraf(SLQ_MET[met].nome + ' por mês', L, met); }
+  else if(!E.cli.length){ const G = slQGrupo(E.vend.length === 1 ? 'cliente' : 'vendedor', f, P), L = Object.values(G).sort((a, b) => b.fat - a.fat).slice(0, 8);
+    if(L.length > 1){ const D = SLQ_DIM[E.vend.length === 1 ? 'cliente' : 'vendedor']; tab = '<div class="sl-q-sub">Quem mais pesou:</div>' + slQTabela([D.nome, 'Faturamento', 'Pedidos'], L.map(x => [D.lk ? D.lk(x.k, D.rot(x.k)) : slEsc(D.rot(x.k)), slR(x.fat), slN(x.ped.size)]));
+      slQGraf('Faturamento por ' + D.nome.toLowerCase(), L.map(x => [D.rot(x.k), x.fat]), 'fat'); } }
+  return R(null, t + tab);
+}
+function slQRank(E, P, f, met, dim, asc, R, tem){
+  if(dim === 'cliente' && E.cli.length === 1) dim = 'produto';
+  const D = SLQ_DIM[dim], M = SLQ_MET[met === 'mc' ? 'mc' : met], G = slQGrupo(dim, f, P);
+  let L = Object.values(G).filter(o => met === 'dev' ? o.dev > 0 : (o.fat || o.ped.size));
+  L.sort((a, b) => asc ? M.v(a) - M.v(b) : M.v(b) - M.v(a));
+  const N = E.top || 10, tot = L.reduce((a, o) => a + o.fat, 0);
+  if(!L.length) return R(null, 'Não achei venda ' + slEsc(P.rot) + ' com esse recorte nas linhas que você vê.');
+  const x0 = L[0], Q = slQQuem(E);
+  let t = (asc ? 'Quem menos ' : 'Quem mais ') + ({fat: 'faturou', ped: 'fez pedidos', cli: 'positivou clientes', tk: 'teve ticket médio', q: 'vendeu unidades', dev: 'devolveu', mc: 'deu margem', pm: 'teve preço médio'}[met]) +
+    ' ' + slEsc(P.rot) + (Q.quem || Q.oque ? ' (' + slEsc([Q.quem, Q.oque].filter(Boolean).join(', ')) + ')' : '') + ': <b>' + slEsc(D.rot(x0.k)) + '</b>, com ' + M.f(M.v(x0)) + (met === 'fat' && tot ? ' (' + slP(x0.fat / tot) + ' do total)' : '') + '.';
+  if(L.length > 1) t += ' São ' + slN(L.length) + ' ' + ({cliente: 'clientes', vendedor: 'vendedores', produto: 'produtos', familia: 'famílias', uf: 'estados', canal: 'canais', regiao: 'regiões', modelo: 'Modelos'}[dim]) + ' no recorte.';
+  const cols = [D.nome, M.nome].concat(met === 'fat' ? ['%', 'Pedidos'] : met === 'q' ? ['Faturamento'] : ['Faturamento']);
+  const linhas = L.slice(0, N).map((o, i) => [(i + 1) + '. ' + (D.lk ? D.lk(o.k, D.rot(o.k)) : slEsc(D.rot(o.k)))].concat([M.f(M.v(o))], met === 'fat' ? [slP(tot ? o.fat / tot : 0), slN(o.ped.size)] : [slR(o.fat)]));
+  slQGraf(M.nome + ' por ' + D.nome.toLowerCase(), L.slice(0, N).map(o => [D.rot(o.k), M.v(o)]), met === 'mc' ? 'mc' : met);
+  return R(met === 'mc' ? 'naira' : null, t + slQTabela(cols, linhas) + (L.length > N ? '<div class="sl-q-sub">Mostrando ' + N + ' de ' + slN(L.length) + '. Peça "top 30" para ver mais.</div>' : ''));
+}
+function slQComparar(E, P, f, met, dim, cai, sobe, R){
+  let A, B;
+  if(E.pers.length >= 2){ A = E.pers[0].P; B = E.pers[1].P; if(A.de > B.de){ const t = A; A = B; B = t; } }
+  else { B = slQPorData(P); A = slQAnterior(P); }
+  if(!A) return R(null, 'Não tenho período anterior para comparar: o Portal só tem ' + slQAno() + '. Diga dois meses, por exemplo "outubro vs novembro".');
+  if(B.tipo === 'mes' && B.parcial && E.pers.length >= 2){ B = slQPorData(B); const dia = +B.ate.slice(8, 10); if(A.tipo === 'mes'){ const fim = A.ate.slice(0, 8) + slQPad(Math.min(dia, +A.ate.slice(8, 10))); A = slQPers(A.de, fim, 'de 1 a ' + dia + ' de ' + A.mes.toLowerCase()); } }
+  const M = SLQ_MET[met], Q = slQQuem(E);
+  if(dim || cai || sobe){ dim = dim || 'produto'; const D = SLQ_DIM[dim], GA = slQGrupo(dim, f, A), GB = slQGrupo(dim, f, B), ks = new Set(Object.keys(GA).concat(Object.keys(GB)));
+    const Z = {fat: 0, q: 0, ped: new Set(), cli: new Set(), dev: 0, mcF: 0, mcB: 0};
+    const L = [...ks].map(k => { const a = M.v(GA[k] || Z), b = M.v(GB[k] || Z); return {k, a, b, d: b - a, p: a ? b / a - 1 : null}; }).filter(x => x.a || x.b);
+    L.sort((x, y) => cai ? x.d - y.d : sobe ? y.d - x.d : Math.abs(y.d) - Math.abs(x.d));
+    const N = E.top || 10, x0 = L[0]; if(!x0) return R(null, 'Sem venda nos dois períodos com esse recorte.');
+    const t = (cai ? 'O que mais caiu' : sobe ? 'O que mais cresceu' : 'As maiores variações') + ' ' + slEsc(B.rot) + ' contra ' + slEsc(A.rot) + (Q.quem || Q.oque ? ' (' + slEsc([Q.quem, Q.oque].filter(Boolean).join(', ')) + ')' : '') + ': <b>' + slEsc(D.rot(x0.k)) + '</b>, de ' + M.f(x0.a) + ' para ' + M.f(x0.b) + (x0.p != null ? ' (' + (x0.p >= 0 ? '+' : '') + slP(x0.p) + ')' : ' (não tinha antes)') + '.';
+    slQGraf('Variação de ' + M.nome.toLowerCase(), L.slice(0, N).map(x => [D.rot(x.k), x.d]), met);
+    return R(null, t + slQTabela([D.nome, slEsc(A.rot.replace(/^(em|nos|de) /, '')), slEsc(B.rot.replace(/^(em|nos|de) /, '')), 'Diferença', '%'], L.slice(0, N).map(x => [D.lk ? D.lk(x.k, D.rot(x.k)) : slEsc(D.rot(x.k)), M.f(x.a), M.f(x.b), (x.d >= 0 ? '+' : '') + M.f(x.d), x.p == null ? 'novo' : (x.p >= 0 ? '+' : '') + slP(x.p)])), [], [A, B]); }
+  const a = slQTot(f, A), b = slQTot(f, B), va = M.v(a), vb = M.v(b), p = va ? vb / va - 1 : null;
+  const t = (Q.quem ? '<b>' + slEsc(Q.quem.charAt(0).toUpperCase() + Q.quem.slice(1)) + '</b>' + (Q.oque ? ' em ' + Q.oque : '') : (Q.oque ? '<b>' + Q.oque + '</b>' : '<b>' + (slTodos() ? 'A Dobro' : slVendsVisiveis().length > 1 ? 'Sua equipe' : 'Você') + '</b>')) + ': ' + M.nome.toLowerCase() + ' de <b>' + M.f(vb) + '</b> ' + slEsc(B.rot) + ' contra ' + M.f(va) + ' ' + slEsc(A.rot) +
+    (p == null ? '.' : ': <b>' + (p >= 0 ? '+' : '') + slP(p) + '</b>' + (p >= 0 ? ' 📈' : ' 📉') + '.');
+  slQGraf(M.nome, [[A.rot.replace(/^(em|nos|de) /, ''), va], [B.rot.replace(/^(em|nos|de) /, ''), vb]], met);
+  return R(null, t + slQTabela(['', slEsc(A.rot.replace(/^(em|nos|de) /, '')), slEsc(B.rot.replace(/^(em|nos|de) /, '')), 'Variação'], [['Faturamento', slR(a.fat), slR(b.fat), a.fat ? slP(b.fat / a.fat - 1) : '—'], ['Pedidos', slN(a.ped.size), slN(b.ped.size), a.ped.size ? slP(b.ped.size / a.ped.size - 1) : '—'],
+    ['Clientes', slN(a.cli.size), slN(b.cli.size), a.cli.size ? slP(b.cli.size / a.cli.size - 1) : '—'], ['Ticket médio', slR(a.ped.size ? a.fat / a.ped.size : 0), slR(b.ped.size ? b.fat / b.ped.size : 0), ''], ['Unidades', slN(a.q), slN(b.q), a.q ? slP(b.q / a.q - 1) : '—']]));
+}
+function slQSerie(E, f, met, R, tipo, P){
+  const M = SLQ_MET[met], Q = slQQuem(E);
+  if(tipo === 'mes'){ const PA = P && !P.ano && P.tipo === 'pers' ? P : slQAnoP(); const G = slQGrupo('mes', f, PA), L = MESES_ORD.filter(m => G[m]).map(m => [m, M.v(G[m]), G[m]]);
+    if(!L.length) return R(null, 'Sem venda com esse recorte em ' + slQAno() + '.');
+    const best = L.slice().sort((a, b) => b[1] - a[1])[0], ult = L[L.length - 1], pen = L[L.length - 2];
+    slQGraf(M.nome + ' por mês', L.map(x => [x[0], x[1]]), met);
+    return Object.assign(R(null, M.nome + ' mês a mês' + (Q.quem || Q.oque ? ' (' + slEsc([Q.quem, Q.oque].filter(Boolean).join(', ')) + ')' : '') + ': o melhor mês foi <b>' + best[0].toLowerCase() + '</b>, com ' + M.f(best[1]) + '.' + (pen ? ' ' + ult[0] + (ult[0] === MESES_ORD[new Date().getMonth()] ? ' (até hoje)' : '') + ': ' + M.f(ult[1]) + ' contra ' + M.f(pen[1]) + ' em ' + pen[0].toLowerCase() + '.' : '') +
+      slQTabela(['Mês', M.nome, 'Pedidos', 'Clientes'], L.map(x => [x[0], M.f(x[1]), slN(x[2].ped.size), slN(x[2].cli.size)]))), {grafAuto: 1}); }
+  const G = slQGrupo('dia', f, P), ks = Object.keys(G).sort(); if(!ks.length) return R(null, 'Sem venda ' + slEsc(P.rot) + ' com esse recorte.');
+  slQGraf(M.nome + ' por dia', ks.map(k => [slQDataTxt(k), M.v(G[k])]), met);
+  const best = ks.slice().sort((a, b) => M.v(G[b]) - M.v(G[a]))[0];
+  return Object.assign(R(null, M.nome + ' dia a dia ' + slEsc(P.rot) + ': o melhor dia foi <b>' + slQDataTxt(best) + '</b>, com ' + M.f(M.v(G[best])) + '. Média de ' + M.f(ks.reduce((a, k) => a + M.v(G[k]), 0) / ks.length) + ' por dia com venda.' +
+    slQTabela(['Dia', M.nome, 'Pedidos'], ks.map(k => [slQDataTxt(k), M.f(M.v(G[k])), slN(G[k].ped.size)]))), {grafAuto: 1});
+}
+function slQMeta(E, P1, R, tem){
+  const ch = slHoje().slice(0, 7), mesI = P1 && P1.tipo === 'mes' ? P1.i : new Date().getMonth(), atual = mesI === new Date().getMonth(), ym = slQAno() + '-' + slQPad(mesI + 1), mes = MESES_ORD[mesI];
+  const linha = (rot, real, meta, rit) => [rot, slR(real), slR(meta), slP(meta ? real / meta : null)].concat(atual ? [rit ? slR(rit.proj) : '—', rit ? (rit.falta > 0 ? slR(rit.porDia) : 'batida ✓') : '—'] : []);
+  const cols = ['Quem', 'Realizado', 'Meta', '%'].concat(atual ? ['Projeção', 'Falta por dia útil'] : []);
+  /* quem bateu / ranking da meta */
+  if(tem(/quem (bateu|bateram|ja bateu|esta mais perto|mais perto|vai bater)|ranking da meta|\bmais perto\b|\bmais longe\b|quem esta (atras|longe)/) || (!E.vend.length && !E.mo.length && slVendsVisiveis().length > 1 && tem(/\bvendedores\b|\bequipe\b|\btime\b/))){
+    const vs = slVendsVisiveis().filter(v => (!E.mo.length || slVendsDoModelo(E.mo[0]).has(v)));
+    const L = vs.map(v => { const meta = slMetaVend(v, ym); if(!meta) return null; const real = slAgg(r => r.v === v, {tipo: 'mes', mes}).fat; return {v, meta, real, pct: real / meta, rit: atual ? slRitmo(r => r.v === v, meta) : null}; }).filter(Boolean).sort((a, b) => b.pct - a.pct);
+    if(!L.length) return R('enzo', 'Não achei meta cadastrada para ' + mes.toLowerCase() + '.');
+    const bat = L.filter(x => x.pct >= 1);
+    slQGraf('% da meta em ' + mes.toLowerCase(), L.slice(0, 15).map(x => [x.v.replace(/^RCA - /, ''), x.pct]), 'mc');
+    return R('enzo', (bat.length ? '<b>' + slPl(bat.length, 'pessoa bateu', 'pessoas bateram') + '</b> a meta de ' + mes.toLowerCase() + ': ' + bat.map(x => slEsc(slPrimeiro(x.v.replace(/^RCA - /, '')))).join(', ') + '.' : 'Ninguém bateu a meta de ' + mes.toLowerCase() + (atual ? ' ainda' : '') + '.') + ' Quem está mais perto: <b>' + slEsc(slPrimeiro(L[0].v.replace(/^RCA - /, ''))) + '</b> (' + slP(L[0].pct) + ').' +
+      slQTabela(cols, L.map(x => linha(slLkV(x.v), x.real, x.meta, x.rit)))); }
+  if(E.mkt.length || E.mktTodos){ const mk = atual ? slProjMkt() : null; if(!mk) return R('igor', atual ? 'Os números dos marketplaces ainda estão carregando. Pergunte de novo em alguns segundos.' : 'A meta de marketplace por mês passado está na aba Marketplace › Geral.');
+    return R('igor', 'Marketplaces em ' + mes.toLowerCase() + ': <b>' + slR(mk.real) + '</b> de ' + slR(mk.meta) + ' (' + slP(mk.pct) + '). No ritmo de hoje fecham em <b>' + slR(mk.proj) + '</b> (' + slP(mk.proj / mk.meta) + ')' + (mk.falta > 0 ? '; faltam ' + slR(mk.porDia) + ' por dia.' : ', meta batida.')); }
+  if(E.vend.length){ const L = E.vend.map(v => { const meta = slMetaVend(v, ym), real = slAgg(r => r.v === v, {tipo: 'mes', mes}).fat; return {v, meta, real, rit: atual && meta ? slRitmo(r => r.v === v, meta) : null}; });
+    const x = L[0]; if(!x.meta) return R(null, 'Não achei meta de ' + mes.toLowerCase() + ' para ' + slEsc(x.v === SESSION.user ? 'você' : slPrimeiro(x.v.replace(/^RCA - /, ''))) + '.');
+    const quem = x.v === SESSION.user ? 'Você' : slEsc(slPrimeiro(x.v.replace(/^RCA - /, '')));
+    const t = '<b>' + quem + '</b> ' + (atual ? 'está' : 'ficou') + ' em <b>' + slP(x.real / x.meta) + ' da meta</b> de ' + mes.toLowerCase() + ' (' + slR(x.real) + ' de ' + slR(x.meta) + ').' +
+      (x.rit ? (x.rit.falta > 0 ? ' Faltam <b>' + slR(x.rit.falta) + '</b>: ' + slR(x.rit.porDia) + ' por dia útil nos ' + x.rit.restam + ' dias que restam. No ritmo atual fecha em ' + slR(x.rit.proj) + ' (' + slP(x.rit.proj / x.meta) + ').' : ' Meta batida! 🎉') : '');
+    return R(null, t + (L.length > 1 ? slQTabela(cols, L.map(y => linha(slLkV(y.v), y.real, y.meta || 0, y.rit))) : '')); }
+  if(E.mo.length){ const mo = E.mo[0], meta = slMetaMod(mo, ym), real = slAgg(r => r.mo === mo, {tipo: 'mes', mes}).fat, rit = atual && meta ? slRitmo(r => r.mo === mo, meta) : null;
+    if(!meta) return R(null, 'Não achei meta de ' + mes.toLowerCase() + ' para esse Modelo.');
+    return R(null, slEsc(slQQuem(E, 1).charAt(0).toUpperCase() + slQQuem(E, 1).slice(1)) + ' ' + (atual ? 'está' : 'ficou') + ' em <b>' + slP(real / meta) + ' da meta</b> (' + slR(real) + ' de ' + slR(meta) + ').' +
+      (rit ? (rit.falta > 0 ? ' Faltam ' + slR(rit.falta) + ': <b>' + slR(rit.porDia) + ' por dia útil</b>. No ritmo atual fecha em ' + slR(rit.proj) + ' (' + slP(rit.proj / meta) + ').' : ' Meta batida!') : '')); }
+  if(slPerfil() === 'vend' && slVendsVisiveis().length === 1 && slMetaVend(SESSION.user, ym)){ E.vend = [SESSION.user]; return slQMeta(E, P1, R, tem); }
+  if(!atual){ const meta = slMetaTotal(ym), real = slAgg(() => true, {tipo: 'mes', mes}).fat; return R('pedro', 'Em ' + mes.toLowerCase() + ' o B2B fez ' + slR(real) + (meta ? ' de ' + slR(meta) + ' (<b>' + slP(real / meta) + ' da meta</b>).' : '.')); }
+  return R('pedro', slRespProj().join(''));
+}
+function slQCarteira(E){ const f = slQFiltro(E, {fam: 1}), ano = slQAno(), S = new Set(); ROWS.forEach(r => { if(r.venda && r.cn && r.d && r.d.slice(0, 4) === ano && f(r)) S.add(r.cn); }); return S; }
+function slQParados(E, R){
+  const I = slQIdx(); let cns = slQCarteira(E); if(E.vend.length){ const dono = new Set(I.C.filter(c => E.vend.includes(c.dono)).map(c => c.cn)); cns = new Set([...cns].filter(cn => dono.has(cn))); }
+  const dias = E.dias || 60, L = slParados(cns, dias);
+  if(!L.length) return R(null, 'Ninguém ' + (E.vend.length || E.mo.length || E.uf.length || E.ca.length ? 'nesse recorte ' : '') + 'está há mais de ' + dias + ' dias sem comprar. 👏', ['⏱️ mais de ' + dias + ' dias']);
+  const soma = L.reduce((a, x) => a + x.media, 0);
+  slQGraf('Compra média por mês dos parados', L.slice(0, 12).map(x => [x.nome, x.media]), 'fat');
+  return R(null, '<b>' + slPl(L.length, 'cliente') + '</b> ' + (L.length > 1 ? 'compravam e estão' : 'comprava e está') + ' há mais de ' + dias + ' dias sem pedido. Juntos, compravam uns <b>' + slR(soma) + ' por mês</b>.' +
+    slQTabela(['Cliente', 'Vendedor', 'Último pedido', 'Dias', 'Média/mês'], L.slice(0, E.top || 15).map(x => { const c = I.C.find(y => y.cn === x.cn); return [slLk(x.cn, x.nome), slEsc(slPrimeiro(String((c && c.dono) || '').replace(/^RCA - /, ''))), slQDataTxt(x.ult), x.dias, slR(x.media)]; })) +
+    (L.length > (E.top || 15) ? '<div class="sl-q-sub">Mostrando ' + (E.top || 15) + ' de ' + L.length + '.</div>' : ''), ['⏱️ mais de ' + dias + ' dias']);
+}
+function slQMix(E, R){
+  const neg = (E.n.search(/\bnunca\b|\bnao\b|\bainda nao\b|\bsem\b/));
+  let A = E.famPos.filter(x => x.p >= 0 && x.p < neg).flatMap(x => x.f), B = E.famPos.filter(x => x.p > neg).flatMap(x => x.f);
+  if(!B.length){ B = A; A = []; }
+  const fBase = slQFiltro(E, {fam: 1}), ano = slQAno(), por = {}, fat = {};
+  ROWS.forEach(r => { if(!r.venda || !r.cn || !r.d || r.d.slice(0, 4) !== ano || !fBase(r)) return; (por[r.cn] = por[r.cn] || new Set()).add(slFam(r)); fat[r.cn] = (fat[r.cn] || 0) + (r.fat || 0); });
+  const L = Object.keys(por).filter(cn => (!A.length || A.some(x => por[cn].has(x))) && !B.some(x => por[cn].has(x))).sort((a, b) => fat[b] - fat[a]);
+  const I = slQIdx(), base = Object.keys(por).filter(cn => !A.length || A.some(x => por[cn].has(x))).length;
+  if(!L.length) return R(null, 'Todos os clientes ' + (A.length ? 'que compram ' + A.join('/') + ' ' : '') + 'já levaram ' + B.join('/') + ' em ' + ano + '. 👏');
+  slQGraf('Quanto compram no ano (sem ' + B.join('/') + ')', L.slice(0, 12).map(cn => [(I.C.find(c => c.cn === cn) || {}).nome || cn, fat[cn]]), 'fat');
+  return R(null, '<b>' + slPl(L.length, 'cliente') + '</b> de ' + slN(base) + (A.length ? ' que compram <b>' + A.join(', ') + '</b>' : ' da carteira') + ' nunca levaram <b>' + B.join(', ') + '</b> em ' + ano + '. Eles compram ' + slR(L.reduce((a, cn) => a + fat[cn], 0)) + ' por ano de outras linhas: é aí que está a oportunidade.' +
+    slQTabela(['Cliente', 'Vendedor', 'Comprou no ano'], L.slice(0, E.top || 15).map(cn => { const c = I.C.find(y => y.cn === cn) || {}; return [slLk(cn, c.nome || cn), slEsc(slPrimeiro(String(c.dono || '').replace(/^RCA - /, ''))), slR(fat[cn])]; })) +
+    (L.length > (E.top || 15) ? '<div class="sl-q-sub">Mostrando ' + (E.top || 15) + ' de ' + L.length + '.</div>' : ''), ['🌱 sem ' + B.join('/')]);
+}
+function slQNovos(E, P, f, R, recup){
+  const prim = {}, ult = {}, I = slQIdx(), L = [], fb = slQFiltro(E, {});
+  const linhas = ROWS.filter(r => r.venda && r.cn && r.d && fb(r)).sort((a, b) => a.d < b.d ? -1 : 1);
+  const visto = {};
+  linhas.forEach(r => { const antes = visto[r.cn];
+    if(r.d >= P.de && r.d <= P.ate){ if(!recup && !antes && !prim[r.cn]) prim[r.cn] = {cn: r.cn, d: r.d, v: r.v, fat: 0};
+      if(recup && antes && slDias(antes, r.d) >= 90 && !prim[r.cn]) prim[r.cn] = {cn: r.cn, d: r.d, v: r.v, fat: 0, ant: antes}; }
+    if(prim[r.cn] && r.d >= P.de && r.d <= P.ate) prim[r.cn].fat += r.fat || 0;
+    visto[r.cn] = r.d; });
+  const X = Object.values(prim).sort((a, b) => b.fat - a.fat);
+  const nome = recup ? 'recuperados (voltaram depois de 90+ dias sem comprar)' : 'novos (primeira compra do ano)';
+  if(!X.length) return R(null, 'Nenhum cliente ' + nome + ' ' + slEsc(P.rot) + ' nesse recorte.');
+  slQGraf('Clientes ' + (recup ? 'recuperados' : 'novos'), X.slice(0, 12).map(x => [(I.C.find(c => c.cn === x.cn) || {}).nome || x.cn, x.fat]), 'fat');
+  return R(null, '<b>' + slPl(X.length, 'cliente') + '</b> ' + nome + ' ' + slEsc(P.rot) + ', somando <b>' + slR(X.reduce((a, x) => a + x.fat, 0)) + '</b>.' +
+    slQTabela(['Cliente', 'Vendedor', recup ? 'Voltou em' : '1ª compra'].concat(recup ? ['Parado desde'] : []).concat(['No período']), X.slice(0, E.top || 15).map(x => [slLk(x.cn, (I.C.find(c => c.cn === x.cn) || {}).nome || x.cn), slEsc(slPrimeiro(String(x.v).replace(/^RCA - /, ''))), slQDataTxt(x.d)].concat(recup ? [slQDataTxt(x.ant)] : []).concat([slR(x.fat)]))));
+}
+function slQUltimo(E, f, R){
+  const fb = slQFiltro(E, {}); let u = null;
+  const notas = {}; ROWS.forEach(r => { if(!r.venda || !r.d || !fb(r)) return; const k = r.nf || (r.cn + r.d); const o = notas[k] || (notas[k] = {d: r.d, cn: r.cn, v: r.v, fat: 0, nf: r.nf, it: {}}); o.fat += r.fat || 0; const fm = slFam(r); o.it[fm] = (o.it[fm] || 0) + (r.q || 0); });
+  const L = Object.values(notas).sort((a, b) => a.d < b.d ? 1 : -1); u = L[0];
+  if(!u) return R(null, 'Não achei pedido em ' + slQAno() + ' com esse recorte.');
+  const I = slQIdx(), c = I.C.find(x => x.cn === u.cn) || {}, dias = slDias(u.d, slHoje());
+  const quem = E.cli.length ? '<b>' + slEsc(c.nome || u.cn) + '</b>' : slQQuem(E, 1) ? '<b>' + slEsc(slQQuem(E, 1)) + '</b>' : 'O último pedido';
+  return R(null, (E.cli.length || slQQuem(E, 1) ? 'Último pedido de ' + quem : quem) + ': <b>' + slQDataTxt(u.d) + '</b> (' + (dias === 0 ? 'hoje' : dias === 1 ? 'ontem' : 'há ' + dias + ' dias') + '), ' + slR(u.fat) + (u.nf ? ', nota ' + u.nf : '') + (E.cli.length ? ', com ' + slEsc(slPrimeiro(String(u.v).replace(/^RCA - /, ''))) : ', para ' + slLk(u.cn, c.nome || u.cn)) + '. ' +
+    'Levou: ' + Object.keys(u.it).map(k => slEsc(k) + ' (' + slN(u.it[k]) + ' un)').join(', ') + '.' +
+    (L.length > 1 ? '<div class="sl-q-sub">Antes:</div>' + slQTabela(['Data', 'Cliente', 'Valor'], L.slice(1, 6).map(x => [slQDataTxt(x.d), slLk(x.cn, (I.C.find(y => y.cn === x.cn) || {}).nome || x.cn), slR(x.fat)])) : ''));
+}
+function slQMaiorPed(E, P, f, R){
+  const N = {}; ROWS.forEach(r => { if(!r.venda || !slNoPer(r, P) || !f(r)) return; const k = r.nf || (r.cn + r.d); const o = N[k] || (N[k] = {d: r.d, cn: r.cn, v: r.v, nf: r.nf, fat: 0}); o.fat += r.fat || 0; });
+  const L = Object.values(N).sort((a, b) => b.fat - a.fat); if(!L.length) return R(null, 'Sem pedido ' + slEsc(P.rot) + ' nesse recorte.');
+  const I = slQIdx(), nm = cn => (I.C.find(c => c.cn === cn) || {}).nome || cn;
+  slQGraf('Maiores pedidos', L.slice(0, 10).map(x => [nm(x.cn), x.fat]), 'fat');
+  return R(null, 'O maior pedido ' + slEsc(P.rot) + ' foi de <b>' + slEsc(nm(L[0].cn)) + '</b>: <b>' + slR(L[0].fat) + '</b> em ' + slQDataTxt(L[0].d) + ' (' + slEsc(slPrimeiro(String(L[0].v).replace(/^RCA - /, ''))) + ').' +
+    slQTabela(['Cliente', 'Vendedor', 'Data', 'Nota', 'Valor'], L.slice(0, E.top || 10).map(x => [slLk(x.cn, nm(x.cn)), slEsc(slPrimeiro(String(x.v).replace(/^RCA - /, ''))), slQDataTxt(x.d), x.nf || '—', slR(x.fat)])));
+}
+function slQTabelaPreco(E, P, f, R){
+  const K = (typeof CALC === 'object' && CALC) || {}, TAB = (typeof calcTabelasDoExcel === 'function' ? calcTabelasDoExcel() : {}) || {};
+  let skus = Object.keys(K.skus || {}).filter(s => !K.skus[s].brinde && (E.sk.length ? E.sk.includes(s) : E.fam.length ? E.fam.includes(String(s).indexOf('DBR-SPT-WHY') === 0 ? 'Whey' : K.skus[s].cat) : false));
+  skus = skus.filter(s => (K.precos || {})[s] || ['Especializado', 'Supermercados', 'Distribuidores'].some(t => (TAB[t] || {})[s]));
+  if(!skus.length) return R(null, 'Diga a família ou o produto: por exemplo "tabela do Carbs Gel" ou "preço do Hidra Limão".');
+  const pm = {}; ROWS.forEach(r => { if(r.venda && r.q && slNoPer(r, P) && f(r) && skus.includes(r.sk)){ const o = pm[r.sk] || (pm[r.sk] = {f: 0, q: 0}); o.f += r.fat || 0; o.q += r.q; } });
+  const t = n => +((TAB[n] || {})[s0]) || 0; let s0;
+  const linhas = skus.slice(0, 25).map(s => { s0 = s; return [slEsc(String(K.skus[s].prod || s).replace(/^Dobro /, '')), slR2((K.precos || {})[s]), slR2(t('Especializado')), slR2(t('Supermercados')), slR2(t('Distribuidores')), pm[s] && pm[s].q ? slR2(pm[s].f / pm[s].q) : '—']; });
+  return R('enzo', 'Preços de tabela da calculadora' + (E.ca.length === 1 ? ' (o canal ' + slEsc(E.ca[0]) + ' usa a tabela ' + ({Esportivo: 'Especializado', 'Canal Verde': 'Especializado', 'Body Shop': 'Especializado', 'Varejo Alimentar': 'Supermercado', Farma: 'Supermercado', Distribuidor: 'Distribuidor'}[E.ca[0]] || '—') + ')' : '') + ', e o preço médio que vendemos ' + slEsc(P.rot) + ':' +
+    slQTabela(['Produto', 'Site', 'Especializado', 'Supermercado', 'Distribuidor', 'Vendido (médio)'], linhas) + '<div class="sl-q-sub">Sugerido na prateleira = tabela × 1,85 (Especializado), × 1,70 (Supermercado) ou × 1,30 × 1,85 (Distribuidor). Os detalhes de cada família estão na sala de Treinamento.</div>');
+}
+function slQBonif(E, P, f, R, campo){
+  const fb = slQFiltro(E, {}), G = {}; let cus = 0, q = 0;
+  ROWS.forEach(r => { if(!r[campo] || !slNoPer(r, P) || !fb(r)) return; cus += r.cmv || 0; q += r.q || 0; const k = r.cn || '—'; const o = G[k] || (G[k] = {cn: r.cn, c: 0, q: 0, v: r.v}); o.c += r.cmv || 0; o.q += r.q || 0; });
+  const L = Object.values(G).sort((a, b) => b.c - a.c), I = slQIdx(), nm = cn => (I.C.find(c => c.cn === cn) || {}).nome || slCliNome({cn});
+  const nome = campo === 'bonif' ? 'Bonificações' : 'Amostras';
+  if(!L.length) return R(null, 'Nenhuma ' + (campo === 'bonif' ? 'bonificação' : 'amostra') + ' ' + slEsc(P.rot) + ' nesse recorte.');
+  slQGraf(nome + ' (custo)', L.slice(0, 10).map(x => [nm(x.cn), x.c]), 'fat');
+  return R(slPerfil() === 'admin' ? 'naira' : null, nome + ' ' + slEsc(P.rot) + ': <b>' + slN(q) + ' unidades</b> para ' + slPl(L.length, 'cliente') + ', com custo de produto de <b>' + slR(cus) + '</b>.' +
+    slQTabela(['Cliente', 'Vendedor', 'Unidades', 'Custo'], L.slice(0, E.top || 10).map(x => [x.cn ? slLk(x.cn, nm(x.cn)) : '—', slEsc(slPrimeiro(String(x.v || '').replace(/^RCA - /, ''))), slN(x.q), slR(x.c)])));
+}
+function slQDono(E, R){ const I = slQIdx(), L = E.cli.map(cn => I.C.find(c => c.cn === cn)).filter(Boolean);
+  return R(null, L.slice(0, 10).map(c => slLk(c.cn, c.nome) + ' é da carteira de <b>' + slEsc(String(c.dono || '').replace(/^RCA - /, '')) + '</b> (' + slR(c.fat) + ' em ' + slQAno() + ').').join('<br>')); }
+function slQPma(E, R){
+  if(!SL.radar){ if(!SL.radarErro) slRadarCarregar(); return {k: 'geovanna', html: SL.radarErro ? 'O Radar de PMA não carregou: ' + slEsc(SL.radarErro) + '.' : 'Estou abrindo o Radar de PMA. Pergunte de novo em alguns segundos.'}; }
+  const C = slRadarCalc();
+  if(E.cli.length){ const M = slPmaPorCnpj(), I = slQIdx(), L = E.cli.filter(cn => M[cn]);
+    if(!L.length) return R('geovanna', 'Na última coleta do Radar, ' + (E.cli.length === 1 ? 'esse cliente não tem' : 'essas lojas não têm') + ' anúncio abaixo do PMA (pelo CNPJ do mapa de sellers).');
+    return R('geovanna', L.map(cn => { const o = M[cn], c = I.C.find(x => x.cn === cn) || {}; return '<b>' + slEsc(c.nome || cn) + '</b> (seller ' + slEsc([...o.sellers].join(', ')) + ') tem ' + slPl(o.ads.length, 'anúncio') + ' abaixo do PMA.' +
+      slQTabela(['Produto', 'Canal', 'PMA', 'Preço', 'Abaixo'], o.ads.slice().sort((a, b) => b.gap - a.gap).slice(0, 8).map(x => [slEsc(slRadarNome(x)), slEsc(x.canal || ''), slR2(x.pma), slR2(x.pr), slP(x.gap)])); }).join('')); }
+  const head = C ? 'Na última coleta (' + slQDataTxt(C.dia) + ') olhamos ' + slN(C.mon) + ' anúncios: <b>' + slN(C.nViol) + ' abaixo do PMA</b> (' + slP(C.mon ? C.nViol / C.mon : 0) + ').' : '';
+  if(/\bcliente/.test(E.n) || !/\bseller|\bquem\b|\banuncio/.test(E.n)) return R('geovanna', head + ' ' + slRespPmaCli().join(''));
+  const por = {}; (C ? C.viol : []).forEach(x => { por[x.seller] = (por[x.seller] || 0) + 1; }); const L = Object.keys(por).sort((a, b) => por[b] - por[a]).slice(0, E.top || 10);
+  slQGraf('Anúncios abaixo do PMA por seller', L.map(s => [s, por[s]]), 'q');
+  return R('geovanna', head + slQTabela(['Seller', 'Anúncios abaixo'], L.map(s => [slEsc(s), slN(por[s])])));
+}
+function slQDeg(E, P, R, dim){
+  if(typeof DEGUST !== 'object' || !DEGUST || !DEGUST.meses) return {k: 'geovanna', html: 'A planilha de degustações não está nesta versão do Portal.'};
+  const meses = Object.keys(DEGUST.meses).filter(ym => ym >= P.de.slice(0, 7) && ym <= P.ate.slice(0, 7));
+  const L = []; meses.forEach(ym => (DEGUST.meses[ym] || []).forEach(x => { if(!(slTodos() || VEND_VIS.has(x.vend))) return; if(E.vend.length && !E.vend.includes(x.vend)) return; if(E.ca.length && !E.ca.includes(x.canal)) return; if(E.mo.length && !E.mo.includes(x.mo)) return; L.push(Object.assign({ym}, x)); }));
+  if(!meses.length || !L.length){ const ks = Object.keys(DEGUST.meses).sort(); return R('geovanna', 'Não tenho degustação ' + slEsc(P.rot) + ' nesse recorte. A planilha vai de ' + MESES_ORD[+ks[0].slice(5) - 1].toLowerCase() + ' a ' + MESES_ORD[+ks[ks.length - 1].slice(5) - 1].toLowerCase() + '.'); }
+  const n = L.reduce((a, x) => a + (x.n || 0), 0), v = L.reduce((a, x) => a + (x.valor || 0), 0);
+  const d = dim === 'canal' ? 'canal' : 'vend', G = {}; L.forEach(x => { const k = x[d] || '(sem ' + (d === 'canal' ? 'canal' : 'vendedor') + ')'; const o = G[k] || (G[k] = {n: 0, v: 0}); o.n += x.n || 0; o.v += x.valor || 0; });
+  const ks = Object.keys(G).sort((a, b) => G[b].v - G[a].v);
+  slQGraf('Degustações (R$)', ks.slice(0, 12).map(k => [k.replace(/^RCA - /, ''), G[k].v]), 'fat');
+  return R('geovanna', 'Degustações ' + slEsc(P.rot) + ': <b>' + slPl(n, 'degustação', 'degustações') + '</b>, custo de <b>' + slR(v) + '</b>.' + slQTabela([d === 'canal' ? 'Canal' : 'Vendedor', 'Degustações', 'Custo'], ks.slice(0, 15).map(k => [slEsc(k.replace(/^RCA - /, '')), slN(G[k].n), slR(G[k].v)])));
+}
+function slQLog(E, R){
+  if(typeof PED !== 'object' || !PED.d){ if(typeof pedCarregar === 'function' && !PED.erro) Promise.resolve(pedCarregar(false)).catch(() => {}); return {k: 'luisa', html: PED && PED.erro ? 'O sistema da Estoca não respondeu: ' + slEsc(PED.erro) : 'Estou abrindo os envios da Estoca. Pergunte de novo em alguns segundos.'}; }
+  const dig = new Set(E.cli.map(c => String(c).replace(/\D/g, '')));
+  const B = pedVisiveis().filter(p => (!E.vend.length || E.vend.includes(p.v)) && (!dig.size || dig.has(String(p.cn || '').replace(/\D/g, ''))) && (!E.uf.length || E.uf.includes(p.uf)));
+  const ab = B.filter(p => !p.canc && p.e < 5 && p.s !== 'semRastro'), atr = B.filter(p => p.s === 'atr'), rup = B.filter(p => p.s === 'rup' || (p.rup && !p.canc && p.e < 5));
+  const mostra = /\brupt|falta de/.test(E.n) ? rup : /\batrasad|\batraso/.test(E.n) ? atr : atr.concat(rup.filter(p => !atr.includes(p)));
+  const sit = {atr: 'atrasado', rup: 'sem produto', ok: 'no prazo', ent: 'entregue', entAtr: 'entregue com atraso', canc: 'cancelado', semRastro: 'sem rastreio'};
+  return R('luisa', '<b>' + slN(ab.length) + ' pedidos em aberto</b> (' + slR(ab.reduce((a, p) => a + (p.val || 0), 0)) + '). ' + (atr.length ? '<b>' + atr.length + ' passaram da previsão</b> da transportadora. ' : 'Nenhum passou da previsão. ') + (rup.length ? '<b>' + rup.length + ' parados por falta de produto</b>.' : '') +
+    (mostra.length ? slQTabela(['Pedido', 'Cliente', 'Vendedor', 'Valor', 'Situação'], mostra.slice(0, 12).map(p => [slEsc(p.num), slEsc(String(p.cli || '').slice(0, 40)), slEsc(slPrimeiro(String(p.v || '').replace(/^RCA - /, ''))), slR(p.val), sit[p.s] || p.s])) : '') + '<div class="sl-q-sub">Os mesmos números da aba Envios - Estoca.</div>');
+}
+function slQMkt(E, R, compara, tem){
+  if(!slMkOk()) return {k: 'igor', html: 'Estou abrindo os números dos marketplaces. Pergunte de novo em alguns segundos.'};
+  const CAN = {ml: 'Mercado Livre', tt: 'TikTok Shop', az: 'Amazon 3P', ce: 'Centauro', sp: 'Shopee'}, ks = E.mkt.length ? E.mkt : Object.keys(CAN), compl = slCompleto('mkt');
+  const per = P => ({P, C: mgCalc(P.de, P.ate)});
+  const P = E.pers[0] ? E.pers[0].P : slQPadrao();
+  let A = null, B = per(P);
+  if(compara){ if(E.pers.length >= 2){ const x = E.pers[0].P, y = E.pers[1].P; A = per(x.de < y.de ? x : y); B = per(x.de < y.de ? y : x); } else { const an = slQAnterior(P); if(an){ A = per(an); B = per(slQPorData(P)); } } }
+  const linha = (k, X) => { const c = X.C[k] || {}; return [CAN[k] || k, slR(c.fat || 0), slN(c.ped || 0)].concat(compl ? [c.fat ? slP((c.ads || 0) / c.fat) : '—', slR(c.res || 0)] : []); };
+  const cols = ['Canal', 'Faturamento', 'Pedidos'].concat(compl ? ['Ads/venda', 'Resultado'] : []);
+  const tot = ks.reduce((a, k) => a + ((B.C[k] || {}).fat || 0), 0);
+  let t = (ks.length === 1 ? '<b>' + CAN[ks[0]] + '</b>' : 'Os marketplaces') + ' ' + slEsc(B.P.rot) + ': <b>' + slR(tot) + '</b>' + (ks.length === 1 ? ' em ' + slPl((B.C[ks[0]] || {}).ped || 0, 'pedido') : '') + '.';
+  if(A){ const ta = ks.reduce((a, k) => a + ((A.C[k] || {}).fat || 0), 0); t += ' Contra ' + slR(ta) + ' ' + slEsc(A.P.rot) + (ta ? ': <b>' + (tot >= ta ? '+' : '') + slP(tot / ta - 1) + '</b>.' : '.'); }
+  if(ks.length > 1){ const top = ks.slice().sort((a, b) => ((B.C[b] || {}).fat || 0) - ((B.C[a] || {}).fat || 0))[0]; t += ' O maior foi o <b>' + CAN[top] + '</b> (' + slP(tot ? (B.C[top] || {}).fat / tot : 0) + ').'; }
+  slQGraf('Faturamento por marketplace', ks.map(k => [CAN[k], (B.C[k] || {}).fat || 0]), 'fat');
+  return R('igor', t + slQTabela(cols, ks.map(k => linha(k, B))) + (A ? '<div class="sl-q-sub">' + slEsc(A.P.rot) + ':</div>' + slQTabela(cols, ks.map(k => linha(k, A))) : '') + '<div class="sl-q-sub">Pelas notas do OMIE, igual à aba Marketplace. Detalhe de cada canal com a Thauane.</div>');
+}
+function slQAjuda(){
+  const G = slQExemplos();
+  return {k: 'pedro', html: 'Pode perguntar do seu jeito, misturando <b>quem</b> (vendedor, Modelo, cliente, família, sabor, canal, UF, marketplace), <b>quando</b> (hoje, ontem, esta semana, mês passado, novembro, últimos 30 dias, 3º trimestre, no ano) e <b>o quê</b>. Alguns exemplos:' +
+    Object.keys(G).map(g => '<div class="sl-q-sub">' + g + '</div><div class="sl-q-chips">' + G[g].map(x => '<button class="sl-chip" data-sl="qex:' + slEsc(x) + '">' + slEsc(x) + '</button>').join('') + '</div>').join('')};
+}
+function slQExemplos(){
+  const adm = slPerfil() === 'admin', vend = slPerfil() === 'vend' && slVendsVisiveis().length === 1;
+  const G = {
+    'Vendas': vend ? ['Quanto eu vendi este mês?', 'Meus top 10 clientes no ano', 'Quanto vendi de Carbs Gel em novembro?', 'Quantos clientes positivei esta semana?', 'Meu ticket médio no ano'] :
+      ['Quanto vendemos ontem?', 'Top 10 clientes de Carbs Gel em SP', 'Quem mais vendeu em novembro?', 'Faturamento por canal no ano', 'Quantos clientes compraram Hidra este mês?', 'Qual estado mais comprou no 3º trimestre?'],
+    'Comparar': ['Comparar outubro com novembro', 'Qual produto mais caiu este mês?', 'Quais clientes mais cresceram?', 'Vendas mês a mês no ano', 'Faturamento por dia este mês'],
+    'Meta': vend ? ['Quanto falta para a minha meta?', 'Vou bater a meta?'] : ['Quanto falta para a meta do Regional 2?', 'Quem já bateu a meta?', 'Projeção do mês', 'Como está a meta dos marketplaces?'],
+    'Carteira': ['Quem está parado há mais de 90 dias?', 'Clientes em risco', 'Clientes que compram Hidra mas nunca compraram BT Gel', 'Clientes novos este mês', 'Clientes recuperados no ano', 'Maiores pedidos do mês'],
+    'Produtos e preço': ['Tabela do Carbs Gel', 'Preço médio do Hidra Eletrólitos este mês', 'Top 10 produtos no ano', 'Desconto contra a tabela este mês'],
+    'Outros': ['Pedidos atrasados', 'Quem abaixo do PMA é nosso cliente?', 'Degustações em outubro', 'Bonificações este mês', 'Quanto vendemos no Mercado Livre em novembro?']};
+  if(adm) G['Diretoria'] = ['Margem por Modelo este mês', 'Concentração de clientes', 'Margem do Carbs Gel no ano', 'Devoluções por cliente no ano'];
+  return G;
+}
+
+/* ---------- 6. ligar na barra: perguntar, sugestoes, perguntas prontas, historico, microfone, grafico ---------- */
+function slQHistChave(){ return 'sala_hist:' + SESSION.user; }
+function slQHist(){ try{ return JSON.parse(localStorage.getItem(slQHistChave()) || '[]'); }catch(e){ return []; } }
+function slQHistAdd(q){ try{ const L = slQHist().filter(x => slNorm(x) !== slNorm(q)); L.unshift(q); localStorage.setItem(slQHistChave(), JSON.stringify(L.slice(0, 10))); }catch(e){} }
+function slQPerguntar(q, forca){
+  q = String(q || '').trim(); slQSugFechar(); if(q.length < 2){ slResp(null); return; }
+  const inp = document.getElementById('slPerg'); if(inp && inp.value !== q) inp.value = q;
+  SL.qGraf = null; slQHistAdd(q);
+  let A; try{ A = slQResponder(forca ? forca : q); }catch(e){ console.error('pergunte:', e); A = {k: 'enzo', html: 'Não consegui responder essa. Tente de outro jeito, por exemplo "quanto a Thais vendeu em novembro".'}; }
+  if(A.velho){ slPergunte(q); return; }
+  if(A.resumo){ slRespIr(A.resumo); return; }
+  const g = SL.qGraf && SL.qGraf.L.length > 1, auto = A.grafAuto && g;
+  const ops = '<div class="ops"><button class="sl-pil ama" data-sl="resp:ouvir">▶ Ouvir</button>' + (g ? '<button class="sl-pil" data-sl="qgraf">📊 ' + (auto ? 'Esconder gráfico' : 'Ver gráfico') + '</button>' : '') + '</div>';
+  slResp(A.k || 'enzo', A.html + '<div class="sl-q-graf" id="slQGraf"></div>', A.extra || ops);
+  if(auto) slQGrafPintar();
+}
+function slQGrafPintar(){
+  const box = document.getElementById('slQGraf'), G = SL.qGraf; if(!box || !G) return;
+  if(box.innerHTML){ box.innerHTML = ''; return; }
+  const todosNeg = G.L.every(x => x[1] <= 0), L = G.L, mx = Math.max(...L.map(x => Math.abs(x[1])), 1), neg = !todosNeg && L.some(x => x[1] < 0), W = 640, lh = 22, H = L.length * lh + 30, x0 = 190, larg = W - x0 - 90, z = neg ? x0 + larg / 2 : x0;
+  const fmt = v => G.fmt === 'mc' ? slP(v) : G.fmt === 'fat' || G.fmt === 'tk' || G.fmt === 'dev' ? slR(v) : G.fmt === 'pm' ? slR2(v) : slN(v);
+  const esc = neg ? larg / 2 / mx : larg / mx;
+  box.innerHTML = '<div class="sl-q-sub">' + slEsc(G.tit) + '</div><svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" style="max-width:' + W + 'px">' +
+    L.map((x, i) => { const y = 8 + i * lh, w = Math.abs(x[1]) * esc, xa = x[1] < 0 && neg ? z - w : z;
+      return '<text x="' + (x0 - 8) + '" y="' + (y + 14) + '" text-anchor="end" font-size="11.5" fill="#333C57">' + slEsc(String(x[0]).slice(0, 28)) + '</text><rect x="' + xa + '" y="' + (y + 3) + '" width="' + Math.max(1, w) + '" height="15" rx="3" fill="' + (x[1] < 0 ? '#E04B3A' : i === 0 && !neg ? '#F5C400' : '#2A3E7E') + '"/>' +
+        '<text x="' + (x[1] < 0 && neg ? z + 5 : xa + w + 5) + '" y="' + (y + 14) + '" text-anchor="start" font-size="11" fill="#566C86">' + slEsc(fmt(x[1])) + '</text>'; }).join('') +
+    (neg ? '<line x1="' + z + '" x2="' + z + '" y1="4" y2="' + (H - 4) + '" stroke="#A3A9B6"/>' : '') + '</svg>';
+}
+/* sugestoes enquanto digita */
+function slQSugFechar(){ const b = document.getElementById('slQSug'); if(b) b.remove(); SL.qSug = null; }
+function slQSugerir(){
+  const inp = document.getElementById('slPerg'); if(!inp) return; const v = inp.value, n = slNorm(v), wrap = inp.parentElement;
+  let L = [];
+  if(!n){ L = slQHist().slice(0, 6).map(t => ({t, ic: '🕘', tipo: 'q'})); if(!L.length){ slQSugFechar(); return; } }
+  else {
+    const ult = n.split(' ').pop(), I = slQIdx();
+    if(ult.length >= 2){
+      const ent = [];
+      SLQ_FAM.filter(([a]) => a.startsWith(ult) && a.length > 3).slice(0, 3).forEach(([a, f]) => { const nm = f.length === 1 ? f[0] : a; if(!ent.some(e => e.t === nm)) ent.push({t: nm, ic: '🧃', tipo: 'e'}); });
+      I.V.filter(x => x.vis && (x.n.startsWith(ult) || x.n.includes(' ' + ult))).sort((p, q) => (q.n.startsWith(ult) ? 1 : 0) - (p.n.startsWith(ult) ? 1 : 0)).slice(0, 3).forEach(x => ent.push({t: x.v.replace(/^RCA - /, ''), ic: '👤', tipo: 'e'}));
+      if(ult.length >= 3) I.C.filter(c => c.n.split(' ').some(w => w.startsWith(ult))).slice(0, 4).forEach(c => ent.push({t: c.nome, ic: '🏪', tipo: 'e'}));
+      SLQ_MES.filter(m => m.startsWith(ult) && ult.length >= 3).slice(0, 1).forEach(m => ent.push({t: MESES_ORD[SLQ_MES.indexOf(m)].toLowerCase(), ic: '📅', tipo: 'e'}));
+      L = ent.slice(0, 6); }
+    const ex = [].concat(...Object.values(slQExemplos())).concat(slQHist());
+    const ws = n.split(' ').filter(w => w.length >= 3);
+    ex.filter((t, i, a) => a.indexOf(t) === i && ws.length && ws.every(w => slNorm(t).includes(w))).slice(0, 4).forEach(t => L.push({t, ic: slQHist().includes(t) ? '🕘' : '💡', tipo: 'q'}));
+  }
+  if(!L.length){ slQSugFechar(); return; }
+  SL.qSug = {L, i: -1};
+  let b = document.getElementById('slQSug'); if(!b){ b = document.createElement('div'); b.id = 'slQSug'; b.className = 'sl-q-sug'; wrap.appendChild(b); }
+  b.innerHTML = L.map((x, i) => '<div class="it' + (x.tipo === 'q' ? ' q' : '') + '" data-sl="qsug:' + i + '"><span>' + x.ic + '</span>' + slEsc(x.t) + '</div>').join('');
+}
+function slQSugUsar(i){
+  const x = SL.qSug && SL.qSug.L[i], inp = document.getElementById('slPerg'); if(!x || !inp) return;
+  if(x.tipo === 'q'){ slQPerguntar(x.t); return; }
+  const p = inp.value.replace(/\S*$/, ''); inp.value = p + x.t + ' '; inp.focus(); slQSugerir();
+}
+/* perguntas prontas embaixo da barra */
+function slQChips(){
+  const vend = slPerfil() === 'vend' && slVendsVisiveis().length === 1, adm = slPerfil() === 'admin';
+  const L = vend ? ['Quanto falta para a minha meta?', 'Quem da minha carteira está parado?', 'Meus top 10 clientes no ano', 'Qual produto mais caiu este mês?', 'Clientes em risco', 'Clientes que nunca compraram Hidra']
+    : slPerfil() === 'vend' ? ['Quem da equipe já bateu a meta?', 'Quem está parado há mais de 60 dias?', 'Quem mais vendeu este mês?', 'Qual produto mais caiu este mês?', 'Clientes em risco', 'Comparar este mês com o mês passado']
+    : ['Quanto vendemos ontem?', 'Projeção do mês', 'Quem mais vendeu este mês?', 'Qual produto mais caiu este mês?', 'Comparar outubro com novembro'].concat(adm ? ['Margem por Modelo este mês'] : []);
+  return '<div class="sl-q-chips" id="slQChips">' + L.map(x => '<button class="sl-chip" data-sl="qex:' + slEsc(x) + '">' + slEsc(x) + '</button>').join('') + '<button class="sl-chip aj" data-sl="qex:o que posso perguntar?">❓ O que posso perguntar</button></div>';
+}
+function slQBarra(){
+  const busca = document.querySelector('#v-sala .sl-busca'); if(!busca || busca.dataset.q) return; busca.dataset.q = '1';
+  const inp = document.getElementById('slPerg'); if(inp){ inp.placeholder = '🔎 Pergunte o que quiser: "top 10 clientes de Carbs Gel em SP", "quem está parado há 90 dias?", "comparar outubro com novembro"'; }
+  const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(Rec){ const bt = document.createElement('button'); bt.className = 'sl-pil sl-mic'; bt.dataset.sl = 'qmic'; bt.title = 'Falar a pergunta'; bt.textContent = '🎤'; busca.insertBefore(bt, busca.querySelector('[data-sl="busca"]')); }
+  busca.insertAdjacentHTML('afterend', slQChips());
+}
+function slQMic(){
+  const Rec = window.SpeechRecognition || window.webkitSpeechRecognition; if(!Rec) return;
+  const bt = document.querySelector('[data-sl="qmic"]');
+  if(SL.qRec){ try{ SL.qRec.stop(); }catch(e){} return; }
+  const r = new Rec(); r.lang = 'pt-BR'; r.interimResults = true; r.maxAlternatives = 1; SL.qRec = r; if(bt){ bt.classList.add('on'); bt.textContent = '🔴'; }
+  const inp = document.getElementById('slPerg'); let fim = '';
+  r.onresult = ev => { let t = ''; for(let i = 0; i < ev.results.length; i++) t += ev.results[i][0].transcript; if(inp) inp.value = t; if(ev.results[ev.results.length - 1].isFinal) fim = t; };
+  r.onerror = ev => { if(ev.error === 'not-allowed') slToast('O navegador não deixou usar o microfone. Libere no cadeado da barra de endereço.', 5000); };
+  r.onend = () => { SL.qRec = null; if(bt){ bt.classList.remove('on'); bt.textContent = '🎤'; } const q = fim || (inp && inp.value); if(q) slQPerguntar(q); };
+  try{ r.start(); }catch(e){ SL.qRec = null; }
+}
+/* eventos: a barra deixa de perguntar no "change" (o clique numa sugestao tirava o foco e perguntava pela metade) */
+const _slMudou10 = slMudou;
+slMudou = function(ev){ if(ev.target && ev.target.id === 'slPerg') return; return _slMudou10(ev); };
+document.addEventListener('input', ev => { if(ev.target && ev.target.id === 'slPerg') slQSugerir(); });
+document.addEventListener('focusin', ev => { if(ev.target && ev.target.id === 'slPerg' && !ev.target.value) slQSugerir(); });
+document.addEventListener('mousedown', ev => { if(ev.target.closest && ev.target.closest('#slQSug')) ev.preventDefault(); else if(!(ev.target.closest && ev.target.closest('.sl-busca'))) slQSugFechar(); });
+document.addEventListener('keydown', ev => {
+  if(!ev.target || ev.target.id !== 'slPerg') return;
+  const S = SL.qSug, b = document.getElementById('slQSug');
+  if((ev.key === 'ArrowDown' || ev.key === 'ArrowUp') && S && b){ ev.preventDefault(); S.i = (S.i + (ev.key === 'ArrowDown' ? 1 : -1) + S.L.length) % S.L.length; b.querySelectorAll('.it').forEach((x, i) => x.classList.toggle('on', i === S.i)); return; }
+  if(ev.key === 'Escape'){ slQSugFechar(); return; }
+  if(ev.key === 'Tab' && S && S.L.length){ ev.preventDefault(); slQSugUsar(S.i >= 0 ? S.i : 0); return; }
+  if(ev.key === 'Enter'){ ev.preventDefault(); if(S && S.i >= 0){ slQSugUsar(S.i); return; } slQPerguntar(ev.target.value); }
+});
+const _slClique10 = slClique;
+slClique = function(ev){
+  const b = ev.target.closest('[data-sl]'), a = b ? b.dataset.sl : '';
+  if(a === 'busca'){ const i = document.getElementById('slPerg'); if(i) slQPerguntar(i.value); return; }
+  if(a.indexOf('qex:') === 0){ slQPerguntar(a.slice(4)); const r = document.getElementById('slResp'); if(r) r.scrollIntoView({block: 'nearest', behavior: 'smooth'}); return; }
+  if(a.indexOf('qsug:') === 0){ slQSugUsar(+a.slice(5)); return; }
+  if(a === 'qmic'){ slQMic(); return; }
+  if(a === 'qgraf'){ slQGrafPintar(); const g = document.getElementById('slQGraf'); b.textContent = g && g.innerHTML ? '📊 Esconder gráfico' : '📊 Ver gráfico'; return; }
+  if(a.indexOf('qamb:') === 0){ const A = SL.qAmb; if(!A) return; SL.qForceV = A.alts[+a.slice(5)]; slQPerguntar(A.q); return; }
+  return _slClique10(ev);
+};
+const _slDesenharMapa10 = slDesenharMapa;
+slDesenharMapa = function(){ _slDesenharMapa10(); try{ slQBarra(); }catch(e){ console.error('pergunte barra:', e); } };
+(function(){ if(document.getElementById('slQCss')) return; const s = document.createElement('style'); s.id = 'slQCss'; s.textContent =
+  '.sl-busca{position:relative}.sl-q-sug{position:absolute;left:0;right:0;top:100%;margin-top:4px;background:#fff;border:1.5px solid #2A3E7E;border-radius:12px;box-shadow:0 8px 24px rgba(26,28,44,.18);z-index:50;overflow:hidden}' +
+  '.sl-q-sug .it{display:flex;gap:8px;align-items:center;padding:7px 14px;font-size:13px;cursor:pointer;color:#1A1C2C}.sl-q-sug .it.q{color:#2A3E7E}.sl-q-sug .it:hover,.sl-q-sug .it.on{background:#FFF3B0}.sl-q-sug .it span{width:18px;text-align:center}' +
+  '.sl-q-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.sl-chip{border:1px solid #B8C2D8;background:#F4F6FB;color:#2A3E7E;border-radius:999px;padding:4px 11px;font:600 12px system-ui,sans-serif;cursor:pointer}.sl-chip:hover{background:#FFF3B0;border-color:#F5C400}.sl-chip.aj{background:#fff;border-style:dashed}' +
+  '.sl-mic{min-width:38px;padding:6px 10px!important}.sl-mic.on{background:#E04B3A!important;color:#fff!important;animation:slPisca 1s infinite}' +
+  '.sl-q-ent{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:11.5px;color:#6b7489;margin:0 0 8px}.sl-q-ent span{background:#EEF1F6;border-radius:999px;padding:2px 9px;color:#333C57}' +
+  '.sl-q-sub{font-size:12px;color:#6b7489;margin:10px 0 4px}.sl-q-graf svg{display:block;margin-top:4px}.sl-resp .sl-tab{margin-top:8px}';
+  document.head.appendChild(s); })();
+
 /* ---------- Minha sala: os proprios numeros em grafico ---------- */
 function slDesenharMinhaSala(box, P){
   const u = SESSION.user, filtro = r => r.v === u;
