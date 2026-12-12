@@ -27803,10 +27803,10 @@ function slCenaPintar(atores, reuniao){
     return;
   }
   const exe = atores[0], vis = atores.slice(1);   /* o primeiro senta atras da mesa */
-  put('chair', exe.x - 6, exe.y - 20); desenha(exe);
+  put('chair', exe.x - 6, exe.y - 20); if(exe.aus) slVoltoJa(g, exe.x, exe.y); else desenha(exe);
   if(SL.sala === 'com') put('chair_g', exe.x + 26, exe.y + 4);   /* a cadeira do vendedor (Igor, 12/12/2026) */
   put('tbl_l', exe.x - 20, exe.y - 8); put('comp', exe.x + 4, exe.y - 20); put('papers', exe.x - 16, exe.y - 11);
-  vis.forEach(desenha);
+  vis.forEach(a => { if(a.aus){ put('chair', a.x - 6, a.y - 20); slVoltoJa(g, a.x, a.y); } else desenha(a); });
 }
 /* quem aparece na cena de cada sala */
 function slAtores(id){
@@ -28673,7 +28673,7 @@ function slConqHtml(){
    Cada cliente que comprou no ano vira uma loja. Tamanho = faturamento do ano. Cor do toldo = dias sem comprar:
    verde ate 30, amarelo 31-60, vermelho 61-120; acima de 120 a loja fica cinza, empoeirada e com teia de aranha.
    O boneco vai de carrinho, estaciona na frente e o resumo do cliente aparece embaixo. */
-const RUA_H = 172, RUA_BASE = 112, RUA_PARK = 131, RUA_PISTA = 152, RUA_ESC = 2;
+const RUA_H = 200, RUA_BASE = 112, RUA_PARK = 131, RUA_PISTA = 152, RUA_ESC = 2;
 function slRuaDados(){
   const v = SL.ruaV, ano = slHoje().slice(0, 4), hoje = slHoje(), por = {};
   ROWS.forEach(r => { if(!r.venda || r.v !== v || !r.cn || !r.d || r.d.slice(0, 4) !== ano) return;
@@ -28983,6 +28983,480 @@ function slFalasThauane(P){
   if(!compl) f.push('Ads e margem por canal ficam com a equipe de Marketplace; aqui eu mostro receita, pedidos e produtos.');
   return {falas: f, pergs};
 }
+
+/* =================== RODADA 9 (Igor, 12/12/2026) ===================
+   Projecao do Pedro, desconto contra a tabela, concentracao (Naira), cliente em risco, mix e PMA na rua,
+   executivo ausente, dia/noite, entregador, trofeu/relogio, hall da fama, novidades, tabelas clicaveis, voz.
+   Nada vai para o banco: tudo e calculado dos dados que o Portal ja tem (e localStorage para o "novo"). */
+const SL_TAB_CANAL = {'Esportivo': 'Especializado', 'Canal Verde': 'Especializado', 'Body Shop': 'Especializado', 'Varejo Alimentar': 'Supermercados', 'Farma': 'Supermercados', 'Distribuidor': 'Distribuidores'};
+function slDias(a, b){ return Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 864e5); }
+function slLk(cn, txt){ return '<span class="sl-lk" data-sl="cli:' + slEsc(cn) + '" title="Ver o resumo do cliente">' + slEsc(txt) + '</span>'; }
+function slLkV(v){ return '<span class="sl-lk" data-sl="vend:' + slEsc(v) + '" title="Ver o resumo do vendedor">' + slEsc(slPrimeiro(v)) + '</span>'; }
+function slTurno(){ const h = new Date().getHours(); return (h >= 19 || h < 6) ? 'noite' : h >= 17 ? 'tarde' : 'dia'; }
+
+/* ---------- 1. PROJECAO DO MES (ritmo por dia util; Marketplace por dia corrido) ---------- */
+function slProjMkt(){
+  if(!slMkOk() || typeof mgMetaReal !== 'function') return null;
+  const hoje = slHoje(), ch = hoje.slice(0, 7), meta = +(((METAS_D || {}).mkt || {})[ch]) || 0; if(!meta) return null;
+  let real; try{ real = mgMetaReal(ch + '-01', hoje).tot; }catch(e){ return null; }
+  const d = new Date(), total = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(), passados = Math.max(1, d.getDate() - 1), restam = total - d.getDate() + 1;
+  const falta = Math.max(0, meta - real);
+  return {real, meta, pct: real / meta, falta, restam, porDia: restam ? falta / restam : falta, proj: real / passados * total, corridos: 1};
+}
+function slProjLinhas(){
+  const ch = slHoje().slice(0, 7);
+  const L = SL_MACRO.map(([rot, mo]) => ({rot, rit: slRitmo(r => r.mo === mo, slMetaMod(mo, ch))})).filter(x => x.rit && x.rit.meta);
+  const mk = slProjMkt(); if(mk) L.push({rot: 'Marketplace', rit: mk});
+  return L;
+}
+function slRespProj(){
+  const L = slProjLinhas(); if(!L.length) return ['Ainda não tenho as metas do mês cadastradas para projetar.'];
+  const tr = x => '<tr><td>' + slEsc(x.rot) + '</td><td class="n">' + slR(x.rit.real) + '</td><td class="n">' + slR(x.rit.meta) + '</td><td class="n"><b>' + slR(x.rit.proj) + '</b></td><td class="n">' + slP(x.rit.proj / x.rit.meta) + '</td><td class="n">' + (x.rit.falta > 0 ? slR(x.rit.porDia) + (x.rit.corridos ? ' /dia' : ' /dia útil') : 'batida') + '</td></tr>';
+  const ab = L.filter(x => x.rit.proj < x.rit.meta).map(x => x.rot);
+  return [(ab.length ? 'No ritmo de hoje, <b>' + ab.join(', ') + '</b> ' + (ab.length > 1 ? 'fecham' : 'fecha') + ' o mês abaixo da meta.' : 'No ritmo de hoje, todos fecham o mês na meta. 👏'),
+    '<table class="sl-tab"><tr><th>Área</th><th class="n">Realizado</th><th class="n">Meta</th><th class="n">Projeção</th><th class="n">% da meta</th><th class="n">Falta</th></tr>' + L.map(tr).join('') + '</table>' +
+    '<p class="sl-pq">Projeção = realizado ÷ dias úteis já passados × dias úteis do mês. O Marketplace vende todo dia, então usa dias corridos.</p>'];
+}
+
+/* ---------- 2. DESCONTO CONTRA A TABELA (tabela pelo canal do cliente) ---------- */
+function slDesconto(filtro, P){
+  const TAB = (typeof calcTabelasDoExcel === 'function' ? calcTabelasDoExcel() : null) || {};
+  const o = {fat: 0, tab: 0, n: 0, porV: {}, porC: {}};
+  ROWS.forEach(r => { if(!r.venda || r.bonif || r.amostra || !r.q || !(r.fat > 0) || !r.sk || !slNoPer(r, P) || !slVisRow(r) || !filtro(r)) return;
+    const t = SL_TAB_CANAL[r.ca]; if(!t) return; const p = +((TAB[t] || {})[r.sk]) || 0; if(!p) return;
+    const tab = p * r.q, ra = r.fat / tab; if(ra < 0.3 || ra > 3) return;   /* caixa x unidade trocada: fora da conta */
+    o.fat += r.fat; o.tab += tab; o.n++;
+    const a = o.porV[r.v] || (o.porV[r.v] = {v: r.v, fat: 0, tab: 0}); a.fat += r.fat; a.tab += tab;
+    const c = o.porC[r.cn] || (o.porC[r.cn] = {cn: r.cn, nome: slCliNome(r), v: r.v, t, fat: 0, tab: 0}); c.fat += r.fat; c.tab += tab; });
+  o.desc = o.tab - o.fat; o.pct = o.tab ? o.desc / o.tab : null; return o;
+}
+function slRespDesconto(filtro, P, porVend){
+  const o = slDesconto(filtro, P); if(!o.n) return ['Não achei vendas ' + slEsc(P.rot) + ' com preço de tabela para comparar.'];
+  const pc = x => x.tab ? (x.tab - x.fat) / x.tab : 0;
+  const out = ['Nas vendas ' + slEsc(P.rot) + ' que têm preço de tabela (<b>' + slR(o.fat) + '</b>), a tabela do canal daria ' + slR(o.tab) + ': ' + (o.desc > 0 ? '<b>' + slR(o.desc) + ' de desconto</b> (' + slP(o.pct) + ' abaixo da tabela).' : 'vendemos <b>acima da tabela</b>.')];
+  const V = Object.values(o.porV).sort((a, b) => (b.tab - b.fat) - (a.tab - a.fat));
+  if(porVend && V.length > 1) out.push('<table class="sl-tab"><tr><th>Vendedor</th><th class="n">Vendido</th><th class="n">Na tabela</th><th class="n">Desconto</th><th class="n">%</th></tr>' +
+    V.slice(0, 12).map(x => '<tr><td>' + slLkV(x.v) + '</td><td class="n">' + slR(x.fat) + '</td><td class="n">' + slR(x.tab) + '</td><td class="n">' + slR(x.tab - x.fat) + '</td><td class="n">' + slP(pc(x)) + '</td></tr>').join('') + '</table>');
+  const C = Object.values(o.porC).filter(x => x.tab - x.fat > 0).sort((a, b) => (b.tab - b.fat) - (a.tab - a.fat)).slice(0, 8);
+  if(C.length) out.push('Os clientes com mais desconto:<table class="sl-tab"><tr><th>Cliente</th><th>Tabela</th><th class="n">Desconto</th><th class="n">%</th></tr>' +
+    C.map(x => '<tr><td>' + slLk(x.cn, x.nome) + '</td><td>' + ({Especializado: 'Especializado', Supermercados: 'Supermercado', Distribuidores: 'Distribuidor'}[x.t]) + '</td><td class="n">' + slR(x.tab - x.fat) + '</td><td class="n">' + slP(pc(x)) + '</td></tr>').join('') + '</table>' +
+    '<p class="sl-pq">Tabela pelo canal do cliente: Esportivo, Canal Verde e Body Shop = Especializado; Varejo Alimentar e Farma = Supermercado; Distribuidor = Distribuidor. Key Account, Marketplace, bonificação e amostra ficam fora.</p>');
+  return out;
+}
+
+/* ---------- 3. CONCENTRACAO DE CLIENTES (Naira, so admin) ---------- */
+function slConc(){
+  const ano = slHoje().slice(0, 4), por = {}, nome = {}, meses = new Set(); let tot = 0;
+  ROWS.forEach(r => { if(!r.venda || !r.cn || !r.d || r.d.slice(0, 4) !== ano || r.ca === 'Marketplace' || r.ca === 'Digital') return;
+    por[r.cn] = (por[r.cn] || 0) + (r.fat || 0); nome[r.cn] = slCliNome(r); tot += r.fat || 0; meses.add(r.m); });
+  const L = Object.keys(por).map(cn => ({cn, nome: nome[cn], fat: por[cn]})).sort((a, b) => b.fat - a.fat);
+  const soma = n => L.slice(0, n).reduce((a, x) => a + x.fat, 0);
+  return {L, tot, ano, meses: meses.size || 1, t10: tot ? soma(10) / tot : 0, t20: tot ? soma(20) / tot : 0};
+}
+function slFalaConc(){
+  const C = slConc(), m = C.L[0]; if(!m || !C.tot) return '';
+  return 'Concentração em ' + C.ano + ' (B2B, sem Marketplace): os <b>10 maiores clientes são ' + slP(C.t10) + '</b> do faturamento. O maior, ' + slEsc(m.nome) + ', sozinho é ' + slP(m.fat / C.tot) + ': se ele parar, perdemos uns <b>' + slR(m.fat / C.meses) + ' por mês</b>.';
+}
+function slRespConc(){
+  const C = slConc(); if(!C.L.length) return ['Sem vendas no ano para medir.'];
+  let ac = 0;
+  return [slFalaConc(), '<table class="sl-tab"><tr><th>#</th><th>Cliente</th><th class="n">No ano</th><th class="n">%</th><th class="n">Acumulado</th></tr>' +
+    C.L.slice(0, 10).map((x, i) => { ac += x.fat; return '<tr><td>' + (i + 1) + '</td><td>' + slLk(x.cn, x.nome) + '</td><td class="n">' + slR(x.fat) + '</td><td class="n">' + slP(x.fat / C.tot) + '</td><td class="n">' + slP(ac / C.tot) + '</td></tr>'; }).join('') + '</table>' +
+    '<p class="sl-pq">Os 20 maiores somam ' + slP(C.t20) + '. ' + slPl(C.L.length, 'cliente') + ' compraram no ano. "Perda por mês" = o que o cliente comprou no ano ÷ meses com venda.</p>'];
+}
+
+/* ---------- 4. CLIENTE EM RISCO: 3+ compras no ano e sem comprar ha mais de 1,5x o intervalo medio ---------- */
+function slRiscoMapa(){
+  const hoje = slHoje();
+  if(SL.risco && SL.risco.dia === hoje && SL.risco.n === ROWS.length) return SL.risco.M;
+  const ano = hoje.slice(0, 4), D = {};
+  ROWS.forEach(r => { if(!r.venda || !r.cn || !r.d || r.d.slice(0, 4) !== ano || r.d > hoje) return;
+    const o = D[r.cn] || (D[r.cn] = {cn: r.cn, nome: slCliNome(r), dias: new Set(), fat: 0, v: {}}); o.dias.add(r.d); o.fat += r.fat || 0; o.v[r.v] = (o.v[r.v] || 0) + (r.fat || 0); });
+  const M = {};
+  Object.values(D).forEach(o => { const ds = [...o.dias].sort(); if(ds.length < 3) return;
+    const int = slDias(ds[0], ds[ds.length - 1]) / (ds.length - 1), sem = slDias(ds[ds.length - 1], hoje);
+    if(int > 0 && sem > 1.5 * int && sem <= 120) M[o.cn] = {cn: o.cn, nome: o.nome, int: Math.max(1, Math.round(int)), sem, fat: o.fat, n: ds.length, v: Object.keys(o.v).sort((a, b) => o.v[b] - o.v[a])[0]}; });
+  SL.risco = {dia: hoje, n: ROWS.length, M}; return M;
+}
+function slRespRisco(filtroV){
+  const vis = new Set(slVendsVisiveis()), todos = slTodos();
+  const L = Object.values(slRiscoMapa()).filter(x => (todos || vis.has(x.v)) && filtroV(x.v)).sort((a, b) => b.fat - a.fat);
+  if(!L.length) return ['Nenhum cliente em risco agora: quem compra com frequência está dentro do intervalo normal. 👏'];
+  return ['<b>' + slPl(L.length, 'cliente') + '</b> ' + (L.length > 1 ? 'compravam' : 'comprava') + ' com frequência e já ' + (L.length > 1 ? 'passaram' : 'passou') + ' de 1,5× o intervalo normal sem pedido. Os maiores:',
+    '<table class="sl-tab"><tr><th>Cliente</th><th>Vendedor</th><th class="n">Compra a cada</th><th class="n">Sem comprar</th><th class="n">No ano</th></tr>' +
+    L.slice(0, 12).map(x => '<tr><td>' + slLk(x.cn, x.nome) + '</td><td>' + slEsc(slPrimeiro(x.v || '')) + '</td><td class="n">' + x.int + ' dias</td><td class="n"><b>' + x.sem + ' dias</b></td><td class="n">' + slR(x.fat) + '</td></tr>').join('') + '</table>' +
+    '<p class="sl-pq">Regra: 3 ou mais dias de compra no ano e sem comprar há mais de 1,5× o intervalo médio ("compra a cada"). Quem passou de 120 dias já é loja empoeirada: aparece em "Quem está parado". Na Rua da carteira essas lojas têm ⚠️.</p>'];
+}
+
+/* ---------- encaixe nas falas ---------- */
+function slFalasV9(id, P, F){
+  const perfil = slPerfil(); F.pergs = F.pergs || [];
+  if(id === 'dir'){
+    const t = slRitmo(() => true, slMetaTotal(slHoje().slice(0, 7))), mk = slProjMkt();
+    if(t && t.meta) F.falas.push('No ritmo de hoje, o B2B fecha o mês em <b>' + slR(t.proj) + '</b> (' + slP(t.proj / t.meta) + ' da meta).' +
+      (mk ? ' O Marketplace fecha em ' + slR(mk.proj) + ' (' + slP(mk.proj / mk.meta) + ')' + (mk.falta > 0 ? ', faltam ' + slR(mk.porDia) + ' por dia.' : ', meta batida.') : ''));
+    F.pergs.unshift({rot: 'Projeção do mês por Modelo', resp: slRespProj});
+    F.pergs.push({rot: 'Desconto contra a tabela', resp: () => slRespDesconto(() => true, P, perfil !== 'vend')});
+  }
+  if(id === 'com'){
+    F.pergs.push({rot: 'Desconto contra a tabela', resp: () => slRespDesconto(() => true, P, perfil !== 'vend')});
+    F.pergs.push({rot: 'Clientes em risco', resp: () => slRespRisco(v => perfil === 'vend' ? v === SESSION.user : true)});
+  }
+  if((id === 'r1' || id === 'r2' || id === 'ka') && slCompleto(id)){ const mo = SL_MOD[id], vs = slVendsDoModelo(mo);
+    if(id !== 'ka') F.pergs.push({rot: 'Desconto contra a tabela', resp: () => slRespDesconto(r => r.mo === mo, P, true)});
+    F.pergs.push({rot: 'Clientes em risco', resp: () => slRespRisco(v => vs.has ? vs.has(v) : [...vs].includes(v))}); }
+  if(id === 'fin' && perfil === 'admin'){ const c = slFalaConc(); if(c) F.falas.push(c); F.pergs.push({rot: 'Concentração de clientes', resp: slRespConc}); }
+}
+const _slFalas9 = slFalas;
+slFalas = function(id, P, curto){ const F = _slFalas9(id, P, curto); if(F && !curto){ try{ slFalasV9(id, P, F); }catch(e){ console.error('sala v9 falas:', e); } } return F; };
+/* clientes parados: o nome abre o resumo */
+const _slRespParados9 = slRespParados;
+slRespParados = function(cns){ const L = slParados(cns, 60).slice(0, 8); if(!L.length) return _slRespParados9(cns);
+  return ['Estes compravam e estão há mais de 60 dias sem pedido (por compra média mensal):', '<table class="sl-tab"><tr><th>Cliente</th><th class="n">Dias</th><th class="n">Média/mês</th></tr>' +
+    L.map(x => '<tr><td>' + slLk(x.cn, x.nome) + '</td><td class="n">' + x.dias + '</td><td class="n">' + slR(x.media) + '</td></tr>').join('') + '</table>']; };
+
+/* ---------- 6. PMA x VENDA: seller do Radar = cliente nosso pelo CNPJ ---------- */
+function slPmaPorCnpj(){
+  const d = SL.radar; if(!d) return {};
+  if(SL.pmaCn && SL.pmaCn.d === d) return SL.pmaCn.M;
+  const ci = d.ult ? d.ult.ci : d.coletas.length - 1, sel = d.sellers || {}, M = {};
+  d.viol.forEach(r => { if(r[0] !== ci) return; const a = d.ads[r[1]]; if(!a) return; const cn = String((sel[a[0]] || [])[1] || '').replace(/\D/g, ''); if(!cn) return;
+    (M[cn] = M[cn] || {sellers: new Set(), ads: []}); M[cn].sellers.add(a[0]); M[cn].ads.push({seller: a[0], canal: a[1], tit: a[2], sku: a[4], pma: r[2], pr: r[3], gap: r[2] ? 1 - r[3] / r[2] : 0}); });
+  SL.pmaCn = {d, M}; return M;
+}
+function slPmaClientes(){
+  const C = slRadarCalc(); if(!C) return {L: [], n: 0};
+  const sel = SL.radar.sellers || {}, by = {};
+  C.viol.forEach(x => { const s = sel[x.seller] || [], cn = String(s[1] || '').replace(/\D/g, ''); if(!cn) return;
+    const o = by[cn] || (by[cn] = {cn, sellers: new Set(), vend: x.vend, n: 0, gap: 0}); o.sellers.add(x.seller); o.n++; o.gap = Math.max(o.gap, x.gap); });
+  const ano = slHoje().slice(0, 4), fat = {}, nome = {};
+  ROWS.forEach(r => { if(!r.venda || !r.cn || !by[r.cn] || !r.d || r.d.slice(0, 4) !== ano || !slVisRow(r)) return; fat[r.cn] = (fat[r.cn] || 0) + (r.fat || 0); nome[r.cn] = slCliNome(r); });
+  const L = Object.values(by).filter(o => fat[o.cn] > 0).map(o => Object.assign(o, {fat: fat[o.cn], nome: nome[o.cn]})).sort((a, b) => b.fat - a.fat);
+  return {L, n: Object.keys(by).length};
+}
+function slRespPmaCli(){
+  const X = slPmaClientes(); if(!X.L.length) return ['Nenhum seller abaixo do PMA na última coleta comprou de nós este ano (pelo CNPJ do mapa de sellers).'];
+  return ['Dos <b>' + X.n + ' CNPJs</b> com anúncio abaixo do PMA na última coleta, <b>' + X.L.length + '</b> compraram de nós em ' + slHoje().slice(0, 4) + ': ' + slR(X.L.reduce((a, o) => a + o.fat, 0)) + '.',
+    '<table class="sl-tab"><tr><th>Cliente</th><th>Seller</th><th>Vendedor</th><th class="n">Comprou no ano</th><th class="n">Anúncios abaixo</th><th class="n">Maior gap</th></tr>' +
+    X.L.slice(0, 15).map(o => '<tr><td>' + slLk(o.cn, o.nome) + '</td><td>' + slEsc([...o.sellers].join(', ')) + '</td><td>' + slEsc(slPrimeiro(String(o.vend || '').replace(/^RCA - /, '')) || '—') + '</td><td class="n">' + slR(o.fat) + '</td><td class="n">' + o.n + '</td><td class="n">' + slP(o.gap) + '</td></tr>').join('') + '</table>' +
+    '<p class="sl-pq">O vínculo é pelo CNPJ do mapa de sellers do Radar. Na Rua da carteira essas lojas têm a faixa vermelha no telhado.</p>'];
+}
+const _slFalasGeovanna9 = slFalasGeovanna;
+slFalasGeovanna = function(P){ const F = _slFalasGeovanna9(P);
+  try{ if(F && SL.radar){ const X = slPmaClientes(); if(X.L.length) F.falas.push('<b>' + slPl(X.L.length, 'cliente') + '</b> nosso' + (X.L.length > 1 ? 's' : '') + ' anuncia' + (X.L.length > 1 ? 'm' : '') + ' abaixo do PMA: compraram ' + slR(X.L.reduce((a, o) => a + o.fat, 0)) + ' de nós este ano.');
+    (F.pergs = F.pergs || []).splice(1, 0, {rot: 'Quem abaixo do PMA é nosso cliente?', resp: slRespPmaCli}); } }catch(e){ console.error('sala v9 pma:', e); }
+  return F; };
+
+/* ---------- 5. MIX: a familia que falta (Treinamento e plaquinhas da rua) ---------- */
+function slMixCli(){
+  const ano = slHoje().slice(0, 4), top = slTreinoFams().slice(0, 8), M = {};
+  ROWS.forEach(r => { if(!r.venda || !r.cn || !r.d || r.d.slice(0, 4) !== ano || !slVisRow(r)) return; (M[r.cn] = M[r.cn] || new Set()).add(slFam(r)); });
+  const out = {}; Object.keys(M).forEach(cn => { out[cn] = {tem: top.filter(f => M[cn].has(f)), falta: top.filter(f => !M[cn].has(f))}; });
+  return out;
+}
+const _slDesenharTreino9 = slDesenharTreino;
+slDesenharTreino = function(box, P){ _slDesenharTreino9(box, P);
+  try{ const F = SL.treFam, ano = slHoje().slice(0, 4), tot = {}, nome = {}, com = new Set();
+    ROWS.forEach(r => { if(!r.venda || !r.cn || !r.d || r.d.slice(0, 4) !== ano || !slVisRow(r)) return; tot[r.cn] = (tot[r.cn] || 0) + (r.fat || 0); nome[r.cn] = slCliNome(r); if(slFam(r) === F) com.add(r.cn); });
+    const sem = Object.keys(tot).filter(cn => !com.has(cn)).sort((a, b) => tot[b] - tot[a]);
+    const alvo = box.querySelectorAll('.sl-tre > .sl-painel')[1];
+    if(alvo && Object.keys(tot).length) alvo.insertAdjacentHTML('beforeend', '<p class="sl-tre-falta">🌱 <b>' + slPl(sem.length, 'cliente') + '</b> ' + (slPerfil() === 'vend' ? 'da sua carteira' : 'das carteiras que você vê') + ' ainda não ' + (sem.length === 1 ? 'compra' : 'compram') + ' esta família' +
+      (sem.length ? '. Os maiores: ' + sem.slice(0, 6).map(cn => slLk(cn, nome[cn])).join(', ') + (sem.length > 6 ? '…' : '.') : '. 👏') + '</p>');
+    box.insertAdjacentHTML('beforeend', '<div class="sl-resp" id="slResp" style="display:none;margin-top:12px"></div>');
+  }catch(e){ console.error('sala v9 treino:', e); } };
+
+/* ---------- RUA: ⚠️ em risco, plaquinhas de mix na grama, faixa do PMA no telhado ---------- */
+function slRuaExtras(){
+  const R = SL.rua; if(!R || SL.onde !== 'rua') return; const wrap = document.querySelector('.sl-rua-in'); if(!wrap) return;
+  wrap.querySelectorAll('.sl-rua-placa,.sl-rua-pma,.sl-rua-risco').forEach(e => e.remove());
+  const risco = slRiscoMapa(), pma = slPmaPorCnpj(), mix = slMixCli(); let h = '';
+  R.D.L.forEach((o, i) => { const cx = (o.x + o.w / 2) * RUA_ESC; o.risco = risco[o.cn] || null; o.pma = pma[o.cn] || null; o.mix = mix[o.cn] || {tem: [], falta: []};
+    if(o.risco) h += '<div class="sl-rua-risco" data-sl="ruaplaca:' + i + '" title="Em risco: compra a cada ' + o.risco.int + ' dias e está há ' + o.risco.sem + ' sem comprar" style="left:' + ((o.x + o.w - 3) * RUA_ESC) + 'px;top:' + ((RUA_BASE - o.h + 10) * RUA_ESC) + 'px">⚠️</div>';
+    if(o.pma) h += '<div class="sl-rua-pma" data-sl="ruapma:' + i + '" title="Este cliente anuncia abaixo do PMA" style="left:' + cx + 'px;top:' + ((RUA_BASE - o.h - 4) * RUA_ESC) + 'px;width:' + Math.max(56, (o.w + 2) * RUA_ESC) + 'px">ABAIXO DO PMA · ' + o.pma.ads.length + '</div>';
+    const n = o.mix.falta.length;
+    h += '<div class="sl-rua-placa' + (n ? '' : ' ok') + '" data-sl="ruaplaca:' + i + '" title="Mix: clique para ver as famílias que este cliente compra e as que faltam" style="left:' + cx + 'px;top:' + ((RUA_BASE + 60) * RUA_ESC) + 'px">' + (n ? '🌱 faltam ' + n : '✓ mix') + '</div>'; });
+  wrap.insertAdjacentHTML('beforeend', h);
+  const et = wrap.querySelectorAll('.sl-rua-et'); R.D.L.forEach((o, i) => { if(o.risco && et[i] && et[i].textContent.indexOf('⚠') !== 0) et[i].textContent = '⚠ ' + et[i].textContent; });
+}
+function slRuaPlaca(i){
+  const o = SL.rua && SL.rua.D.L[i]; if(!o) return; const m = o.mix || {tem: [], falta: []};
+  let t = '<b>' + slEsc(o.nome) + '</b> · mix em ' + slHoje().slice(0, 4) + '. ' + (m.tem.length ? 'Compra: ' + m.tem.map(slEsc).join(', ') + '. ' : '') +
+    (m.falta.length ? '🌱 <b>Ainda não compra:</b> ' + m.falta.map(slEsc).join(', ') + ' (entre as 8 famílias que mais vendem).' : 'Já compra as 8 famílias que mais vendem. 👏');
+  if(o.risco) t += ' ⚠️ <b>Em risco:</b> costuma comprar a cada ' + o.risco.int + ' dias e está há ' + o.risco.sem + ' sem pedido.';
+  if(o.pma) t += ' 🚨 Tem ' + slPl(o.pma.ads.length, 'anúncio') + ' abaixo do PMA na última coleta do Radar.';
+  slResp('enzo', t, '<div class="ops"><button class="sl-pil ama" data-sl="rua:' + i + '">🚗 Ir até a loja</button></div>');
+}
+function slRuaPma(i){
+  const o = SL.rua && SL.rua.D.L[i]; if(!o || !o.pma) return;
+  const A = o.pma.ads.slice().sort((a, b) => b.gap - a.gap);
+  slResp('geovanna', '<b>' + slEsc(o.nome) + '</b> anuncia como <b>' + slEsc([...o.pma.sellers].join(', ')) + '</b> e tem ' + slPl(A.length, 'anúncio') + ' abaixo do PMA:' +
+    '<table class="sl-tab"><tr><th>Produto</th><th>Canal</th><th class="n">PMA</th><th class="n">Preço</th><th class="n">Abaixo</th></tr>' +
+    A.slice(0, 8).map(x => '<tr><td>' + slEsc(slRadarNome(x)) + '</td><td>' + slEsc(x.canal || '') + '</td><td class="n">' + slR2(x.pma) + '</td><td class="n">' + slR2(x.pr) + '</td><td class="n">' + slP(x.gap) + '</td></tr>').join('') + '</table>');
+}
+const _slDesenharRua9 = slDesenharRua;
+slDesenharRua = function(){ _slDesenharRua9(); try{ slRuaExtras(); }catch(e){ console.error('sala v9 rua:', e); }
+  if(!SL.radar && !SL.radarErro){ slRadarCarregar(); const t0 = Date.now(); const esp = setInterval(() => { if(SL.radar || SL.radarErro || Date.now() - t0 > 30000){ clearInterval(esp); if(SL.radar) try{ slRuaExtras(); }catch(e){} } }, 500); } };
+const _slRuaFundo9 = slRuaFundo;
+slRuaFundo = function(D){ const c = _slRuaFundo9(D), t = slTurno(); if(t === 'dia') return c;
+  const g = c.getContext('2d'); g.fillStyle = t === 'noite' ? 'rgba(12,18,52,.55)' : 'rgba(255,120,30,.22)'; g.fillRect(0, 0, D.W, RUA_BASE);
+  g.fillStyle = t === 'noite' ? 'rgba(12,18,52,.35)' : 'rgba(255,120,30,.12)'; g.fillRect(0, RUA_BASE, D.W, RUA_H - RUA_BASE);
+  if(t === 'noite'){ const rnd = slRuaSemente('ceu'); g.fillStyle = '#FFFFFF'; for(let i = 0; i < D.W / 12; i++) g.fillRect(Math.round(rnd() * D.W), Math.round(rnd() * 40), 1, 1);
+    for(let x = 60; x < D.W; x += 160){ g.fillStyle = '#2B2B33'; g.fillRect(x, RUA_BASE - 2, 2, 12); g.fillStyle = 'rgba(255,220,120,.35)'; g.beginPath(); g.arc(x + 1, RUA_BASE - 2, 8, 0, 7); g.fill(); g.fillStyle = '#FFE08A'; g.fillRect(x - 1, RUA_BASE - 4, 4, 2); } }
+  return c; };
+
+/* ---------- 8. EXECUTIVO AUSENTE: cadeira vazia e "volto ja" quando o dado dele falha ---------- */
+function slAusentes(){
+  const A = {};
+  if(typeof PED === 'object' && PED && PED.erro) A.luisa = 'o sistema da Estoca não respondeu';
+  if(typeof MKT === 'object' && MKT && MKT.erro) A.igor = 'os dados do Marketplace não carregaram';
+  if(SL.radarErro) A.geovanna = 'o Radar de PMA não carregou';
+  else if(SL.radar){ const c = SL.radar.coletas[SL.radar.ult ? SL.radar.ult.ci : SL.radar.coletas.length - 1]; const n = c ? slDias(c[0], slHoje()) : 0; if(n >= 3) A.geovanna = 'o Radar está sem coleta há ' + n + ' dias'; }
+  if(!A.geovanna && typeof DEGUST === 'object' && DEGUST && DEGUST.meses){ const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 1); const ym = d.toLocaleDateString('sv').slice(0, 7);
+    if(ym.slice(0, 4) === slHoje().slice(0, 4) && !DEGUST.meses[ym]) A.geovanna = 'a planilha de degustações de ' + MESES_ORD[d.getMonth()].toLowerCase() + ' ainda não chegou'; }
+  return A;
+}
+function slAusNome(k){ return (SL_EXE[k] || SL_MKT_EQ[k] || {}).n || k; }
+function slAusDoCfg(cfg){ const A = slAusentes(); const k = Object.keys(SL_EXE).find(x => SL_EXE[x] === cfg) || Object.keys(SL_MKT_EQ).find(x => SL_MKT_EQ[x] === cfg); return k && A[k] ? A[k] : null; }
+function slVoltoJa(g, x, y){
+  const X = Math.round(x), Y = Math.round(y - 38);
+  g.fillStyle = '#5A3A1A'; g.fillRect(X - 1, Y + 11, 2, 7);   /* cordinha da plaquinha */
+  g.fillStyle = '#1A1C2C'; g.fillRect(X - 19, Y - 1, 38, 13); g.fillStyle = '#F5C400'; g.fillRect(X - 18, Y, 36, 11);
+  g.fillStyle = '#1A1C2C'; g.font = 'bold 8px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('VOLTO JÁ', X, Y + 6); g.textAlign = 'start'; g.textBaseline = 'alphabetic';
+}
+const _slAtores9 = slAtores;
+slAtores = function(id){ const L = _slAtores9(id); try{ L.forEach(a => { const m = a.cfg ? slAusDoCfg(a.cfg) : null; if(m){ a.aus = m; a.cargo = 'volto já'; } }); }catch(e){} return L; };
+function slAusAplicar(){
+  const A = slAusentes(); if(SL.ag) SL.ag = SL.ag.filter(a => !A[String(a.k).replace(/^eq:/, '')]);
+  const box = document.getElementById('slV9Mapa'); if(!box) return; const S = slPlanta();
+  box.querySelectorAll('.sl-volto').forEach(e => e.remove());
+  box.insertAdjacentHTML('beforeend', Object.keys(A).map(k => { const s = S[(SL_EXE[k] || {}).sala || 'mkt']; if(!s) return '';
+    return '<div class="sl-volto" title="' + slEsc(slAusNome(k) + ' saiu: ' + A[k]) + '" style="left:' + ((s.x0 + s.x1) / 2 / SL_W * 100) + '%;top:' + (((s.y0 + s.y1) / 2 + (k === 'geovanna' ? 14 : 0)) / SL_H * 100) + '%">🪑 ' + slEsc(slAusNome(k)) + ' · volto já</div>'; }).join(''));
+}
+
+/* ---------- 11. TROFEU OU RELOGIO NA PORTA DE CADA SALA DE EQUIPE ---------- */
+function slTrofeus(){
+  const ch = slHoje().slice(0, 7), ini = slHoje().slice(0, 8) + '01', fim = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).toLocaleDateString('sv'), tu = Math.max(1, slUteis(ini, fim));
+  const L = [['r1', 'RCA'], ['r2', 'Regionais 2 + Distr/Aliment'], ['ka', 'Key Account'], ['com', 'Time interno']].map(([id, mo]) => { const rit = slRitmo(r => r.mo === mo, slMetaMod(mo, ch)); if(!rit || !rit.meta) return null;
+    const esp = 1 - rit.restam / tu; return {id, ok: rit.pct >= esp * 0.95, t: slP(rit.pct) + ' da meta; o esperado até hoje era ' + slP(esp)}; }).filter(Boolean);
+  const mk = slProjMkt(); if(mk){ const d = new Date(), tot = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(), esp = (d.getDate() - 1) / tot; L.push({id: 'mkt', ok: mk.pct >= esp * 0.95, t: slP(mk.pct) + ' da meta; o esperado até hoje era ' + slP(esp)}); }
+  return L;
+}
+function slTrofeusPintar(){
+  const box = document.getElementById('slV9Mapa'); if(!box) return; const S = slPlanta();
+  box.querySelectorAll('.sl-trof').forEach(e => e.remove());
+  box.insertAdjacentHTML('beforeend', slTrofeus().map(x => { const s = S[x.id]; if(!s) return ''; const y = s.cima ? s.y0 + 10 : s.y1 - 10;
+    return '<div class="sl-trof ' + (x.ok ? 'ok' : 'atr') + '" data-sl="ir:' + x.id + '" title="' + slEsc((x.ok ? 'No ritmo: ' : 'Atrás do ritmo: ') + x.t) + '" style="left:' + ((s.x0 + 10) / SL_W * 100) + '%;top:' + (y / SL_H * 100) + '%">' + (x.ok ? '🏆' : '⏰') + '</div>'; }).join(''));
+}
+
+/* ---------- 12. HALL DA FAMA: a coroa de cada mes do ano, na recepcao ---------- */
+function slHallFama(){
+  const ano = slHoje().slice(0, 4), mA = new Date().getMonth(), M = (typeof METAS_D === 'object' && METAS_D) || {}, real = {}, L = [];
+  ROWS.forEach(r => { if((r.venda || r.tipo === 0) && r.v && r.m) (real[r.m] = real[r.m] || {})[r.v] = (real[r.m][r.v] || 0) + (r.fat || 0); });
+  for(let m = 0; m < mA; m++){ const ym = ano + '-' + String(m + 1).padStart(2, '0'), mes = MESES_ORD[m], rm = real[mes] || {}, cand = [];
+    Object.keys(M.vend || {}).forEach(v => { const meta = slMetaVend(v, ym); if(meta > 0) cand.push({v, pct: (rm[v] || 0) / meta, real: rm[v] || 0, meta}); });
+    const mm = +((M.mkt || {})[ym]) || 0;
+    if(mm > 0 && slMkOk() && typeof mgMetaReal === 'function'){ try{ const t = mgMetaReal(ym + '-01', new Date(+ano, m + 1, 0).toLocaleDateString('sv')).tot; const o = cand.find(x => x.v === 'Igor Supino'), n = {v: 'Igor Supino', pct: t / mm, real: t, meta: mm, mkt: 1}; if(o) Object.assign(o, n); else cand.push(n); }catch(e){} }
+    cand.sort((a, b) => b.pct - a.pct); if(cand[0] && cand[0].real > 0) L.push(Object.assign({ym, mes}, cand[0])); }
+  return L;
+}
+function slHallHtml(){
+  const L = slHallFama(); if(!L.length) return '';
+  return '<h4>👑 Hall da fama ' + slHoje().slice(0, 4) + '</h4><div style="font-size:12px;color:#6b7489">Quem fez o maior % da meta em cada mês (vendedores e a meta de Marketplaces).</div><div class="sl-hall">' +
+    L.map((x, i) => '<div class="sl-hall-i" data-sl="vend:' + slEsc(x.v) + '"><canvas data-hall="' + i + '"></canvas><b>' + slEsc(x.mes) + '</b><span>' + slEsc(slPrimeiro(String(x.v).replace(/^RCA - /, ''))) + (x.mkt ? ' (Mkt)' : '') + '</span><em>' + slP(x.pct) + '</em></div>').join('') + '</div>';
+}
+
+/* ---------- recepcao, ausencia no chat, sala de reuniao sem painel velho ---------- */
+const _slMontarFalas9 = slMontarFalas;
+slMontarFalas = function(){ _slMontarFalas9();
+  try{ const id = SL.sala, A = slAusentes();
+    if(id === 'reu') SL.extra = '';
+    if(id === 'rec'){ SL.extra = slHallHtml(); SL.hall = slHallFama();
+      const ks = Object.keys(A); if(ks.length) SL.chat.push({k: null, t: '🪑 Hoje ' + (ks.length > 1 ? 'estão fora' : 'está fora') + ' um instante: ' + ks.map(k => '<b>' + slEsc(slAusNome(k)) + '</b> (' + slEsc(A[k]) + ')').join('; ') + '.'}); }
+    const k = id === 'mkt' && SL.mkEq ? SL.mkEq : slExeDaSala(id);
+    if(k && A[k]) SL.chat.unshift({k: null, t: '🪑 <b>' + slEsc(slAusNome(k)) + ' saiu um instante</b>: ' + slEsc(A[k]) + '. O que aparece abaixo pode estar desatualizado.'});
+  }catch(e){ console.error('sala v9 montar:', e); } };
+const _slDesenharSala9 = slDesenharSala;
+slDesenharSala = function(){ _slDesenharSala9(); try{ document.querySelectorAll('#v-sala canvas[data-hall]').forEach(c => { const x = (SL.hall || [])[+c.dataset.hall]; if(x) slCanvasDe(slCfgPorNome(x.v), 2, c); }); }catch(e){} };
+
+/* ---------- 9/20. DIA E NOITE PELO RELOGIO; a noite os figurantes vao embora e as luzes ficam acesas ---------- */
+const _slFundo9 = slFundo;
+slFundo = function(){ const c = _slFundo9(); SL.fundoTurno = slTurno();
+  try{ const t = SL.fundoTurno; if(t !== 'dia'){ const g = c.getContext('2d'); g.save(); g.beginPath(); g.rect(0, 0, SL_W, SL_H); g.rect(SL_B[0], SL_B[1], SL_B[2] - SL_B[0], SL_B[3] - SL_B[1]);
+    g.fillStyle = t === 'noite' ? 'rgba(12,18,52,.55)' : 'rgba(255,120,30,.22)'; g.fill('evenodd'); g.restore();
+    if(t === 'noite'){ for(let x = 50; x < SL_W; x += 120){ g.fillStyle = 'rgba(255,220,120,.30)'; g.beginPath(); g.arc(x + 1, 311, 9, 0, 7); g.fill(); g.fillStyle = '#2B2B33'; g.fillRect(x, 309, 2, 13); g.fillStyle = '#FFE08A'; g.fillRect(x - 1, 308, 4, 2); }
+      g.fillStyle = 'rgba(255,230,150,.18)'; g.fillRect(SL_B[0] - 3, SL_B[1] - 3, SL_B[2] - SL_B[0] + 6, 3); g.fillRect(SL_B[0] - 3, SL_B[3], SL_B[2] - SL_B[0] + 6, 3); } } }catch(e){ console.error('sala v9 fundo:', e); }
+  return c; };
+const SL_FIG = [{b: 'c3', cab: 'preto', pele: 'morena'}, {b: 'c4', cab: 'loiro', pele: 'clara', f: 1}, {b: 'c1', cab: 'castanho', pele: 'clara'}, {b: 'c5', cab: 'preto', pele: 'negra', f: 1}];
+const _slMontarAgentes9 = slMontarAgentes;
+slMontarAgentes = function(){ _slMontarAgentes9();
+  try{ if(slTurno() === 'noite'){ SL.ag = SL.ag.filter(a => String(a.k).indexOf('v:') !== 0); }
+    else { const S = slPlanta(), meio = (SL_COR[0] + SL_COR[1]) / 2 + 4, fx = SL_B[0] + (SL_B[2] - SL_B[0]) * 0.58;
+      const fig = (i, x, y, vira) => SL.ag.push({k: 'fig:' + i, cfg: Object.assign({}, SL_FIG[i]), x, y, tx: x, ty: y, esp: 1e9, f: 0, fixo: true, vira, papo: 1});
+      if(!slTemMinhaSala() && S.eu){ fig(0, S.eu.x0 + 18, S.eu.y0 + 46, false); fig(1, S.eu.x0 + 50, S.eu.y0 + 46, true); }   /* cafe na copa */
+      fig(2, fx, meio, false); fig(3, fx + 13, meio, true); }   /* papo no corredor */
+    slAusAplicar(); }catch(e){ console.error('sala v9 agentes:', e); } };
+
+/* ---------- 10/22. ENTREGADOR: a van passa na rua com as notas acima de R$ 3 mil do ultimo dia ---------- */
+function slEntregas(){
+  if(SL.entregas && SL.entregas.n === ROWS.length && SL.entregas.u === SESSION.user) return SL.entregas.L;
+  let dia = ''; ROWS.forEach(r => { if(r.venda && r.d && r.d <= slHoje() && slVisRow(r) && r.d > dia) dia = r.d; });
+  const por = {}; ROWS.forEach(r => { if(!r.venda || r.d !== dia || !slVisRow(r) || !r.nf) return; const o = por[r.nf] || (por[r.nf] = {nf: r.nf, cn: r.cn, cli: slCliNome(r), v: r.v, fat: 0}); o.fat += r.fat || 0; });
+  const L = Object.values(por).filter(o => o.fat > 3000).sort((a, b) => b.fat - a.fat);
+  SL.entregas = {n: ROWS.length, u: SESSION.user, L, dia}; return L;
+}
+function slVan(g, x, y){
+  const R = (x0, y0, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x0), Math.round(y0), w, h); };
+  R(x - 16, y - 13, 24, 11, '#F4F4F4'); R(x + 8, y - 10, 8, 8, '#2A3E7E'); R(x + 10, y - 9, 5, 3, '#94B0C2'); R(x - 16, y - 7, 24, 2, '#F5C400');
+  R(x - 16, y - 13, 24, 1, '#B8C2D8'); R(x + 15, y - 5, 2, 2, '#FFF3B0');
+  [[x - 10, y - 2], [x + 10, y - 2]].forEach(([cx, cy]) => { g.fillStyle = '#1A1C2C'; g.beginPath(); g.arc(cx, cy, 2.6, 0, 7); g.fill(); });
+}
+function slQuadroV9(ts){
+  const g = SL.cv.getContext('2d'), agora = ts || performance.now();
+  /* papo: balaozinho em cima de quem conversa */
+  if(SL.ag) SL.ag.forEach(a => { if(!a.papo) return; const fase = Math.floor((agora / 1000 + (+String(a.k).slice(4) || 0) * 2.3) % 7); if(fase !== 0) return;
+    const bx = Math.round(a.x + (a.vira ? -9 : 3)), by = Math.round(a.y - 32); g.fillStyle = '#FFFFFF'; g.fillRect(bx, by, 9, 6); g.fillRect(bx + 2, by + 6, 2, 2); g.fillStyle = '#566C86'; [1, 4, 7].forEach(d => g.fillRect(bx + d, by + 3, 1, 1)); });
+  /* van */
+  const L = slEntregas(); if(!L.length) return;
+  const V = SL.van || (SL.van = {x: -40, i: 0, prox: agora + 4000, on: false});
+  if(!V.on && agora >= V.prox){ V.on = true; V.x = -30; V.o = L[V.i % L.length]; V.i++; V.last = agora; }
+  const et = document.getElementById('slVanEt');
+  if(V.on){ const dt = Math.min(200, agora - (V.last || agora)); V.last = agora; V.x += dt * 0.05; slVan(g, V.x, 356);
+    if(et){ et.style.display = ''; et.style.left = (V.x / SL_W * 100) + '%'; et.style.top = (334 / SL_H * 100) + '%'; et.dataset.sl = 'cli:' + V.o.cn; et.innerHTML = '🚚 ' + slEsc(slR(V.o.fat)) + ' · ' + slEsc(String(V.o.cli).slice(0, 22)); }
+    if(V.x > SL_W + 40){ V.on = false; V.prox = agora + 40000; if(et) et.style.display = 'none'; } }
+}
+const _slQuadro9 = slQuadro;
+slQuadro = function(ts){ _slQuadro9(ts); if(!SL.cv || SL.onde !== 'mapa') return;
+  try{ slQuadroV9(ts); if((SL.t || 0) % 1800 === 0 && SL.fundoTurno && SL.fundoTurno !== slTurno()){ SL.fundo = slFundo(); slMontarAgentes(); } }catch(e){ if(!SL.v9erro){ SL.v9erro = 1; console.error('sala v9 quadro:', e); } } };
+
+/* ---------- 13/24. NOVIDADES DESDE A ULTIMA VISITA (localStorage) + animacao da conquista nova ---------- */
+function slNovNorm(t){ return String(t).replace(/[\d.,%]+/g, '#').replace(/(es|s)\b/g, ''); }
+function slNovChave(){ return 'sala_vistos:' + SESSION.user; }
+function slNovLer(){ try{ return JSON.parse(localStorage.getItem(slNovChave()) || 'null'); }catch(e){ return null; } }
+function slNovGravar(o){ try{ localStorage.setItem(slNovChave(), JSON.stringify(o)); }catch(e){} }
+function slNovAtual(){
+  let C = null; try{ C = slConqCalc(); }catch(e){}
+  const rc = SL.radar ? (SL.radar.coletas[SL.radar.ult ? SL.radar.ult.ci : SL.radar.coletas.length - 1] || [])[0] || '' : '';
+  return {al: slAlertas().map(a => a.id + '|' + slNovNorm(a.t)), cq: slConqDe(SESSION.user), rei: C && C.rei ? C.mesA + '|' + C.rei.v : '', rd: rc};
+}
+function slNovidades(){
+  const A = slNovAtual(), V = slNovLer();
+  if(!V){ /* primeira visita: so guarda a foto depois que tudo carregou, senao o que chega depois vira "novo" */
+    const pronto = (typeof PED !== 'object' || !PED || PED.d || PED.erro) && (typeof MKT !== 'object' || slMkOk() || MKT.erro) && (SL.radar || SL.radarErro);
+    if(pronto) slNovGravar(A); return {n: 0, al: new Set(), itens: []}; }
+  const novos = A.cq.filter(k => !(V.cq || []).includes(k));
+  if(novos.length){ V.cq = A.cq; slNovGravar(V); const c = SL_CONQ.filter(x => novos.includes(x.k));
+    setTimeout(() => { slToast('🎉 Você ganhou: ' + c.map(x => x.ic + ' <b>' + slEsc(x.n) + '</b> (' + slEsc(x.d) + ')').join(', ') + '!', 6000); slConfete(); }, 1200); }
+  const al = new Set(A.al.filter(x => !(V.al || []).includes(x))), itens = [];
+  if(al.size) itens.push(slPl(al.size, 'alerta novo', 'alertas novos'));
+  if(A.rei && A.rei !== V.rei){ const C = SL.conq; if(C && C.rei) itens.push('👑 ' + slEsc(slPrimeiro(String(C.rei.v).replace(/^RCA - /, ''))) + ' ficou com a coroa de ' + slEsc(String(C.mesA).toLowerCase()) + ' (' + slP(C.rei.pct) + ' da meta)'); }
+  if(A.rd && V.rd && A.rd !== V.rd) itens.push('📡 Coleta nova do Radar de PMA (' + A.rd.slice(8, 10) + '/' + A.rd.slice(5, 7) + ')');
+  return {n: itens.length ? al.size + itens.length - (al.size ? 1 : 0) : 0, al, itens};
+}
+function slNovPintar(){
+  const N = slNovidades(), mu = document.querySelector('.sl-mural'); if(!mu) return;
+  let b = document.getElementById('slMuralNovo'); if(!b){ b = document.createElement('i'); b.id = 'slMuralNovo'; b.className = 'sl-novo-b'; mu.appendChild(b); }
+  b.textContent = N.n ? N.n + ' novo' + (N.n > 1 ? 's' : '') : ''; b.style.display = N.n ? '' : 'none';
+  const lst = document.getElementById('slAlertasLista');
+  if(lst){ const L = slAlertas(); lst.querySelectorAll('.sl-li').forEach((el, i) => { const a = L[i]; if(a && N.al.has(a.id + '|' + slNovNorm(a.t)) && !el.querySelector('.sl-novo')) el.insertAdjacentHTML('beforeend', '<i class="sl-novo">novo</i>'); }); }
+  const grid = document.querySelector('.sl-mural-grid'); if(grid){ let p = document.getElementById('slNovPainel'); if(p) p.remove();
+    if(N.itens.length) grid.insertAdjacentHTML('afterbegin', '<div class="sl-painel sl-nov" id="slNovPainel"><h4>✨ Desde a sua última visita</h4>' + N.itens.map(x => '<div class="sl-li">' + x + '</div>').join('') + '</div>'); }
+}
+function slNovVisto(){ const A = slNovAtual(), V = slNovLer() || {}; slNovGravar(Object.assign(V, {al: A.al, rei: A.rei, rd: A.rd, cq: A.cq}));
+  const b = document.getElementById('slMuralNovo'); if(b) b.style.display = 'none'; }
+
+/* ---------- mapa: camada da rodada 9 (volto ja, trofeus, van) ---------- */
+function slV9Mapa(){
+  const w = document.querySelector('.sl-mapa-wrap'); if(!w) return;
+  if(!document.getElementById('slV9Mapa')) w.insertAdjacentHTML('beforeend', '<div id="slV9Mapa"></div><div class="sl-van-et" id="slVanEt" style="display:none" data-sl="" title="Nota acima de R$ 3 mil do último dia: clique para ver o cliente"></div>');
+  slAusAplicar(); slTrofeusPintar(); slNovPintar();
+}
+const _slAlertasPintar9 = slAlertasPintar;
+slAlertasPintar = function(){ _slAlertasPintar9(); try{ slV9Mapa(); }catch(e){ console.error('sala v9 mapa:', e); } };
+/* o mapa inteiro cabe na tela: a altura fica limitada ao que sobra abaixo do topo fixo do Portal (Igor, 12/12/2026) */
+function slAjustarMapa(){
+  const w = document.querySelector('.sl-mapa-wrap'); if(!w) return;
+  const topo = document.querySelector('.topo-fixo'), th = topo ? topo.getBoundingClientRect().height : 0;
+  const alt = Math.max(300, innerHeight - th - 24), larg = Math.round(alt * SL_W / SL_H);
+  w.style.maxWidth = Math.max(560, larg) + 'px'; w.style.marginLeft = 'auto'; w.style.marginRight = 'auto';
+}
+window.addEventListener('resize', () => { if(typeof CURRENT !== 'undefined' && CURRENT === 'sala' && SL.onde === 'mapa') slAjustarMapa(); });
+const _slDesenharMapa9 = slDesenharMapa;
+slDesenharMapa = function(){ _slDesenharMapa9();
+  try{ slAjustarMapa(); slV9Mapa();
+    /* 18. pre-carrega o Radar em segundo plano (Marketplace e Logistica ja carregam no mapa) */
+    if(!SL.radar && !SL.radarErro && !SL.radarCarregando) setTimeout(() => { if(SL.radar || SL.radarErro) return; slRadarCarregar(); const t0 = Date.now();
+      const esp = setInterval(() => { if(!SL.radarCarregando || Date.now() - t0 > 30000){ clearInterval(esp); if(SL.onde === 'mapa') try{ slV9Mapa(); }catch(e){} } }, 500); }, 2500);
+  }catch(e){ console.error('sala v9 desenhar mapa:', e); } };
+
+/* ---------- 16. resposta dentro da sala vira balao do chat; Geovanna tambem responde no resumo ---------- */
+const _slResp9 = slResp;
+slResp = function(k, html, extra){
+  if(k && SL.onde === 'sala' && !document.getElementById('slResp') && document.getElementById('slChat')){
+    SL.chat.push(SL_MKT_EQ[k] ? {cfg: SL_MKT_EQ[k], nome: SL_MKT_EQ[k].n, t: html} : {k: SL_EXE[k] ? k : null, t: html}); slPintarChat();
+    const b = document.querySelectorAll('#slChat .sl-bal'); if(b.length) b[b.length - 1].scrollIntoView({block: 'nearest', behavior: 'smooth'}); return; }
+  const tmp = k && !SL_EXE[k] && SL_MKT_EQ[k]; if(tmp) SL_EXE[k] = SL_MKT_EQ[k];
+  try{ return _slResp9(k, html, extra); } finally { if(tmp) delete SL_EXE[k]; }
+};
+
+/* ---------- 19. VOZ LIGA/DESLIGA (lembrado no navegador) e botao fixo para parar ---------- */
+function slVozOn(){ try{ return localStorage.getItem('sala_voz') !== '0'; }catch(e){ return true; } }
+const _slFalar9 = slFalar;
+slFalar = function(txt, k, cfg, fim, vivo){ if(!slVozOn()){ const ok = vivo || (() => !!SL.ronda); setTimeout(() => { if(ok()) fim(); }, 2600 + String(txt).length * 45); return; } return _slFalar9(txt, k, cfg, fim, vivo); };
+const _slBotoesMapa9 = slBotoesMapa;
+slBotoesMapa = function(){ return _slBotoesMapa9() + '<button class="sl-pil" data-sl="voz" title="Liga ou desliga a voz da ronda e da visita guiada">' + (slVozOn() ? '🔊 Voz ligada' : '🔇 Voz desligada') + '</button>'; };
+(function(){ if(SL.pararVozTimer) return;
+  SL.pararVozTimer = setInterval(() => { let b = document.getElementById('slPararVoz'); const fala = CURRENT === 'sala' && (() => { try{ return speechSynthesis.speaking; }catch(e){ return false; } })();
+    if(!fala){ if(b) b.style.display = 'none'; return; }
+    if(!b){ b = document.createElement('button'); b.id = 'slPararVoz'; b.className = 'sl-parar-voz'; b.textContent = '⏹ Parar a voz';
+      b.onclick = () => { slRondaParar(); slPararVoz(); try{ speechSynthesis.cancel(); }catch(e){} slAtualizarBotaoVoz(); if(document.getElementById('slChat')) slPintarChat(); b.style.display = 'none'; }; document.body.appendChild(b); }
+    b.style.display = ''; }, 400); })();
+
+/* ---------- cliques novos ---------- */
+const _slClique9 = slClique;
+slClique = function(ev){
+  const b = ev.target.closest('[data-sl]'), a = b ? b.dataset.sl : '';
+  if(a.indexOf('cli:') === 0){ const cn = a.slice(4); if(!cn) return; const r = ROWS.find(x => x.cn === cn); slRespIr({k: 'c', id: cn, rot: r ? slCliNome(r) : cn}); return; }
+  if(a.indexOf('vend:') === 0){ const v = a.slice(5); if(v) slRespIr({k: 'v', id: v, rot: v}); return; }
+  if(a.indexOf('ruaplaca:') === 0){ slRuaPlaca(+a.slice(9)); return; }
+  if(a.indexOf('ruapma:') === 0){ slRuaPma(+a.slice(7)); return; }
+  if(a === 'voz'){ const on = !slVozOn(); try{ localStorage.setItem('sala_voz', on ? '1' : '0'); }catch(e){} if(!on){ try{ speechSynthesis.cancel(); }catch(e){} }
+    document.querySelectorAll('#v-sala [data-sl="voz"]').forEach(x => { x.textContent = on ? '🔊 Voz ligada' : '🔇 Voz desligada'; }); return; }
+  if(a === 'resp:ouvir'){ if(!SL.respAtual) return; try{ speechSynthesis.cancel(); }catch(e){} const tok = SL.respTok; _slFalar9(slTextoPuro(SL.respAtual.html), SL.respAtual.k, SL_MKT_EQ[SL.respAtual.k] || null, () => {}, () => SL.respTok === tok); return; }
+  const r = _slClique9(ev);
+  if(a === 'mural'){ const m = document.getElementById('slMural'); if(m && m.style.display !== 'none') setTimeout(slNovVisto, 1500); }
+  return r;
+};
+
+/* ---------- 21. hall da fama tambem como quadro na parede da recepcao; cadeira vazia na cena ---------- */
+const _slCenaPintar9 = slCenaPintar;
+slCenaPintar = function(atores, reuniao){ _slCenaPintar9(atores, reuniao);
+  try{ const c = document.getElementById('slCenaCv'); if(!c) return; const g = c.getContext('2d'); const t = slTurno();
+    if(SL.sala === 'rec' && !reuniao){ const [qx, qy, qw, qh] = SC_Q; g.fillStyle = '#C9A227'; g.fillRect(qx, qy, qw, qh); g.fillStyle = '#2A3E7E'; g.fillRect(qx + 2, qy + 2, qw - 4, qh - 4);
+      g.fillStyle = '#F5C400'; [[qx + 10, qy + 8, 13, 6], [qx + 10, qy + 5, 2, 3], [qx + 15, qy + 4, 3, 4], [qx + 21, qy + 5, 2, 3]].forEach(p => g.fillRect(p[0], p[1], p[2], p[3]));
+      g.fillStyle = '#FFFFFF'; g.font = 'bold 4px sans-serif'; g.textAlign = 'center'; g.fillText('HALL DA FAMA', qx + qw / 2, qy + qh - 4); g.textAlign = 'start'; }
+    if(t !== 'dia'){ const r = SL_S.win; if(r) [10, 40].forEach(x => { g.fillStyle = t === 'noite' ? 'rgba(12,18,52,.6)' : 'rgba(255,120,30,.3)'; g.fillRect(x, 6, r[2], r[3]); }); }
+  }catch(e){ console.error('sala v9 cena:', e); } };
+
+/* ---------- estilo ---------- */
+(function(){ if(document.getElementById('slV9Css')) return; const s = document.createElement('style'); s.id = 'slV9Css'; s.textContent =
+  '.sl-lk{cursor:pointer;color:#2A3E7E;text-decoration:underline dotted;text-underline-offset:2px}.sl-lk:hover{background:#FFF3B0}' +
+  '.sl-rua-placa{position:absolute;transform:translateX(-50%);font:700 10px/1.2 system-ui,sans-serif;color:#4A3316;background:#F4EBDD;border:2px solid #7A4A22;border-radius:3px;padding:2px 5px;white-space:nowrap;cursor:pointer;z-index:3;box-shadow:0 0 0 2px #F5C400,0 0 10px 3px rgba(245,196,0,.75);animation:slPlaca 2.2s ease-in-out infinite}' +
+  '.sl-rua-placa.ok{box-shadow:none;animation:none;opacity:.8}.sl-rua-placa:hover{transform:translateX(-50%) scale(1.08)}' +
+  '@keyframes slPlaca{50%{box-shadow:0 0 0 2px #F5C400,0 0 16px 6px rgba(245,196,0,.95)}}' +
+  '.sl-rua-pma{position:absolute;transform:translate(-50%,-100%);background:#E04B3A;color:#fff;font:800 10px/1.1 system-ui,sans-serif;text-align:center;padding:3px 2px;border:2px solid #8E1F14;border-radius:2px;cursor:pointer;z-index:4;letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+  '.sl-rua-pma:hover{filter:brightness(1.12)}.sl-rua-risco{position:absolute;transform:translate(-100%,0);font-size:15px;cursor:pointer;z-index:4;filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))}' +
+  '.sl-volto{position:absolute;transform:translate(-50%,-50%);background:#F5C400;color:#1A1C2C;font:700 10px/1.2 system-ui,sans-serif;padding:2px 6px;border:2px solid #1A1C2C;border-radius:3px;white-space:nowrap;pointer-events:auto;z-index:3}' +
+  '.sl-trof{position:absolute;transform:translate(-50%,-50%);font-size:19px;cursor:pointer;z-index:3;filter:drop-shadow(0 1px 1px rgba(0,0,0,.45))}.sl-trof.atr{animation:slTic 1.6s ease-in-out infinite}' +
+  '@keyframes slTic{50%{transform:translate(-50%,-50%) rotate(-12deg)}}' +
+  '.sl-van-et{position:absolute;transform:translate(-50%,-100%);background:#fff;border:2px solid #2A3E7E;border-radius:10px;padding:1px 7px;font:700 10.5px/1.3 system-ui,sans-serif;color:#2A3E7E;white-space:nowrap;cursor:pointer;z-index:4}' +
+  '.sl-novo-b{position:absolute;right:-8px;bottom:-9px;background:#38B764;color:#fff;font:800 9px/1 system-ui,sans-serif;font-style:normal;padding:2px 5px;border-radius:8px;border:1.5px solid #fff}' +
+  '.sl-novo{margin-left:6px;background:#38B764;color:#fff;font:800 9px/1 system-ui,sans-serif;font-style:normal;padding:2px 5px;border-radius:8px;vertical-align:middle}' +
+  '.sl-nov{border:2px solid #38B764}.sl-hall{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}' +
+  '.sl-hall-i{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 10px;border:2px solid #C9A227;border-radius:8px;background:#FFFBEA;min-width:84px;cursor:pointer}' +
+  '.sl-hall-i b{font-size:12px;color:#2A3E7E}.sl-hall-i span{font-size:12px}.sl-hall-i em{font-style:normal;font-weight:800;color:#8A6D00;font-size:12px}' +
+  '.sl-tre-falta{margin-top:10px;padding:8px 10px;background:#FFF8D6;border-left:4px solid #F5C400;border-radius:4px}' +
+  '.sl-parar-voz{position:fixed;right:22px;bottom:22px;z-index:9999;background:#E04B3A;color:#fff;border:0;border-radius:22px;padding:10px 18px;font:700 14px system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}';
+  document.head.appendChild(s); })();
 
 /* ---------- Minha sala: os proprios numeros em grafico ---------- */
 function slDesenharMinhaSala(box, P){
