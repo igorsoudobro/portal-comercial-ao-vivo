@@ -27168,12 +27168,69 @@ try{ if(typeof SESSION === 'object' && SESSION && SESSION.user){ uxTopo(); uxEst
 .sl-sala{max-width:980px;margin:0 auto}
 .sl-cena{position:relative;max-width:980px;margin:0 auto 16px;border-radius:16px;overflow:hidden;border:3px solid #1A1C2C;box-shadow:0 8px 28px rgba(20,28,56,.16);background:#E8ECF4}
 .sl-cena canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+.sl-tvpes .sl-plaq{background:var(--sl-navyd);color:#fff;border:2px solid var(--sl-ama);border-radius:8px;padding:2px 10px;text-align:center;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:16px;line-height:1.15;white-space:nowrap}
+.sl-tvpes .sl-plaq small{display:block;color:var(--sl-ama);font-size:.72em;font-weight:600}
+.sl-tvpes .sl-plaq.vis{background:#fff;color:var(--sl-navyd);border-color:var(--sl-navyd)}.sl-tvpes .sl-plaq.vis small{color:#6b7489}
 .sl-cena .sl-plaq{position:absolute;transform:translate(-50%,0);background:var(--sl-navyd);color:#fff;border:2px solid var(--sl-ama);border-radius:8px;padding:2px 10px;text-align:center;
   font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:clamp(11px,1.5vw,17px);line-height:1.15;white-space:nowrap;pointer-events:none}
 .sl-cena .sl-plaq small{display:block;color:var(--sl-ama);font-size:.72em;font-weight:600;letter-spacing:.03em}
 .sl-cena .sl-plaq.vis{background:#fff;color:var(--sl-navyd);border-color:var(--sl-navyd)}
 .sl-cena .sl-plaq.vis small{color:#6b7489}
 .sl-centro{max-width:820px;margin:0 auto}
+.sl-alerta{position:absolute;transform:translate(-50%,-50%);width:clamp(16px,2vw,24px);height:clamp(16px,2vw,24px);border-radius:50%;background:#E04B3A;color:#fff;border:2px solid #1A1C2C;
+  font-weight:900;font-size:clamp(10px,1.2vw,15px);display:flex;align-items:center;justify-content:center;cursor:pointer;animation:slPulso 1.2s ease-in-out infinite;z-index:3}
+@keyframes slPulso{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.22)}}
+.sl-alertas .sl-li{cursor:pointer}.sl-alertas .sl-li:hover{background:#FFF4F2}.sl-alertas .sl-li em{color:#E04B3A;font-weight:900}
+.sl-ronda{position:absolute;transform:translate(-50%,-100%);background:#fff;border:2px solid #1A1C2C;border-radius:10px;padding:6px 10px;max-width:46%;font-size:clamp(10px,1.1vw,13.5px);line-height:1.4;color:#1E2E5F;
+  box-shadow:3px 3px 0 rgba(26,28,44,.2);z-index:4;pointer-events:none}
+.sl-ronda b.q{display:block;font-family:'Barlow Condensed',sans-serif;font-size:.85em;color:#8a93a6;text-transform:uppercase;letter-spacing:.05em}
+.sl-tvrec{position:absolute;transform:translate(-50%,0);background:#13204A;border:2px solid #1A1C2C;border-radius:4px;padding:2px 5px;color:#fff;font-size:clamp(7px,.8vw,10.5px);line-height:1.25;width:14%;pointer-events:none}
+.sl-tvrec .bar{height:clamp(4px,.5vw,7px);background:#2A3E7E;border-radius:2px;margin:2px 0;overflow:hidden}.sl-tvrec .bar i{display:block;height:100%;background:#F5C400}
+.sl-tvrec b{color:#F5C400}
+.sl-toast{position:fixed;left:50%;top:84px;transform:translateX(-50%);background:#1E2E60;color:#fff;border:2px solid #F5C400;border-radius:12px;padding:10px 18px;font-size:15px;z-index:9999;box-shadow:0 8px 28px rgba(0,0,0,.25);transition:opacity .4s}
+.sl-placar .sl-pq{font-size:11.5px;color:#7a8396;margin:-4px 0 6px}.sl-placar h5{margin:8px 0 3px;font-size:12px;color:var(--sl-navy);text-transform:uppercase;letter-spacing:.03em}
+.sl-placar .pl{display:flex;justify-content:space-between;gap:8px;padding:3px 6px;font-size:12.5px;border-radius:6px}.sl-placar .pl.eu{background:#FFF8DC;font-weight:700}.sl-placar .pl b{color:var(--sl-navy)}
+.sl-busca{display:flex;gap:8px;align-items:center;margin:0 0 8px}.sl-busca input{flex:1;border:1.5px solid var(--sl-navy);border-radius:999px;padding:7px 14px;font:inherit;font-size:13.5px;color:var(--sl-navy);outline:none}
+.sl-busca input:focus{box-shadow:0 0 0 3px rgba(245,196,0,.45)}
+.sl-resp{display:flex;gap:12px;align-items:flex-start;background:#fff;border:2px solid #1A1C2C;border-radius:12px;padding:10px 14px;margin:0 0 10px;box-shadow:3px 3px 0 rgba(26,28,44,.15);font-size:13.5px;line-height:1.55;color:#1E2E5F}
+.sl-resp canvas{flex:none;image-rendering:pixelated}.sl-resp b.q{display:block;font-family:'Barlow Condensed',sans-serif;font-size:12px;color:#8a93a6;text-transform:uppercase;letter-spacing:.05em}
+.sl-resp .ops{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center;font-size:12px;color:#7a8396}
+.sl-conq .cq{display:flex;gap:8px;align-items:flex-start;padding:4px 6px;border-radius:6px;font-size:12.5px}.sl-conq .cq.eu{background:#FFF8DC}
+.sl-conq .ic{font-size:16px;line-height:1.2}.sl-conq .d{color:#8a93a6;font-size:11.5px}.sl-conq .q{color:var(--sl-navy)}.sl-conq .q i{color:#a3a9b6}
+.sl-rua-ctl{display:flex;flex-wrap:wrap;gap:14px;align-items:center;font-size:13px;color:#4a5368;font-weight:600;margin:0 0 8px}
+.sl-rua-ctl select{border:1.5px solid var(--sl-navy);border-radius:999px;padding:5px 10px;font:inherit;color:var(--sl-navy);background:#fff}
+.sl-rua-tot{margin-left:auto;color:var(--sl-navy)}
+.sl-rua-leg{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:#4a5368;margin:0 0 8px}.sl-rua-leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-2px}
+.sl-rua-leg .v i{background:#38B764}.sl-rua-leg .a i{background:#F5C400}.sl-rua-leg .r i{background:#E04B3A}.sl-rua-leg .p i{background:#7A7A7A}
+.sl-rua-wrap{overflow-x:auto;border:2px solid #1A1C2C;border-radius:10px;background:#8EC5E8}
+.sl-rua-in{position:relative}.sl-rua-in canvas{display:block;image-rendering:pixelated;cursor:pointer}
+.sl-rua-et{position:absolute;transform:translateX(-50%);color:#fff;font-size:10px;font-weight:700;line-height:1.1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;padding:1px 2px}
+.sl-rua-et.p{color:#d8d8d8}
+.sl-tre-fams{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.sl-tre{display:grid;grid-template-columns:1.2fr 1fr;gap:14px}.sl-tre .sl-tre-precos{grid-column:1/-1}
+.sl-tre h3{margin:0 0 8px;font-family:'Barlow Condensed',sans-serif;font-size:24px;color:var(--sl-navy)}.sl-tre p{font-size:13.5px;line-height:1.55;margin:0 0 8px}.sl-tre ul{margin:0 0 8px;padding-left:18px;font-size:13.5px}
+.sl-tre-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 10px}.sl-tre-kpis div{background:#F4F6FB;border-radius:8px;padding:8px}.sl-tre-kpis b{display:block;font-size:17px;color:var(--sl-navy)}.sl-tre-kpis span{font-size:11.5px;color:#7a8396}
+.sl-tre-tw{overflow-x:auto}.sl-tre table{border-collapse:collapse;width:100%;font-size:12.5px}.sl-tre th{background:var(--sl-navy);color:#fff;padding:5px 8px;font-weight:600;border:1px solid #fff}
+.sl-tre td{padding:5px 8px;border-bottom:1px solid #E6E9F0}.sl-tre td small{display:block;color:#a3a9b6;font-size:10.5px}.sl-tre td.n{text-align:right;white-space:nowrap}.sl-tre td.sug{background:#FFF8DC}.sl-tre td.site{font-weight:700}
+@media(max-width:900px){.sl-tre{grid-template-columns:1fr}.sl-tre-kpis{grid-template-columns:repeat(2,1fr)}}
+.sl-acoes{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin:-4px auto 16px;font-size:13px;color:#4a5368;font-weight:600}
+.sl-acoes select{border:1.5px solid var(--sl-navy);border-radius:999px;padding:6px 12px;font-family:inherit;font-size:13px;color:var(--sl-navy);background:#fff;max-width:260px}
+.sl-tvsala{position:relative;max-width:1120px;margin:0 auto 16px;border:3px solid #1A1C2C;border-radius:16px;overflow:hidden;background:linear-gradient(#E8ECF4 0 80%,#B8C2D8 80% 81%,#B98A5A 81% 100%);
+  display:grid;grid-template-columns:190px minmax(0,1fr);gap:16px;padding:18px 18px 14px}
+@media (max-width:900px){.sl-tvsala{grid-template-columns:1fr}.sl-tvpes{flex-direction:row!important;justify-content:center}}
+.sl-tvpes{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px}
+.sl-tvpes canvas{image-rendering:pixelated}
+.sl-tvpes .sl-plaq{position:static;transform:none}
+.sl-tvgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px 18px}
+@media (max-width:700px){.sl-tvgrid{grid-template-columns:1fr}}
+.sl-tv{background:#1A1C2C;border-radius:10px;padding:7px 8px 9px;position:relative;box-shadow:0 5px 0 #333C57}
+.sl-tv:after{content:"";position:absolute;left:44%;right:44%;bottom:-11px;height:6px;background:#333C57;border-radius:0 0 4px 4px}
+.sl-tvtit{display:flex;justify-content:space-between;align-items:center;gap:6px;color:#fff;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:15px;letter-spacing:.03em;text-transform:uppercase;padding:0 2px 6px}
+.sl-tvtit button{background:var(--sl-ama);color:var(--sl-navyd);border:0;border-radius:4px;font-weight:800;cursor:pointer;padding:1px 8px;font-size:13px}
+.sl-tvtit .sl-tvsel{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--sl-ama);text-transform:none}
+.sl-tvtela{background:#13204A;border-radius:4px;border:2px solid #333C57}
+.sl-tvtela svg{display:block;width:100%;height:auto}
+.sl-tvcanais{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 auto 12px}
 .sl-palco{background:linear-gradient(#E8ECF4 0 44%,#C9A06E 44% 100%);border-radius:16px;position:relative;min-height:300px;overflow:hidden;border:1px solid #E3E7F0}
 .sl-palco canvas.sl-big{position:absolute;left:50%;bottom:62px;transform:translateX(-50%);image-rendering:pixelated}
 .sl-palco .sl-mesa{position:absolute;left:10%;right:10%;bottom:28px;height:46px;background:#EF7D57;border:3px solid #1A1C2C;border-radius:4px}
@@ -27251,18 +27308,18 @@ const SL_EXE = {
   pedro:   {n: 'Pedro',   c: 'Diretor Geral',          sala: 'dir', b: 'c1', cab: 'preto',    pele: 'clara',  f: 0, tom: 0.9, vel: 1.0},
   naira:   {n: 'Naira',   c: 'Diretora Financeira',    sala: 'fin', b: 'c4', cab: 'loiro',    pele: 'clara',  f: 1, tom: 1.1, vel: 1.0},
   enzo:    {n: 'Enzo',    c: 'Diretor Comercial',      sala: 'com', b: 'c1', cab: 'castanho', pele: 'clara',  f: 0, tom: 1.0, vel: 1.05, barba: 1},
-  julia:   {n: 'Júlia',   c: 'Diretora Key Account',   sala: 'ka',  b: 'c5', cab: 'preto',    pele: 'clara',  f: 1, tom: 1.2, vel: 1.05},
-  fellipe: {n: 'Fellipe', c: 'Diretor Regional 1',     sala: 'r1',  b: 'c3', cab: 'careca',   pele: 'clara',  f: 0, tom: 0.8, vel: 1.0},
-  jonas:   {n: 'Jonas',   c: 'Diretor Regional 2',     sala: 'r2',  b: 'c1', cab: 'preto',    pele: 'morena', f: 0, tom: 0.95, vel: 1.05},
+  julia:   {n: 'Júlia',   c: 'Analista Key Account',   sala: 'ka',  b: 'c5', cab: 'preto',    pele: 'clara',  f: 1, tom: 1.2, vel: 1.05},
+  fellipe: {n: 'Fellipe', c: 'Supervisor Regionais 1', sala: 'r1',  b: 'c3', cab: 'careca',   pele: 'clara',  f: 0, tom: 0.8, vel: 1.0},
+  jonas:   {n: 'Jonas',   c: 'Analista Regionais 2',   sala: 'r2',  b: 'c1', cab: 'preto',    pele: 'morena', f: 0, tom: 0.95, vel: 1.05},
   igor:    {n: 'Igor',    c: 'Diretor de Marketplaces', sala: 'mkt', b: 'c1', cab: 'loiro',   pele: 'clara',  f: 0, tom: 1.1, vel: 1.1},
   luisa:   {n: 'Luisa',   c: 'Diretora de Logística',  sala: 'log', b: 'c4', cab: 'castanho', pele: 'clara',  f: 1, tom: 1.0, vel: 1.0}};
 const SL_DONO = {r1: 'Fellipe Argentati', r2: 'Jonas de Paula', ka: 'Júlia Barros'};
 const SL_MOD = {r1: 'RCA', r2: 'Regionais 2 + Distr/Aliment', ka: 'Key Account', com: 'Time interno'};
 
 /* ---------- planta do predio (coordenadas logicas 600 x 360) ---------- */
-const SL_W = 600, SL_H = 360, SL_B = [24, 30, 576, 306], SL_TOP = [34, 144], SL_COR = [144, 192], SL_BOT = [192, 302];
+const SL_W = 690, SL_H = 360, SL_B = [24, 30, 666, 306], SL_TOP = [34, 144], SL_COR = [144, 192], SL_BOT = [192, 302];
 const SL_CIMA = [['rec', 'Recepção', 96], ['fin', 'Financeiro', 96], ['reu', 'Sala de reunião', 136], ['dir', 'Diretoria', 100], ['com', 'Comercial', 0]];
-const SL_BAIXO = [['ka', 'Key Account', 88], ['r1', 'Regional 1', 84], ['r2', 'Regional 2', 84], ['mkt', 'Marketplace', 90], ['log', 'Logística', 84], ['eu', 'Minha sala', 0]];
+const SL_BAIXO = [['ka', 'Key Account', 88], ['r1', 'Regional 1', 84], ['r2', 'Regional 2', 84], ['mkt', 'Marketplace', 90], ['log', 'Logística', 84], ['tre', 'Treinamento', 86], ['eu', 'Minha sala', 0]];
 function slPlanta(){
   if(SL.salas) return SL.salas;
   const S = {};
@@ -27279,7 +27336,7 @@ function slR(v){ v = +v || 0; const a = Math.abs(v), s = v < 0 ? '−' : '';
   if(a >= 1e6) return s + 'R$ ' + (a / 1e6).toLocaleString('pt-BR', {maximumFractionDigits: 2}) + ' mi';
   if(a >= 1e4) return s + 'R$ ' + (a / 1e3).toLocaleString('pt-BR', {maximumFractionDigits: 1}) + ' mil';
   return s + 'R$ ' + a.toLocaleString('pt-BR', {maximumFractionDigits: 0}); }
-const slPl = (n, p) => slN(n) + ' ' + p + (Math.round(n) === 1 ? '' : 's');
+const slPl = (n, p, pl) => slN(n) + ' ' + (Math.round(n) === 1 ? p : (pl || p + 's'));
 const slN = v => (+v || 0).toLocaleString('pt-BR', {maximumFractionDigits: 0});
 const slP = v => (v == null || !isFinite(v)) ? '—' : (v * 100).toLocaleString('pt-BR', {maximumFractionDigits: 0}) + '%';
 const slHoje = () => new Date().toLocaleDateString('sv');
@@ -27379,7 +27436,7 @@ function slCarregarArte(){
 function slHex(h){ return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; }
 function slRecorte(k){ const r = SL_S[k]; const c = document.createElement('canvas'); c.width = r[2]; c.height = r[3]; c.getContext('2d').drawImage(SL.img, r[0], r[1], r[2], r[3], 0, 0, r[2], r[3]); return c; }
 /* boneco = recorte do pacote com cabelo e pele trocados (uma passada so, primeira regra que casar) */
-function slBoneco(cfg){
+function slBonecoBase(cfg){
   const key = JSON.stringify(cfg); if(SL.cache[key]) return SL.cache[key];
   const base = SL_BASE[cfg.b] || SL_BASE.c1, c = slRecorte(cfg.b || 'c1'), g = c.getContext('2d');
   const im = g.getImageData(0, 0, c.width, c.height), px = im.data;
@@ -27412,7 +27469,7 @@ function slCfgPorNome(nome){ let h = 0; String(nome).split('').forEach(ch => { h
   const bs = f ? ['c2', 'c4', 'c5'] : ['c1', 'c1', 'c3'];
   const cs = f ? ['preto', 'castanho', 'loiro', 'ruivo', 'castanho'] : ['preto', 'castanho', 'loiro', 'preto', 'castanho', 'careca'];
   const ps = ['clara', 'morena', 'negra', 'clara'];
-  return {b: bs[h % bs.length], cab: cs[(h >> 3) % cs.length], pele: ps[(h >> 6) % 4], f: f ? 1 : 0, tom: f ? 1.15 : 0.9, vel: 1.05}; }
+  return {b: bs[h % bs.length], cab: cs[(h >> 3) % cs.length], pele: ps[(h >> 6) % 4], f: f ? 1 : 0, tom: f ? 1.15 : 0.9, vel: 1.05, pn: nome}; }
 
 /* ---------- meu boneco (no navegador) ---------- */
 function slChaveEu(){ return 'sala_boneco:' + String((SESSION && SESSION.user) || ''); }
@@ -27431,7 +27488,7 @@ function slFundo(){
   const logo = (x, y, w) => { const h = Math.round(SL.logo.height * w / SL.logo.width); g.imageSmoothingEnabled = true; g.drawImage(SL.logo, x, y, w, h); g.imageSmoothingEnabled = false; };
   R(0, 0, SL_W, SL_H, '#5E8C3A');
   R(0, 310, SL_W, 324, '#C9C3B6'); R(0, 324, SL_W, SL_H, '#3E4048'); for(let x = 6; x < SL_W; x += 30) R(x, 341, x + 14, 342, '#E8E2D4');
-  [[10, 40], [10, 120], [10, 200], [10, 280], [590, 50], [590, 140], [590, 230], [590, 296], [80, 16], [200, 12], [320, 16], [440, 12], [540, 16]].forEach(p => arvore(p[0], p[1]));
+  [[10, 40], [10, 120], [10, 200], [10, 280], [SL_W - 10, 50], [SL_W - 10, 140], [SL_W - 10, 230], [SL_W - 10, 296], [80, 16], [200, 12], [320, 16], [440, 12], [540, 16], [640, 12]].forEach(p => arvore(p[0], p[1]));
   R(SL_B[0], SL_B[1], SL_B[2], SL_B[3], '#1E2E60');
   tabuas(SL_B[0] + 4, SL_COR[0], SL_B[2] - 4, SL_COR[1], '#F4F0E8', '#DDD5C6');
   const S = slPlanta(), temEu = slTemMinhaSala();
@@ -27466,11 +27523,30 @@ function slFundo(){
   ['#F5C400', '#1A1C2C', '#F4A020'].forEach((cor, i) => { R(s.x0 + 8 + i * 18, s.y0 + 52, s.x0 + 20 + i * 18, s.y0 + 62, cor); g.strokeStyle = '#1A1C2C'; g.strokeRect(s.x0 + 8.5 + i * 18, s.y0 + 52.5, 11, 9); });
   s = S.log; put('shelf', s.x0 + 4, s.y0 + 2); put('shelf', s.x0 + 30, s.y0 + 2);
   [[4, 56], [14, 56], [9, 48], [62, 56]].forEach(p => { R(s.x0 + p[0], s.y0 + p[1], s.x0 + p[0] + 9, s.y0 + p[1] + 8, '#C8A068'); R(s.x0 + p[0] + 4, s.y0 + p[1], s.x0 + p[0] + 5, s.y0 + p[1] + 8, '#E8D8B0'); });
+  s = S.tre; if(s){
+    R(s.x0 + 8, s.y0 + 3, s.x1 - 8, s.y0 + 22, '#FFFFFF'); g.strokeStyle = '#566C86'; g.strokeRect(s.x0 + 8.5, s.y0 + 3.5, s.x1 - s.x0 - 17, 18);
+    [6, 10, 8, 13].forEach((h, i) => R(s.x0 + 14 + i * 7, s.y0 + 18 - h, s.x0 + 18 + i * 7, s.y0 + 18, i === 3 ? '#F5C400' : '#4A6EC8'));
+    R(s.x1 - 34, s.y0 + 7, s.x1 - 14, s.y0 + 8, '#B13E53'); R(s.x1 - 34, s.y0 + 11, s.x1 - 18, s.y0 + 12, '#566C86'); R(s.x1 - 34, s.y0 + 15, s.x1 - 22, s.y0 + 16, '#566C86');
+    for(let i = 0; i < 3; i++){ put('chair_g', s.x0 + 10 + i * 22, s.y0 + 32); put('chair_g', s.x0 + 10 + i * 22, s.y0 + 54); }
+    R(s.x1 - 14, s.y0 + 30, s.x1 - 4, s.y0 + 70, '#8A6A48'); ['#2A3E7E', '#F5C400', '#38B764', '#E04B3A', '#4A6EC8', '#F4A020'].forEach((c, i) => R(s.x1 - 13, s.y0 + 32 + i * 6, s.x1 - 5, s.y0 + 36 + i * 6, c));
+  }
   s = S.eu;
   if(temEu){ R(s.x0 + 8, s.y0 + 4, s.x1 - 8, s.y0 + 26, '#FFFFFF'); g.strokeStyle = '#2A3E7E'; g.lineWidth = 2; g.strokeRect(s.x0 + 9, s.y0 + 5, s.x1 - s.x0 - 18, 20); g.lineWidth = 1;
     [5, 9, 7, 12, 10, 15].forEach((h, i) => R(s.x0 + 14 + i * 7, s.y0 + 23 - h, s.x0 + 18 + i * 7, s.y0 + 23, i < 5 ? '#4A6EC8' : '#F5C400'));
     put('tbl_s', s.x0 + 18, s.y0 + 44); put('comp', s.x0 + 24, s.y0 + 32); }
-  else { put('coffee', s.x0 + 20, s.y0 + 10); put('mug', s.x0 + 30, s.y0 + 14); put('sofa_g', s.x0 + 14, s.y0 + 50); put('plant', s.x1 - 18, s.y0 + 4); }
+  else {
+    /* COPA (Igor, 12/12/2026): bancada com pia, cooktop, micro-ondas e cafeteira; geladeira; mesa com cadeiras */
+    const bx0 = s.x0 + 4, bx1 = s.x1 - 22, by = s.y0 + 4;
+    R(bx0, by, bx1, by + 14, '#9AA3B5'); R(bx0, by, bx1, by + 3, '#E8ECF4'); R(bx0, by + 13, bx1, by + 14, '#566C86');
+    R(bx0 + 4, by + 4, bx0 + 16, by + 10, '#94B0C2'); R(bx0 + 5, by + 5, bx0 + 15, by + 9, '#41A6F6'); R(bx0 + 9, by + 1, bx0 + 11, by + 5, '#566C86');   /* pia */
+    R(bx0 + 20, by + 4, bx0 + 34, by + 11, '#333C57'); [[23, 6], [30, 6]].forEach(q => { g.strokeStyle = '#B13E53'; g.strokeRect(bx0 + q[0] - 1.5, by + q[1] - 0.5, 4, 3); });   /* cooktop */
+    R(bx0 + 38, by - 3, bx0 + 50, by + 5, '#333C57'); R(bx0 + 39, by - 2, bx0 + 46, by + 4, '#1A1C2C'); R(bx0 + 47, by - 1, bx0 + 49, by + 1, '#38B764');   /* micro-ondas */
+    put('coffee', bx0 + 53, by - 6); put('mug', bx0 + 61, by - 2);
+    R(s.x1 - 19, s.y0 + 2, s.x1 - 4, s.y0 + 30, '#F4F4F4'); g.strokeStyle = '#1A1C2C'; g.strokeRect(s.x1 - 18.5, s.y0 + 2.5, 14, 27); R(s.x1 - 18, s.y0 + 12, s.x1 - 5, s.y0 + 13, '#B8C2D8'); R(s.x1 - 7, s.y0 + 6, s.x1 - 6, s.y0 + 10, '#566C86'); R(s.x1 - 7, s.y0 + 16, s.x1 - 6, s.y0 + 22, '#566C86');   /* geladeira */
+    put('chair_g', s.x0 + 14, s.y0 + 34); put('chair_g', s.x0 + 44, s.y0 + 34); put('tbl_s', s.x0 + 20, s.y0 + 46); put('mug', s.x0 + 24, s.y0 + 43); put('mug', s.x0 + 36, s.y0 + 43);
+    put('chair_g', s.x0 + 14, s.y0 + 58); put('chair_g', s.x0 + 44, s.y0 + 58);
+    put('cooler', s.x1 - 14, s.y0 + 44); put('plant', s.x1 - 18, s.y1 - 22);
+  }
   /* CORREDOR com sofa, planta, bebedouro (Igor, 11/12/2026): encostados nas paredes, entre as portas, sem fechar a passagem */
   const portas = lado => Object.values(S).filter(x => x.cima === lado).map(x => x.porta).sort((a, b) => a - b);
   const vaos = lado => { const P = [SL_B[0] + 4].concat(portas(lado)).concat([SL_B[2] - 4]); const L = [];
@@ -27505,7 +27581,9 @@ function slQuadro(ts){
   /* passo pelo RELOGIO, nao por quadro: aba em segundo plano roda poucos quadros e o boneco nao pode se arrastar */
   const k = Math.min(20, Math.max(1, ((ts || 0) - (SL.ts || ts || 0)) / 16.7)); SL.ts = ts;
   g.drawImage(SL.fundo, 0, 0);
-  SL.ag.forEach(a => { if(a.fixo) return; if(slAndar(a, 0.22 * k)){ if(--a.esp < 0){ const p = slPontoLivre(slPlanta()[a.sala]); a.tx = p.x; a.ty = p.y; a.esp = 80 + Math.random() * 200; } } });
+  SL.ag.forEach(a => { if(a.fixo) return;
+    if(a.rondaOn){ if(slAndar(a, 1.1 * k)){ if(a.rota && a.rota.length){ const q = a.rota.shift(); a.tx = q[0]; a.ty = q[1]; } else if(a.chegar){ const f = a.chegar; a.chegar = null; f(); } } return; }
+    if(slAndar(a, 0.22 * k)){ if(--a.esp < 0){ const p = slPontoLivre(slPlanta()[a.sala]); a.tx = p.x; a.ty = p.y; a.esp = 80 + Math.random() * 200; } } });
   const eu = SL.euAg; if(eu){ if(slAndar(eu, 1.2 * k)){ if(eu.rota.length){ const p = eu.rota.shift(); eu.tx = p[0]; eu.ty = p[1]; } else if(eu.chegar){ const f = eu.chegar; eu.chegar = null; f(); } } }
   const todos = SL.ag.concat(eu ? [eu] : []).sort((a, b) => a.y - b.y);
   todos.forEach(a => { const s = slBoneco(a.cfg); const anda = Math.hypot(a.tx - a.x, a.ty - a.y) > 0.6; const pulo = anda && ((SL.t >> 3) & 1) ? 1 : 0;
@@ -27557,12 +27635,21 @@ function slMenu(){
 }
 
 /* ---------- tela ---------- */
+function slVendsVisiveis(){
+  const fora = /^(INATIVO|Outras entradas|Em Aberto|COTA|Dobro|MKT Dobro|A definir)?$/i;
+  let L;
+  if(SESSION.isAdmin || SESSION.ehModerador){ const set = new Set(); ROWS.forEach(r => { if(r.venda && r.v) set.add(r.v); }); (CARTEIRA || []).forEach(c => { if(c.v) set.add(c.v); }); L = [...set]; }
+  else L = [...(VEND_VIS || [])];
+  return L.filter(v => !fora.test(String(v).trim())).sort((a, b) => a.replace(/^RCA - /, '').localeCompare(b.replace(/^RCA - /, ''), 'pt'));
+}
 function vSala(){
   const box = document.getElementById('v-sala'); if(!box) return;
   if(!SL.img || !SL.pronto){ box.innerHTML = '<div class="sl-painel">Montando o escritório…</div>'; slCarregarArte().then(() => { SL.pronto = true; vSala(); }); return; }
   if(SL.user !== SESSION.user){ SL.user = SESSION.user; SL.eu = slLerEu(); SL.onde = 'mapa'; SL.fundo = null; SL.salas = null; }
   if(!SL.eu){ slTelaEscolha(box); return; }
+  if(SL.onde === 'sala' && SL.sala && SL.tv){ slDesenharTVs(); return; }
   if(SL.onde === 'sala' && SL.sala){ slDesenharSala(); return; }
+  if(SL.onde === 'rua'){ slDesenharRua(); return; }
   slDesenharMapa();
 }
 function slBarraTopo(titulo, sub, voltar){
@@ -27570,7 +27657,7 @@ function slBarraTopo(titulo, sub, voltar){
     (voltar ? '<button class="sl-pil" data-sl="mapa">← Voltar ao corredor</button>' : '') +
     [['mes', 'Mês atual'], ['ontem', 'Ontem'], ['pers', 'Personalizado']].map(p => '<button class="sl-pil' + (SL.per === p[0] ? ' on' : '') + '" data-sl="per:' + p[0] + '">' + p[1] + '</button>').join('') +
     '<span class="sl-pers' + (SL.per === 'pers' ? ' on' : '') + '"><input type="date" id="slDe" value="' + slEsc(SL.de) + '"> a <input type="date" id="slAte" value="' + slEsc(SL.ate) + '"></span>' +
-    (voltar ? '<button class="sl-pil ama" data-sl="ouvir">' + (SL.fala ? '■ Parar' : '▶ Ouvir') + '</button>' : '<button class="sl-pil" data-sl="boneco">Trocar meu boneco</button>') +
+    (voltar ? '<button class="sl-pil ama" data-sl="ouvir">' + (SL.fala ? '■ Parar' : '▶ Ouvir') + '</button>' : slBotoesMapa()) +
     '</div></div>';
 }
 function slDesenharMapa(){
@@ -27584,19 +27671,32 @@ function slDesenharMapa(){
   /* painel lateral: quem esta em cada sala + o que aconteceu */
   const pes = Object.keys(SL_EXE).map(k => { const e = SL_EXE[k]; return '<div class="sl-pes" data-sl="ir:' + e.sala + '"><canvas data-exe="' + k + '"></canvas><div><b>' + slEsc(e.n) + '</b><span>' + slEsc(slStatus(k, P)) + '</span></div></div>'; }).join('');
   box.innerHTML = slBarraTopo('Sala de reunião', 'Clique numa sala: seu boneco vai até lá e o executivo apresenta os números ' + slEsc(P.rot) + '.', false) +
-    '<div class="sl-lado"><div><div class="sl-mapa-wrap"><canvas id="slCv" width="' + SL_W + '" height="' + SL_H + '"></canvas>' + et + '<div class="sl-voce" id="slVoce">' + slEsc(slPrimeiro(SESSION.user)) + ' (você)</div></div>' +
+    '<div class="sl-lado"><div><div class="sl-busca"><input id="slPerg" placeholder="🔎 Pergunte: cliente, CNPJ, produto, categoria ou vendedor" autocomplete="off"><button class="sl-pil ama" data-sl="busca">Perguntar</button></div><div class="sl-resp" id="slResp" style="display:none"></div><div class="sl-mapa-wrap"><canvas id="slCv" width="' + SL_W + '" height="' + SL_H + '"></canvas>' + et + '<div class="sl-voce" id="slVoce">' + slEsc(slPrimeiro(SESSION.user)) + ' (você)</div><div id="slAlertasMapa"></div>' + slTvRecepcao() + '</div>' +
     '<div class="sl-aviso" id="slAvisoMapa" style="display:none"></div>' +
     '<p class="sl-dica">Todos entram em todas as salas: cada executivo mostra o que o seu perfil pode ver. Na <b>Sala de reunião</b> todos apresentam em sequência.</p></div>' +
-    '<div><div class="sl-painel"><h4>Quem está no escritório</h4>' + pes + '</div><div class="sl-painel sl-atv"><h4>Atividade</h4>' + slAtividade(P) + '</div></div></div>';
+    '<div><div class="sl-painel"><h4>Quem está no escritório</h4>' + pes + '</div><div class="sl-painel sl-atv sl-alertas" id="slAlertasLista" style="display:none"></div>' + slPlacarHtml() + slConqHtml() + '<div class="sl-painel sl-atv"><h4>Atividade</h4>' + slAtividade(P) + '</div></div></div>';
   SL.cv = document.getElementById('slCv'); SL.voceEl = document.getElementById('slVoce');
   box.querySelectorAll('canvas[data-exe]').forEach(c => slCanvasDe(SL_EXE[c.dataset.exe], 2, c));
   SL.cv.addEventListener('click', ev => { const b = SL.cv.getBoundingClientRect(); const x = (ev.clientX - b.left) * SL_W / b.width, y = (ev.clientY - b.top) * SL_H / b.height;
     const s = Object.values(slPlanta()).find(s => x >= s.x0 && x <= s.x1 && y >= (s.cima ? SL_TOP[0] : s.y0) && y <= (s.cima ? s.y1 : SL_BOT[1])); if(s){ slIrPara(s.id); return; }
+    if(y >= 312){ slRondaParar(); slPararVoz(); SL.onde = 'rua'; vSala(); window.scrollTo(0, 0); return; }
     /* clique no corredor: o boneco anda ate ali (sem entrar em sala) */
     if(y >= SL_COR[0] - 4 && y <= SL_COR[1] + 4 && SL.euAg){ const eu = SL.euAg; clearTimeout(SL.tmIr); eu.chegar = null;
       const meio = (SL_COR[0] + SL_COR[1]) / 2 + 6, xx = Math.max(SL_B[0] + 12, Math.min(SL_B[2] - 12, x));
       eu.rota = Math.abs(eu.y - meio) > 2 ? [[xx, meio]] : []; if(eu.rota.length){ eu.tx = eu.x; eu.ty = meio; } else { eu.tx = xx; eu.ty = meio; } } });
   if(!SL.raf) SL.raf = requestAnimationFrame(slQuadro);
+  slAlertasPintar();
+  /* os alertas de Logistica e Marketplace dependem de dados que carregam a parte: busca uma vez e repinta */
+  if(!SL.bgCarga){ SL.bgCarga = true; setTimeout(() => {
+    const L = [];
+    if(typeof pedCarregar === 'function' && typeof PED === 'object' && !PED.d && !PED.erro) L.push(Promise.resolve(pedCarregar(false)).catch(() => {}));
+    /* o Marketplace carrega para todos: a coroa compara o % da meta de Marketplaces com o dos vendedores */
+    if(typeof mgCarregar === 'function' && typeof MKT === 'object' && !(MKT.d && TTK.d && AMZ.d)) L.push(Promise.resolve(mgCarregar(false)).catch(() => {}));
+    Promise.all(L).then(() => { SL.alertas = null; if(SL.onde === 'mapa'){ slAlertasPintar(); const cq = document.getElementById('slConqPainel'); if(cq) cq.outerHTML = slConqHtml(); } }); }, 1500); }
+  setTimeout(slFesta, 900);
+  /* o mapa pode ser redesenhado no meio da ronda (dados que chegam): repoe o balao */
+  if(SL.ronda && SL.rondaBalao) slRondaBalao(SL.rondaBalao.id, SL.rondaBalao.k, SL.rondaBalao.html);
+  if(!slTourVisto()) setTimeout(() => { if(SL.onde === 'mapa' && CURRENT === 'sala' && !SL.ronda && !slTourVisto()) slRonda('tour'); }, 1800);
 }
 function slStatus(k, P){
   try{
@@ -27664,6 +27764,7 @@ function slCenaPintar(atores, reuniao){
   }
   const exe = atores[0], vis = atores.slice(1);   /* o primeiro senta atras da mesa */
   put('chair', exe.x - 6, exe.y - 20); desenha(exe);
+  if(SL.sala === 'com') put('chair_g', exe.x + 26, exe.y + 4);   /* a cadeira do vendedor (Igor, 12/12/2026) */
   put('tbl_l', exe.x - 20, exe.y - 8); put('comp', exe.x + 4, exe.y - 20); put('papers', exe.x - 16, exe.y - 11);
   vis.forEach(desenha);
 }
@@ -27685,24 +27786,33 @@ function slCenaAtualizar(){ const box = document.getElementById('slCena'); if(!b
 
 /* ---------- dentro da sala ---------- */
 function slExeDaSala(id){ return Object.keys(SL_EXE).find(k => SL_EXE[k].sala === id) || null; }
-function slEntrar(id){ SL.onde = 'sala'; SL.sala = id; SL.chat = []; SL.vend1 = null; slPararVoz(); slMontarFalas(); slDesenharSala(); window.scrollTo(0, 0); }
+function slEntrar(id){ slRondaParar(); SL.onde = 'sala'; SL.sala = id; SL.chat = []; SL.tv = null; SL.mkDetalhe = false; SL.vend1 = null; slPararVoz(); slMontarFalas(); slDesenharSala(); window.scrollTo(0, 0); }
 function slMontarFalas(){
   const P = slPeriodo(), id = SL.sala, k = slExeDaSala(id);
   SL.chat = [];
   if(id === 'reu'){ Object.keys(SL_EXE).forEach(x => { const f = slFalas(SL_EXE[x].sala, P, true); if(f && f.falas.length) SL.chat.push({k: x, t: f.falas[0]}); }); SL.pergs = []; return; }
-  if(id === 'rec'){ SL.chat = [{k: null, t: 'Bem-vindo(a) à <b>Dobro</b>! Cada sala é uma área. Clique numa sala no corredor e o executivo de lá apresenta os números ' + slEsc(P.rot) + '. Na <b>Sala de reunião</b> todos falam em sequência.'}]; SL.pergs = []; return; }
-  if(id === 'eu'){ SL.chat = []; SL.pergs = []; return; }
+  if(id === 'rec'){ const T = slRecDados();
+    SL.chat = [{k: null, t: 'Bem-vindo(a) à <b>Dobro</b>! Cada sala é uma área. Clique numa sala no corredor e o executivo de lá apresenta os números ' + slEsc(P.rot) + '. Na <b>Sala de reunião</b> todos falam em sequência.'}];
+    if(T.rit) SL.chat.push({k: null, t: 'Na TV da recepção: a Dobro está em <b>' + slP(T.rit.pct) + ' da meta do mês</b> (' + slR(T.rit.real) + ' de ' + slR(T.rit.meta) + ').'});
+    if(T.top) SL.chat.push({k: null, t: '🏆 Maior pedido de ' + slEsc(slDiaTxt(T.dia)) + ': <b>' + slEsc(T.top.cli) + '</b>, ' + slR(T.top.fat) + ' (' + slEsc(slPrimeiro(T.top.v)) + ').'});
+    SL.pergs = []; return; }
+  if(id === 'eu' || id === 'tre'){ SL.chat = []; SL.pergs = []; return; }
   const f = slFalas(id, P, false) || {falas: ['Nada a reportar ' + P.rot + '.'], pergs: []};
   SL.chat = f.falas.map(t => ({k, t})); SL.pergs = f.pergs || []; SL.extra = f.extra || '';
 }
 function slDesenharSala(){
   const box = document.getElementById('v-sala'); const P = slPeriodo(); const id = SL.sala, S = slPlanta()[id], k = slExeDaSala(id);
   if(id === 'eu'){ slDesenharMinhaSala(box, P); return; }
+  if(id === 'tre'){ slDesenharTreino(box, P); return; }
   const e = k ? SL_EXE[k] : null;
   const titulo = id === 'reu' ? 'Sala de reunião' : id === 'rec' ? 'Recepção' : S.nome;
   const sub = id === 'reu' ? 'Todos os diretores apresentam ' + slEsc(P.rot) + '.' : (e ? slEsc(e.n + ' · ' + e.c) + ' · números ' + slEsc(P.rot) + (slCompleto(id) ? '' : ' · <b>visão resumida</b> do seu perfil') : '');
   const A = slAtores(id);
-  box.innerHTML = slBarraTopo(titulo, sub, true) + '<div class="sl-sala">' + slCenaHtml(A) +
+  const acoes = id === 'com' ? '<div class="sl-acoes"><button class="sl-pil ama" data-sl="tv:abrir">📊 Ver gráficos</button>' +
+      '<label>Sentar na cadeira: <select id="slTvVend"><option value="">escolha um vendedor…</option>' + slVendsVisiveis().map(v => '<option value="' + slEsc(v) + '">' + slEsc(v.replace(/^RCA - /, '')) + '</option>').join('') + '</select></label></div>'
+    : (id === 'fin' && slPerfil() === 'admin') ? '<div class="sl-acoes"><button class="sl-pil ama" data-sl="tv:naira">📊 Ver gráficos</button></div>'
+    : id === 'log' ? '<div class="sl-acoes"><button class="sl-pil ama" data-sl="tv:luisa">📊 Ver gráficos</button></div>' : '';
+  box.innerHTML = slBarraTopo(titulo, sub, true) + '<div class="sl-sala">' + slCenaHtml(A) + acoes +
     '<div class="sl-centro"><div class="sl-chat" id="slChat"></div><div class="sl-pergs" id="slPergs" style="margin-top:14px"></div>' +
     (SL.extra ? '<div class="sl-painel" style="margin-top:16px">' + SL.extra + '</div>' : '') + '</div></div>';
   slCenaPintar(A, id === 'reu');
@@ -27747,13 +27857,22 @@ function slFalas(id, P, curto){
       {rot: 'Comparar com o mês passado', resp: () => slCompararMes(() => true, 'A Dobro')}]};
   }
   if(id === 'com'){
+    /* ENZO E O COMERCIAL TOTAL (Igor, 12/12/2026): abre com o macro de Regional 1, Regional 2, Key Account e Time interno
+       (total de cada Modelo e publico - Igor, 11/12) e so depois vai para o numero de quem esta vendo */
+    const MAC = slMacro(P);
+    if(curto) return {falas: [MAC.frase]};
+    const pMac = {rot: 'Como estão as regionais e o Key Account?', resp: () => [MAC.tabela]};
+    if(perfil !== 'vend'){ const F = slFalasEquipe('com', 'Time interno', P, false, true); F.falas.unshift(MAC.frase); F.pergs.unshift(pMac); return F; }
+  }
+  if(id === 'com'){
     if(perfil === 'vend'){
       const filtro = r => VEND_VIS.has(r.v), o = slAgg(filtro, P), meta = slMetaVend(u, slHoje().slice(0, 7)), rit = slRitmo(filtro, meta);
       const f = [slPrimeiro(u) + ', ' + slEsc(P.rot) + ' você faturou <b>' + slR(o.fat) + '</b> em <b>' + slN(o.np) + ' pedidos</b>' + (o.np ? ', ticket médio de ' + slR(o.tk) : '') + '.'];
       if(rit) f.push('No mês você está em <b>' + slP(rit.pct) + ' da meta</b>. ' + (rit.falta > 0 ? 'Faltam ' + slR(rit.falta) + ': <b>' + slR(rit.porDia) + ' por dia útil</b>. No ritmo atual você fecha em ' + slP(rit.proj / rit.meta) + '.' : 'Meta batida!'));
       if(curto) return {falas: [f.join(' ')]};
       const cns = slCarteira(new Set([u]));
-      return {falas: f, pergs: [
+      f.unshift(slMacro(P).frase);
+      return {falas: f, pergs: [{rot: 'Como estão as regionais e o Key Account?', resp: () => [slMacro(P).tabela]},
         {rot: 'Quem está parado na minha carteira?', resp: () => slRespParados(cns)},
         {rot: 'O que falta vender?', resp: () => slRespMix(cns)},
         {rot: 'Qual a minha posição no ranking?', resp: () => { const mo = (CARTEIRA.find(c => c.v === u) || {}).mo || 'Time interno'; const vs = [...slVendsDoModelo(mo)].filter(v => v.indexOf('RCA - ') !== 0);
@@ -27820,6 +27939,18 @@ function slLuz(v, P){
     if(rit.pct >= esperado * 0.95) return {c: 'v', t: 'no ritmo (' + slP(rit.pct) + ')', rit, dias}; return {c: 'a', t: 'atrás do ritmo (' + slP(rit.pct) + ')', rit, dias}; }
   return {c: 'c', t: 'sem meta cadastrada', rit, dias};
 }
+/* macro do comercial: cada Modelo com faturamento, pedidos e ritmo da meta do mes */
+const SL_MACRO = [['Regional 1', 'RCA'], ['Regional 2', 'Regionais 2 + Distr/Aliment'], ['Key Account', 'Key Account'], ['Time interno', 'Time interno']];
+function slMacro(P){
+  const ch = slHoje().slice(0, 7);
+  const L = SL_MACRO.map(([rot, mo]) => { const o = slAgg(r => r.mo === mo, P), meta = slMetaMod(mo, ch), rit = slRitmo(r => r.mo === mo, meta); return {rot, mo, o, rit}; });
+  const tot = L.reduce((a, x) => a + x.o.fat, 0);
+  const frase = 'No comercial, ' + slEsc(P.rot) + ' foram <b>' + slR(tot) + '</b>: ' + L.map(x => x.rot + ' <b>' + slR(x.o.fat) + '</b>' + (x.rit ? ' (' + slP(x.rit.pct) + ' da meta do mês)' : '')).join(', ') + '.';
+  const tabela = '<table class="sl-tab"><tr><th>Área</th><th class="n">Faturamento</th><th class="n">Pedidos</th><th class="n">% meta do mês</th><th class="n">Falta por dia útil</th></tr>' +
+    L.map(x => '<tr><td>' + slEsc(x.rot) + '</td><td class="n">' + slR(x.o.fat) + '</td><td class="n">' + slN(x.o.np) + '</td><td class="n">' + (x.rit ? slP(x.rit.pct) : '—') + '</td><td class="n">' + (x.rit ? (x.rit.falta > 0 ? slR(x.rit.porDia) : 'batida') : '—') + '</td></tr>').join('') +
+    '<tr><td><b>Total</b></td><td class="n"><b>' + slR(tot) + '</b></td><td class="n"><b>' + slN(L.reduce((a, x) => a + x.o.np, 0)) + '</b></td><td></td><td></td></tr></table>';
+  return {frase, tabela, L};
+}
 function slFalasEquipe(id, mo, P, curto, compl){
   const k = slExeDaSala(id), o = slAgg(r => r.mo === mo, P), meta = slMetaMod(mo, slHoje().slice(0, 7)), rit = slRitmo(r => r.mo === mo, meta);
   const nome = id === 'ka' ? 'O Key Account' : id === 'com' ? 'O Time interno' : 'A regional';
@@ -27865,8 +27996,8 @@ function slFalasMkt(P, curto){
   if(curto) return {falas: f};
   if(!compl){ f.push('O detalhe de Ads e margem por canal fica com a equipe de Marketplace.'); return {falas: f}; }
   f.push('Margem de contribuição de <b>' + slP(T.fat ? T.mc / T.fat : null) + '</b> e Ads de ' + slR(T.ads) + ' (' + slP(T.fat ? T.ads / T.fat : null) + ' da receita).');
-  return {falas: f, pergs: [{rot: 'Canal por canal', resp: () => ['<table class="sl-tab"><tr><th>Canal</th><th class="n">Receita</th><th class="n">Pedidos</th><th class="n">Ads</th><th class="n">Margem contrib.</th></tr>' +
-    nomes.map(x => { const o = C[x[0]]; return '<tr><td>' + slEsc(x[1]) + '</td><td class="n">' + slR(o.fat) + '</td><td class="n">' + slN(o.ped) + '</td><td class="n">' + slP(o.fat ? o.ads / o.fat : null) + '</td><td class="n">' + slP(o.fat ? o.mc / o.fat : null) + '</td></tr>'; }).join('') + '</table>']}]};
+  return {falas: f, pergs: [{rot: 'Canal por canal', resp: () => { slMkLiberarDetalhe(); return ['<table class="sl-tab"><tr><th>Canal</th><th class="n">Receita</th><th class="n">Pedidos</th><th class="n">Ads</th><th class="n">Margem contrib.</th></tr>' +
+    nomes.map(x => { const o = C[x[0]]; return '<tr><td>' + slEsc(x[1]) + '</td><td class="n">' + slR(o.fat) + '</td><td class="n">' + slN(o.ped) + '</td><td class="n">' + slP(o.fat ? o.ads / o.fat : null) + '</td><td class="n">' + slP(o.fat ? o.mc / o.fat : null) + '</td></tr>'; }).join('') + '</table>']; }}]};
 }
 function slFalasLog(P, curto){
   if(typeof pedCarregar !== 'function') return {falas: ['Os envios não estão nesta versão do Portal.']};
@@ -27883,6 +28014,770 @@ function slFalasLog(P, curto){
   return {falas: f, pergs: [{rot: 'Quais estão atrasados?', resp: () => parados.length ? ['<table class="sl-tab"><tr><th>Pedido</th><th>Cliente</th><th>Vendedor</th><th class="n">Situação</th></tr>' +
       parados.slice(0, 12).map(p => '<tr><td>' + slEsc(p.num || p.nf || '') + '</td><td>' + slEsc(String(p.cli || '').slice(0, 30)) + '</td><td>' + slEsc(slPrimeiro(p.v)) + '</td><td class="n">' + (p.s === 'rup' ? 'sem estoque' : 'atrasado') + '</td></tr>').join('') + '</table>'] : ['Nenhum pedido atrasado nem sem estoque. 🚚'] },
     {rot: 'Ver tudo em Envios - Estoca', resp: () => { setTimeout(() => { CURRENT = 'pedidos'; showView(); }, 50); return ['Abrindo a aba Envios - Estoca…']; }}]};
+}
+
+
+/* =================== TVs (Igor, 12/12/2026) ===================
+   Enzo: "Ver graficos" ou um vendedor na cadeira -> 4 TVs (acumulado com seta Geral/Modelo, categoria em pizza,
+   pedidos dia a dia, canal mes a mes). Igor (Marketplace): as mesmas 4 TVs por canal, depois do "Canal por canal".
+   Os graficos sao SVG simples: nada de biblioteca, nada de dado novo - so ROWS / mgCanal / mgSkuPeriodo. */
+const TV_COR = ['#F5C400', '#7EB3F0', '#38B764', '#EF7D57', '#B13E53', '#94B0C2', '#4A6EC8', '#E0629A'];
+const TV_W = 340, TV_H = 180;
+function tvRs(v){ v = +v || 0; const a = Math.abs(v); return (v < 0 ? '−' : '') + (a >= 1e6 ? (a / 1e6).toLocaleString('pt-BR', {maximumFractionDigits: 1}) + ' mi' : a >= 1e3 ? Math.round(a / 1e3) + ' mil' : Math.round(a)); }
+function tvVazio(t){ return '<svg viewBox="0 0 ' + TV_W + ' ' + TV_H + '"><text x="' + TV_W / 2 + '" y="' + TV_H / 2 + '" fill="#94B0C2" font-size="14" text-anchor="middle">' + slEsc(t || 'sem dados no período') + '</text></svg>'; }
+/* dias de/ate; "Ontem" vira o mes daquele dia (grafico de um dia so nao diz nada) */
+function tvFaixa(P){ let de = P.de, ate = P.ate; if(P.tipo === 'ontem' || de === ate) de = ate.slice(0, 8) + '01';
+  const L = []; const d = new Date(de + 'T12:00:00'), f = new Date(ate + 'T12:00:00'); while(d <= f){ L.push(d.toLocaleDateString('sv')); d.setDate(d.getDate() + 1); } return {de, ate, dias: L}; }
+function tvLinha(dias, vals, meta, metaFim){
+  /* acumulado + linha tracejada de onde deveriamos estar (meta do mes repartida por dia util) */
+  if(!dias.length) return tvVazio();
+  const ac = []; vals.reduce((a, v, i) => (ac[i] = a + v), 0);
+  let mt = null;
+  if(meta){ const ini = dias[0], fimM = metaFim, tot = slUteis(ini, fimM) || 1; mt = dias.map(d => meta * slUteis(ini, d) / tot); }
+  const mx = Math.max(1, ...ac, ...(mt || [0])) * 1.08, x0 = 44, x1 = TV_W - 10, y0 = 14, y1 = TV_H - 24;
+  const X = i => x0 + (dias.length > 1 ? i / (dias.length - 1) : 0.5) * (x1 - x0), Y = v => y1 - v / mx * (y1 - y0);
+  let h = '<svg viewBox="0 0 ' + TV_W + ' ' + TV_H + '">';
+  [0, 0.5, 1].forEach(t => { const v = mx / 1.08 * t; h += '<line x1="' + x0 + '" x2="' + x1 + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="#2A3E7E"/><text x="' + (x0 - 4) + '" y="' + (Y(v) + 4) + '" fill="#94B0C2" font-size="10" text-anchor="end">' + tvRs(v) + '</text>'; });
+  if(mt) h += '<polyline fill="none" stroke="#94B0C2" stroke-width="1.5" stroke-dasharray="4 3" points="' + mt.map((v, i) => X(i) + ',' + Y(v)).join(' ') + '"/>';
+  h += '<polygon fill="rgba(245,196,0,.18)" points="' + X(0) + ',' + y1 + ' ' + ac.map((v, i) => X(i) + ',' + Y(v)).join(' ') + ' ' + X(ac.length - 1) + ',' + y1 + '"/>';
+  h += '<polyline fill="none" stroke="#F5C400" stroke-width="2.5" points="' + ac.map((v, i) => X(i) + ',' + Y(v)).join(' ') + '"/>';
+  const ul = ac.length - 1; h += '<circle cx="' + X(ul) + '" cy="' + Y(ac[ul]) + '" r="4" fill="#F5C400"/><text x="' + Math.min(X(ul), x1 - 4) + '" y="' + (Y(ac[ul]) - 8) + '" fill="#fff" font-size="12" font-weight="700" text-anchor="end">R$ ' + tvRs(ac[ul]) + '</text>';
+  dias.forEach((d, i) => { const n = +d.slice(8, 10); if(n === 1 || n % 5 === 0) h += '<text x="' + X(i) + '" y="' + (TV_H - 8) + '" fill="#94B0C2" font-size="10" text-anchor="middle">' + n + '</text>'; });
+  if(mt) h += '<text x="' + x0 + '" y="' + (y0 + 2) + '" fill="#94B0C2" font-size="10">- - - onde deveria estar (meta)</text>';
+  return h + '</svg>';
+}
+function tvPizza(itens){
+  const tot = itens.reduce((a, x) => a + Math.max(0, x.v), 0); if(!tot) return tvVazio();
+  let L = itens.filter(x => x.v > 0).sort((a, b) => b.v - a.v); if(L.length > 6){ const r = L.slice(5).reduce((a, x) => a + x.v, 0); L = L.slice(0, 5).concat([{rot: 'Outras', v: r}]); }
+  const cx = 88, cy = TV_H / 2, r = 70; let a0 = -Math.PI / 2, h = '<svg viewBox="0 0 ' + TV_W + ' ' + TV_H + '">';
+  L.forEach((x, i) => { const a1 = a0 + x.v / tot * Math.PI * 2, gr = a1 - a0 > Math.PI ? 1 : 0;
+    h += L.length === 1 ? '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + TV_COR[0] + '"/>' :
+      '<path d="M' + cx + ',' + cy + ' L' + (cx + r * Math.cos(a0)) + ',' + (cy + r * Math.sin(a0)) + ' A' + r + ',' + r + ' 0 ' + gr + ' 1 ' + (cx + r * Math.cos(a1)) + ',' + (cy + r * Math.sin(a1)) + ' Z" fill="' + TV_COR[i % TV_COR.length] + '" stroke="#13204A" stroke-width="1.5"/>';
+    a0 = a1; });
+  L.forEach((x, i) => { const y = 22 + i * 24; h += '<rect x="176" y="' + (y - 9) + '" width="11" height="11" fill="' + TV_COR[i % TV_COR.length] + '"/><text x="193" y="' + y + '" fill="#fff" font-size="11.5">' + slEsc(String(x.rot).slice(0, 18)) +
+    '</text><text x="' + (TV_W - 8) + '" y="' + y + '" fill="#F5C400" font-size="12" font-weight="700" text-anchor="end">' + Math.round(x.v / tot * 100) + '%</text>'; });
+  return h + '</svg>';
+}
+function tvBarras(dias, vals, fmt){
+  if(!dias.length || !vals.some(v => v)) return tvVazio();
+  const mx = Math.max(1, ...vals), x0 = 30, x1 = TV_W - 8, y0 = 16, y1 = TV_H - 24, bw = (x1 - x0) / dias.length, imx = vals.indexOf(mx);
+  let h = '<svg viewBox="0 0 ' + TV_W + ' ' + TV_H + '">';
+  [0, 0.5, 1].forEach(t => { const v = mx * t, y = y1 - t * (y1 - y0); h += '<line x1="' + x0 + '" x2="' + x1 + '" y1="' + y + '" y2="' + y + '" stroke="#2A3E7E"/><text x="' + (x0 - 4) + '" y="' + (y + 4) + '" fill="#94B0C2" font-size="10" text-anchor="end">' + (fmt ? fmt(v) : Math.round(v)) + '</text>'; });
+  vals.forEach((v, i) => { const hh = v / mx * (y1 - y0); h += '<rect x="' + (x0 + i * bw + bw * 0.15) + '" y="' + (y1 - hh) + '" width="' + (bw * 0.7) + '" height="' + hh + '" fill="' + (i === imx ? '#F5C400' : '#4A6EC8') + '"><title>' + dias[i].slice(8, 10) + '/' + dias[i].slice(5, 7) + ': ' + (fmt ? fmt(v) : v) + '</title></rect>'; });
+  if(imx >= 0) h += '<text x="' + (x0 + imx * bw + bw / 2) + '" y="' + (y1 - mx / mx * (y1 - y0) - 4) + '" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">' + (fmt ? fmt(mx) : mx) + '</text>';
+  dias.forEach((d, i) => { const n = +d.slice(8, 10); if(n === 1 || n % 5 === 0) h += '<text x="' + (x0 + i * bw + bw / 2) + '" y="' + (TV_H - 8) + '" fill="#94B0C2" font-size="10" text-anchor="middle">' + n + '</text>'; });
+  return h + '</svg>';
+}
+function tvEmpilhada(meses, series){
+  /* series: [{rot, vals[]}] - colunas mes a mes, uma cor por canal */
+  const tots = meses.map((m, i) => series.reduce((a, s) => a + Math.max(0, s.vals[i]), 0)), mx = Math.max(1, ...tots);
+  if(!tots.some(t => t)) return tvVazio();
+  const x0 = 40, x1 = TV_W - 8, y0 = 10, y1 = TV_H - 52, bw = (x1 - x0) / meses.length;
+  let h = '<svg viewBox="0 0 ' + TV_W + ' ' + TV_H + '">';
+  [0, 0.5, 1].forEach(t => { const y = y1 - t * (y1 - y0); h += '<line x1="' + x0 + '" x2="' + x1 + '" y1="' + y + '" y2="' + y + '" stroke="#2A3E7E"/><text x="' + (x0 - 4) + '" y="' + (y + 4) + '" fill="#94B0C2" font-size="10" text-anchor="end">' + tvRs(mx * t) + '</text>'; });
+  meses.forEach((m, i) => { let base = y1; series.forEach((s, k) => { const v = Math.max(0, s.vals[i]), hh = v / mx * (y1 - y0); if(hh > 0){ h += '<rect x="' + (x0 + i * bw + bw * 0.14) + '" y="' + (base - hh) + '" width="' + (bw * 0.72) + '" height="' + hh + '" fill="' + TV_COR[k % TV_COR.length] + '"><title>' + slEsc(m + ' · ' + s.rot + ': R$ ' + tvRs(v)) + '</title></rect>'; base -= hh; } });
+    h += '<text x="' + (x0 + i * bw + bw / 2) + '" y="' + (y1 + 12) + '" fill="#94B0C2" font-size="10" text-anchor="middle">' + slEsc(m.slice(0, 3)) + '</text>'; });
+  /* legenda em ate duas linhas */
+  let lx = 8, ly = TV_H - 30; series.forEach((s, k) => { const t = String(s.rot).slice(0, 16), w = 18 + t.length * 5.2; if(lx + w > TV_W - 4){ lx = 8; ly += 14; }
+    h += '<rect x="' + lx + '" y="' + ly + '" width="9" height="9" fill="' + TV_COR[k % TV_COR.length] + '"/><text x="' + (lx + 12) + '" y="' + (ly + 8) + '" fill="#fff" font-size="10">' + slEsc(t) + '</text>'; lx += w; });
+  return h + '</svg>';
+}
+function tvBarrasH(itens, fmt){
+  /* "para onde vao R$ 100": uma barra por linha da DRE */
+  if(!itens.length) return tvVazio();
+  const mx = Math.max(1, ...itens.map(x => Math.abs(x.v))), x0 = 118, x1 = TV_W - 46, lh = (TV_H - 16) / itens.length;
+  let h = '<svg viewBox="0 0 ' + TV_W + ' ' + TV_H + '">';
+  itens.forEach((x, i) => { const y = 8 + i * lh, w = Math.abs(x.v) / mx * (x1 - x0);
+    h += '<text x="' + (x0 - 6) + '" y="' + (y + lh * 0.62) + '" fill="#fff" font-size="11" text-anchor="end">' + slEsc(x.rot) + '</text><rect x="' + x0 + '" y="' + (y + lh * 0.18) + '" width="' + w + '" height="' + (lh * 0.64) + '" fill="' + (x.res ? (x.v >= 0 ? '#38B764' : '#E04B3A') : '#4A6EC8') + '"/>' +
+      '<text x="' + (x0 + w + 4) + '" y="' + (y + lh * 0.62) + '" fill="#F5C400" font-size="11" font-weight="700">' + (fmt ? fmt(x.v) : 'R$ ' + x.v.toLocaleString('pt-BR', {maximumFractionDigits: 0})) + '</text>'; });
+  return h + '</svg>';
+}
+/* boneco apontando para as TVs: o pacote nao tem essa pose, entao o braco e desenhado por cima */
+function slApontando(cfg){
+  const k = 'apo:' + JSON.stringify(cfg); if(SL.cache[k]) return SL.cache[k];
+  const b = slBoneco(cfg), c = document.createElement('canvas'); c.width = b.width + 7; c.height = b.height; const g = c.getContext('2d'); g.drawImage(b, 0, 0);
+  const px = b.getContext('2d').getImageData(Math.floor(b.width / 2), 14, 1, 1).data, camisa = 'rgb(' + px[0] + ',' + px[1] + ',' + px[2] + ')';
+  const pele = (SL_PELE[cfg.pele] || SL_PELE.clara)[0];
+  g.fillStyle = '#1A1C2C'; g.fillRect(b.width - 3, 11, 8, 4);
+  g.fillStyle = camisa; g.fillRect(b.width - 3, 12, 6, 2);
+  g.fillStyle = pele; g.fillRect(b.width + 3, 11, 3, 3); g.fillRect(b.width + 5, 10, 2, 2);
+  return SL.cache[k] = c;
+}
+function slEscalar(src, esc){ const c = document.createElement('canvas'); c.width = src.width * esc; c.height = src.height * esc; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(src, 0, 0, c.width, c.height); return c; }
+/* vendedor sentado na cadeira (cadeira do pacote + boneco sem as pernas de baixo) */
+function slSentado(cfg){
+  const b = slBoneco(cfg), ch = SL_S.chair, c = document.createElement('canvas'); c.width = Math.max(b.width, ch[2]) + 2; c.height = 30; const g = c.getContext('2d');
+  g.drawImage(b, 0, 0, b.width, b.height - 5, Math.round((c.width - b.width) / 2), 0, b.width, b.height - 5);
+  g.drawImage(SL.img, ch[0], ch[1] + 8, ch[2], ch[3] - 8, Math.round((c.width - ch[2]) / 2), c.height - (ch[3] - 8), ch[2], ch[3] - 8);
+  return c;
+}
+function slTvPessoas(){
+  const t = SL.tv, exe = SL_EXE[SL_TV_EXE[t.modo] || 'enzo'];
+  let h = '<div class="sl-tvpes"><div id="slTvExe"></div><div class="sl-plaq">' + slEsc(exe.n) + '<small>' + slEsc(exe.c) + '</small></div>';
+  if(t.vend) h += '<div id="slTvVis" style="margin-top:10px"></div><div class="sl-plaq vis">' + slEsc(slPrimeiro(t.vend)) + '<small>na cadeira</small></div>';
+  return h + '</div>';
+}
+function slTvPintarPessoas(){
+  const t = SL.tv, exe = SL_EXE[SL_TV_EXE[t.modo] || 'enzo'];
+  const a = document.getElementById('slTvExe'); if(a){ a.innerHTML = ''; a.appendChild(slEscalar(slApontando(exe), 6)); }
+  const v = document.getElementById('slTvVis'); if(v && t.vend){ v.innerHTML = ''; v.appendChild(slEscalar(slSentado(slCfgPorNome(t.vend)), 4)); }
+}
+function slTvCaixa(tit, corpo, extra){ return '<div class="sl-tv"><div class="sl-tvtit"><span>' + slEsc(tit) + '</span>' + (extra || '') + '</div><div class="sl-tvtela">' + corpo + '</div></div>'; }
+function slDesenharTVs(){
+  const box = document.getElementById('v-sala'); const P = slPeriodo(), t = SL.tv;
+  const mkt = t.modo !== 'enzo';
+  const tit = {mkt: 'Marketplace · TVs por canal', naira: 'Financeiro · gráficos', luisa: 'Logística · gráficos'}[t.modo] || (t.vend ? 'Comercial · ' + t.vend.replace(/^RCA - /, '') : 'Comercial · gráficos');
+  let corpo, fala;
+  try{ const r = ({mkt: slTvMkt, naira: slTvNaira, luisa: slTvLuisa, enzo: slTvEnzo}[t.modo] || slTvEnzo)(P); corpo = r.html; fala = r.fala; }
+  catch(e){ console.error('sala tv:', e); corpo = '<div class="sl-painel">Não consegui montar os gráficos: ' + slEsc(e.message) + '</div>'; fala = ''; }
+  const sel = mkt ? '' : '<label>Sentar na cadeira: <select id="slTvVend"><option value="">ninguém (Dobro toda)</option>' + slVendsVisiveis().map(v => '<option value="' + slEsc(v) + '"' + (v === t.vend ? ' selected' : '') + '>' + slEsc(v.replace(/^RCA - /, '')) + '</option>').join('') + '</select></label>';
+  box.innerHTML = slBarraTopo(tit, 'Números ' + slEsc(P.rot), true) +
+    '<div class="sl-acoes"><button class="sl-pil" data-sl="tv:fechar">← Voltar para a sala</button>' + sel + '</div>' + corpo +
+    '<div class="sl-centro"><div class="sl-chat" id="slChat"></div></div>';
+  SL.chat = fala ? [{k: SL_TV_EXE[t.modo] || 'enzo', t: fala}] : [];
+  slTvPintarPessoas(); slPintarChat();
+}
+function slTvEnzo(P){
+  const t = SL.tv, F = tvFaixa(P), mesFim = new Date(+F.ate.slice(0, 4), +F.ate.slice(5, 7), 0).toLocaleDateString('sv'), ch = F.ate.slice(0, 7);
+  const umMes = F.de.slice(8, 10) === '01' && F.de.slice(0, 7) === ch;
+  /* opcoes da seta: Geral e cada Modelo; com alguem na cadeira, so a pessoa */
+  let ops;
+  if(t.vend) ops = [{rot: t.vend.replace(/^RCA - /, ''), f: r => r.v === t.vend, meta: slMetaVend(t.vend, ch)}];
+  else { const por = {}; ROWS.forEach(r => { if(r.venda && r.mo && r.mo !== 'Desconsiderar' && r.d >= F.de && r.d <= F.ate) por[r.mo] = (por[r.mo] || 0) + (r.fat || 0); });
+    ops = [{rot: 'Geral (B2B)', f: () => true, meta: slMetaTotal(ch)}].concat(Object.keys(por).sort((a, b) => por[b] - por[a]).map(mo => ({rot: mo, f: r => r.mo === mo, meta: slMetaMod(mo, ch)}))); }
+  t.mi = ((t.mi % ops.length) + ops.length) % ops.length; const op = ops[t.mi];
+  const base = t.vend ? (r => r.v === t.vend) : (() => true);
+  const idx = {}; F.dias.forEach((d, i) => idx[d] = i);
+  const fatDia = F.dias.map(() => 0), ped = F.dias.map(() => new Set()), cat = {};
+  ROWS.forEach(r => { if(!(r.venda || r.tipo === 0) || !(r.d in idx)) return;
+    if(op.f(r)) fatDia[idx[r.d]] += r.fat || 0;
+    if(!base(r)) return;
+    if(r.venda){ ped[idx[r.d]].add(r.nf || (r.cn + r.d)); cat[r.cat || 'Sem categoria'] = (cat[r.cat || 'Sem categoria'] || 0) + (r.fat || 0); } });
+  const nped = ped.map(x => x.size);
+  /* canal mes a mes no ano, do comeco do ano ate o mes da faixa */
+  const mFim = +F.ate.slice(5, 7), meses = MESES_ORD.slice(0, mFim), porCa = {};
+  ROWS.forEach(r => { if(!(r.venda || r.tipo === 0) || !base(r)) return; const mi = MESES_ORD.indexOf(r.m); if(mi < 0 || mi >= mFim) return; const ca = r.ca || 'Outros'; (porCa[ca] = porCa[ca] || meses.map(() => 0))[mi] += r.fat || 0; });
+  let cas = Object.keys(porCa).sort((a, b) => porCa[b].reduce((x, y) => x + y, 0) - porCa[a].reduce((x, y) => x + y, 0));
+  let series = cas.slice(0, 6).map(c => ({rot: c, vals: porCa[c]}));
+  if(cas.length > 6) series.push({rot: 'Outros', vals: meses.map((m, i) => cas.slice(6).reduce((a, c) => a + porCa[c][i], 0))});
+  const seta = t.vend ? '' : '<span class="sl-tvsel"><button data-sl="tv:mi:-1">◀</button>' + slEsc(op.rot) + '<button data-sl="tv:mi:1">▶</button></span>';
+  const html = '<div class="sl-tvsala">' + slTvPessoas() + '<div class="sl-tvgrid">' +
+    slTvCaixa('Faturamento acumulado', tvLinha(F.dias, fatDia, umMes ? op.meta : null, mesFim), seta) +
+    slTvCaixa('Categorias vendidas', tvPizza(Object.keys(cat).map(k => ({rot: k, v: cat[k]})))) +
+    slTvCaixa('Pedidos dia a dia', tvBarras(F.dias, nped)) +
+    slTvCaixa('Canal mês a mês', tvEmpilhada(meses, series)) + '</div></div>';
+  /* a fala do Enzo resume o que as TVs mostram */
+  const acum = fatDia.reduce((a, v) => a + v, 0), topCat = Object.keys(cat).sort((a, b) => cat[b] - cat[a])[0], totCat = Object.values(cat).reduce((a, v) => a + Math.max(0, v), 0);
+  const im = nped.indexOf(Math.max(...nped)), caMes = series.map(s => ({rot: s.rot, v: s.vals[mFim - 1] || 0})).sort((a, b) => b.v - a.v)[0], totMes = series.reduce((a, s) => a + (s.vals[mFim - 1] || 0), 0);
+  const fala = (t.vend ? slPrimeiro(t.vend) + ', vamos aos seus gráficos. ' : '') + '<b>' + slEsc(op.rot) + '</b> acumulou <b>' + slR(acum) + '</b> de ' + F.de.slice(8, 10) + '/' + F.de.slice(5, 7) + ' a ' + F.ate.slice(8, 10) + '/' + F.ate.slice(5, 7) +
+    (umMes && op.meta ? ' (' + slP(acum / op.meta) + ' da meta do mês)' : '') + '.' +
+    (topCat && totCat ? ' A categoria que mais vende é <b>' + slEsc(topCat) + '</b>, com ' + slP(cat[topCat] / totCat) + '.' : '') +
+    (nped[im] ? ' O dia com mais pedidos foi <b>' + F.dias[im].slice(8, 10) + '/' + F.dias[im].slice(5, 7) + '</b>, com ' + nped[im] + '.' : '') +
+    (caMes && totMes ? ' Em ' + MESES_ORD[mFim - 1].toLowerCase() + ', o canal <b>' + slEsc(caMes.rot) + '</b> respondeu por ' + slP(caMes.v / totMes) + '.' : '');
+  return {html, fala};
+}
+function slTvMkt(P){
+  if(typeof mgCanal !== 'function' || !(MKT.d && TTK.d && AMZ.d)) return {html: '<div class="sl-painel">Os dados dos marketplaces ainda estão carregando. Volte para a sala e abra de novo em alguns segundos.</div>', fala: ''};
+  const t = SL.tv, F = tvFaixa(P);
+  const C = mgCalc(F.de, F.ate), cans = MKG_CANAIS.filter(x => C[x[0]] && C[x[0]].fat);
+  if(!cans.length) return {html: '<div class="sl-painel">Sem venda nos marketplaces no período.</div>', fala: ''};
+  t.canal = ((t.canal % cans.length) + cans.length) % cans.length; const [cid, cnome] = cans[t.canal], o = C[cid];
+  /* serie diaria do canal: mgCanal dia a dia (guardado, para a seta nao recalcular) */
+  const ck = cid + F.de + F.ate; SL.tvCache = SL.tvCache || {};
+  const D = SL.tvCache[ck] || (SL.tvCache[ck] = F.dias.map(d => { try{ const x = mgCanal(cid, d, d); return {fat: +x.fat || 0, ped: +x.ped || 0}; }catch(e){ return {fat: 0, ped: 0}; } }));
+  const fam = {}; try{ Object.values(mgSkuPeriodo(F.de, F.ate)).forEach(x => { const v = x[cid] ? x[cid].v : 0; if(v) fam[x.fam] = (fam[x.fam] || 0) + v; }); }catch(e){}
+  const n = k => (typeof o[k] === 'number' ? o[k] : 0), cem = v => o.fat ? v / o.fat * 100 : 0;
+  const itens = [['Impostos', n('imp') + n('impRep')], ['CMV', n('cmv')], ['Comissão e tarifas', n('tax')], ['Frete', n('fr')], ['Armazenagem', n('arm')], ['Ads', n('ads')], ['Outros', n('out') + n('wake') + n('amo')]]
+    .filter(x => x[1]).map(x => ({rot: x[0], v: cem(x[1])})).concat([{rot: 'Resultado', v: cem(n('res')), res: 1}]);
+  const abas = '<div class="sl-tvcanais">' + cans.map((x, i) => '<button class="sl-pil' + (i === t.canal ? ' on' : '') + '" data-sl="tv:canal:' + i + '">' + slEsc(x[1]) + '</button>').join('') + '</div>';
+  const html = abas + '<div class="sl-tvsala">' + slTvPessoas() + '<div class="sl-tvgrid">' +
+    slTvCaixa('Receita acumulada · ' + cnome, tvLinha(F.dias, D.map(x => x.fat), null)) +
+    slTvCaixa('Famílias vendidas', tvPizza(Object.keys(fam).map(k => ({rot: k, v: fam[k]})))) +
+    slTvCaixa('Pedidos dia a dia', tvBarras(F.dias, D.map(x => x.ped))) +
+    slTvCaixa('Para onde vão R$ 100', tvBarrasH(itens)) + '</div></div>';
+  const topF = Object.keys(fam).sort((a, b) => fam[b] - fam[a])[0], totF = Object.values(fam).reduce((a, v) => a + v, 0);
+  const fala = 'No <b>' + slEsc(cnome) + '</b> faturamos <b>' + slR(o.fat) + '</b> em ' + slPl(n('ped'), 'pedido') + ' de ' + F.de.slice(8, 10) + '/' + F.de.slice(5, 7) + ' a ' + F.ate.slice(8, 10) + '/' + F.ate.slice(5, 7) + '.' +
+    (topF && totF ? ' <b>' + slEsc(topF) + '</b> é ' + slP(fam[topF] / totF) + ' do canal.' : '') +
+    (cem(n('res')) >= 0 ? ' De cada R$ 100, sobram <b>R$ ' + Math.round(cem(n('res'))) + '</b> de resultado depois de Ads.' : ' De cada R$ 100, o canal <b>perde R$ ' + Math.abs(Math.round(cem(n('res')))) + '</b> depois de Ads.') +
+    ([o.ads, o.arm, o.fr].indexOf(MKG_FALTA) >= 0 ? ' Atenção: parte dos custos deste canal ainda não chega pela API.' : '');
+  return {html, fala};
+}
+
+const SL_TV_EXE = {enzo: 'enzo', mkt: 'igor', naira: 'naira', luisa: 'luisa'};
+/* linha simples (um valor por ponto, sem acumular) */
+function tvLinhaPts(rots, vals, fmt){
+  const ok = vals.filter(v => v != null && isFinite(v)); if(!ok.length) return tvVazio();
+  const mn = Math.min(0, ...ok), mx = Math.max(...ok) * 1.1 || 1, x0 = 40, x1 = TV_W - 12, y0 = 16, y1 = TV_H - 24;
+  const X = i => x0 + (rots.length > 1 ? i / (rots.length - 1) : 0.5) * (x1 - x0), Y = v => y1 - (v - mn) / (mx - mn) * (y1 - y0);
+  let h = '<svg viewBox="0 0 ' + TV_W + ' ' + TV_H + '">';
+  [0, 0.5, 1].forEach(t => { const v = mn + (mx - mn) * t; h += '<line x1="' + x0 + '" x2="' + x1 + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="#2A3E7E"/><text x="' + (x0 - 4) + '" y="' + (Y(v) + 4) + '" fill="#94B0C2" font-size="10" text-anchor="end">' + fmt(v) + '</text>'; });
+  const pts = vals.map((v, i) => v == null ? null : [X(i), Y(v)]).filter(Boolean);
+  h += '<polyline fill="none" stroke="#F5C400" stroke-width="2.5" points="' + pts.map(p => p.join(',')).join(' ') + '"/>';
+  vals.forEach((v, i) => { if(v == null) return; h += '<circle cx="' + X(i) + '" cy="' + Y(v) + '" r="3" fill="#F5C400"><title>' + slEsc(rots[i] + ': ' + fmt(v)) + '</title></circle>'; });
+  const ul = vals.length - 1; if(vals[ul] != null) h += '<text x="' + X(ul) + '" y="' + (Y(vals[ul]) - 8) + '" fill="#fff" font-size="12" font-weight="700" text-anchor="end">' + fmt(vals[ul]) + '</text>';
+  rots.forEach((r, i) => { h += '<text x="' + X(i) + '" y="' + (TV_H - 8) + '" fill="#94B0C2" font-size="10" text-anchor="middle">' + slEsc(String(r).slice(0, 3)) + '</text>'; });
+  return h + '</svg>';
+}
+const tvPct = v => (v * 100).toLocaleString('pt-BR', {maximumFractionDigits: 1}) + '%';
+/* NAIRA (so admin): margem de contribuicao = fat - CMV - impostos - frete - comissao, a MESMA conta da fala dela */
+function slMc(r){ return (r.fat || 0) - (r.cmv || 0) - (r.imp || 0) - (r.fr || 0) - (r.com || 0); }
+function slTvNaira(P){
+  if(slPerfil() !== 'admin') return {html: '<div class="sl-painel">Os gráficos de margem são só da diretoria.</div>', fala: ''};
+  const t = SL.tv, F = tvFaixa(P), mFim = +F.ate.slice(5, 7), meses = MESES_ORD.slice(0, mFim);
+  const por = {}; ROWS.forEach(r => { if(r.venda && r.mo && r.mo !== 'Desconsiderar' && r.d >= F.de && r.d <= F.ate) por[r.mo] = (por[r.mo] || 0) + (r.fat || 0); });
+  const mods = Object.keys(por).sort((a, b) => por[b] - por[a]);
+  const ops = [{rot: 'Geral (B2B)', f: () => true}].concat(mods.map(mo => ({rot: mo, f: r => r.mo === mo})));
+  t.mi = ((t.mi % ops.length) + ops.length) % ops.length; const op = ops[t.mi];
+  const fm = meses.map(() => 0), mm = meses.map(() => 0);
+  ROWS.forEach(r => { if(!r.venda || !op.f(r)) return; const i = MESES_ORD.indexOf(r.m); if(i < 0 || i >= mFim) return; fm[i] += r.fat || 0; mm[i] += slMc(r); });
+  const pctM = meses.map((m, i) => fm[i] ? mm[i] / fm[i] : null);
+  let fat = 0, cmv = 0, imp = 0, fr = 0, com = 0; const dev = F.dias.map(() => 0), idx = {}; F.dias.forEach((d, i) => idx[d] = i);
+  const porMo = {};
+  ROWS.forEach(r => { if(!(r.d in idx)) return;
+    if(r.tipo === 0){ dev[idx[r.d]] += -(r.fat || 0); return; }
+    if(!r.venda) return; fat += r.fat || 0; cmv += r.cmv || 0; imp += r.imp || 0; fr += r.fr || 0; com += r.com || 0;
+    if(r.mo && r.mo !== 'Desconsiderar'){ const o = porMo[r.mo] || (porMo[r.mo] = {f: 0, m: 0}); o.f += r.fat || 0; o.m += slMc(r); } });
+  const mc = fat - cmv - imp - fr - com, devT = dev.reduce((a, v) => a + v, 0);
+  const moL = Object.keys(porMo).filter(mo => porMo[mo].f > 0).map(mo => ({rot: mo.replace('Regionais 2 + Distr/Aliment', 'Regionais 2'), v: porMo[mo].m / porMo[mo].f * 100, res: 1})).sort((a, b) => b.v - a.v);
+  const seta = '<span class="sl-tvsel"><button data-sl="tv:mi:-1">◀</button>' + slEsc(op.rot) + '<button data-sl="tv:mi:1">▶</button></span>';
+  const html = '<div class="sl-tvsala">' + slTvPessoas() + '<div class="sl-tvgrid">' +
+    slTvCaixa('Margem de contribuição mês a mês', tvLinhaPts(meses, pctM, tvPct), seta) +
+    slTvCaixa('Para onde vai a receita', tvPizza([{rot: 'CMV', v: cmv}, {rot: 'Impostos', v: imp}, {rot: 'Frete', v: fr}, {rot: 'Comissão', v: com}, {rot: 'Margem contrib.', v: Math.max(0, mc)}])) +
+    slTvCaixa('Devoluções dia a dia', tvBarras(F.dias, dev, v => tvRs(v))) +
+    slTvCaixa('Margem por Modelo', tvBarrasH(moL, v => v.toLocaleString('pt-BR', {maximumFractionDigits: 1}) + '%')) + '</div></div>';
+  const fala = 'De ' + F.de.slice(8, 10) + '/' + F.de.slice(5, 7) + ' a ' + F.ate.slice(8, 10) + '/' + F.ate.slice(5, 7) + ' a margem de contribuição foi <b>' + slP(fat ? mc / fat : null) + '</b> (' + slR(mc) + ').' +
+    (moL.length ? ' Melhor Modelo: <b>' + slEsc(moL[0].rot) + '</b> (' + moL[0].v.toFixed(0) + '%); o mais apertado: <b>' + slEsc(moL[moL.length - 1].rot) + '</b> (' + moL[moL.length - 1].v.toFixed(0) + '%).' : '') +
+    ' Devoluções: ' + slR(devT) + (fat ? ' (' + slP(devT / fat) + ' das notas)' : '') + '.';
+  return {html, fala};
+}
+/* LUISA: envios B2B da Estoca - os mesmos status da aba Envios (pedVisiveis corta pelo perfil) */
+function slTvLuisa(P){
+  if(typeof pedCarregar !== 'function') return {html: '<div class="sl-painel">Os envios não estão nesta versão do Portal.</div>', fala: ''};
+  if(!PED.d){ if(!PED.erro && !SL.pedCarregando){ SL.pedCarregando = true; Promise.resolve(pedCarregar(false)).then(() => { SL.pedCarregando = false; if(SL.tv && SL.tv.modo === 'luisa') vSala(); }); }
+    return {html: '<div class="sl-painel">' + (PED.erro ? 'Não consegui abrir os envios: ' + slEsc(PED.erro) : 'Abrindo os envios da Estoca…') + '</div>', fala: ''}; }
+  const B = (typeof pedVisiveis === 'function') ? pedVisiveis() : PED.d.B, hoje = slHoje();
+  const d30 = new Date(); d30.setDate(d30.getDate() - 29); const ini = d30.toLocaleDateString('sv');
+  const dias = []; for(const d = new Date(ini + 'T12:00:00'); d.toLocaleDateString('sv') <= hoje; d.setDate(d.getDate() + 1)) dias.push(d.toLocaleDateString('sv'));
+  const ab = B.filter(p => !p.canc && p.e < 5 && p.s !== 'semRastro');
+  const ETA = ['Faturado', 'Faturado', 'Em separação', 'Expedido', 'Em trânsito'];
+  const funil = [1, 2, 3, 4].map(e => ({rot: ETA[e], v: ab.filter(p => Math.max(1, p.e) === e).length}));
+  const rec = B.filter(p => !p.canc && p.fat && p.fat.slice(0, 10) >= ini);
+  const SIT = {ok: 'No caminho', atr: 'Atrasado', rup: 'Sem estoque', semRastro: 'Sem rastreio', ent: 'Entregue no prazo', entAtr: 'Entregue atrasado'};
+  const sit = {}; rec.forEach(p => { const k = SIT[p.s] || p.s; sit[k] = (sit[k] || 0) + 1; });
+  const porDia = dias.map(d => rec.filter(p => p.fat.slice(0, 10) === d).length);
+  const ent = rec.filter(p => p.e === 5 && p.dt && p.dt[5] && p.fat).map(p => (new Date(p.dt[5].slice(0, 10) + 'T12:00:00') - new Date(p.fat.slice(0, 10) + 'T12:00:00')) / 864e5);
+  const faixas = [['até 2 dias', x => x <= 2], ['3 a 5 dias', x => x > 2 && x <= 5], ['6 a 10 dias', x => x > 5 && x <= 10], ['mais de 10', x => x > 10]].map(f => ({rot: f[0], v: ent.filter(f[1]).length}));
+  const nInt = v => Math.round(v).toLocaleString('pt-BR');
+  const html = '<div class="sl-tvsala">' + slTvPessoas() + '<div class="sl-tvgrid">' +
+    slTvCaixa('Pedidos em aberto por etapa', tvBarrasH(funil, nInt)) +
+    slTvCaixa('Situação · últimos 30 dias', tvPizza(Object.keys(sit).map(k => ({rot: k, v: sit[k]})))) +
+    slTvCaixa('Pedidos faturados por dia', tvBarras(dias, porDia)) +
+    slTvCaixa('Da nota até a entrega', tvBarrasH(faixas, nInt)) + '</div></div>';
+  const med = ent.length ? ent.slice().sort((a, b) => a - b)[Math.floor(ent.length / 2)] : null;
+  const noPrazo = (sit[SIT.ent] || 0), comAtr = (sit[SIT.entAtr] || 0);
+  const maior = funil.slice().sort((a, b) => b.v - a.v)[0];
+  const fala = 'Há <b>' + slPl(ab.length, 'pedido') + ' em aberto</b>' + (maior && maior.v ? ', a maior parte na etapa <b>' + maior.rot + '</b>' : '') + '.' +
+    (noPrazo + comAtr ? ' Dos faturados nos últimos 30 dias que já chegaram, <b>' + slP(noPrazo / (noPrazo + comAtr)) + ' chegaram no prazo</b>.' : '') +
+    (med != null ? ' Da nota até a entrega leva, no meio da fila, <b>' + Math.round(med) + ' dias</b>.' : '');
+  return {html, fala};
+}
+
+/* =================== ALERTAS NO MAPA (Igor, 12/12/2026) ===================
+   Um "!" piscando em cima da sala quando tem algo para ver. Sempre sobre o MES CORRENTE (o alerta e sobre agora).
+   Quem e de fora ve o alerta sem nome de vendedor. */
+function slAlertas(){
+  if(SL.alertas && SL.alertas.dia === slHoje() && SL.alertas.user === SESSION.user) return SL.alertas.L;
+  const L = [], perfil = slPerfil(), ch = slHoje().slice(0, 7);
+  try{
+    const rit = slRitmo(() => true, slMetaTotal(ch));
+    if(rit && rit.meta && rit.proj / rit.meta < 0.9) L.push({id: 'dir', t: 'No ritmo atual a Dobro fecha o mês em ' + slP(rit.proj / rit.meta) + ' da meta.'});
+    [['r1', 'RCA'], ['r2', 'Regionais 2 + Distr/Aliment'], ['ka', 'Key Account']].forEach(([id, mo]) => {
+      const vs = [...slVendsDoModelo(mo)].filter(v => v !== SL_DONO[id]); const n = vs.filter(v => slLuz(v).c === 'r').length;
+      if(n) L.push({id, t: (id === 'ka' ? slPl(n, 'conta') : slPl(n, 'vendedor', 'vendedores')) + ' há mais de 20 dias sem pedido.'}); });
+    if(perfil === 'vend'){ const lz = slLuz(SESSION.user); if(lz.c === 'a' || lz.c === 'r') L.push({id: 'com', t: 'Você está ' + lz.t + '.'}); }
+    else { const n = [...slVendsDoModelo('Time interno')].filter(v => slLuz(v).c === 'r').length; if(n) L.push({id: 'com', t: slPl(n, 'vendedor', 'vendedores') + ' do Time interno há mais de 20 dias sem pedido.'}); }
+    if(perfil === 'admin'){ const o = slAgg(() => true, {tipo: 'mes', mes: MESES_ORD[new Date().getMonth()]}); if(o.bruto && o.dev / o.bruto > 0.05) L.push({id: 'fin', t: 'Devoluções em ' + slP(o.dev / o.bruto) + ' das notas do mês.'}); }
+    if(typeof PED === 'object' && PED.d && typeof pedVisiveis === 'function'){ const B = pedVisiveis(), n = B.filter(p => p.s === 'atr' || p.s === 'rup').length; if(n) L.push({id: 'log', t: slPl(n, 'pedido') + (n === 1 ? ' atrasado ou sem estoque.' : ' atrasados ou sem estoque.')}); }
+    if(slCompleto('mkt') && typeof MKT === 'object' && MKT.d && TTK.d && AMZ.d && typeof mgCalc === 'function'){
+      const C = mgCalc(slHoje().slice(0, 8) + '01', slHoje()); const neg = MKG_CANAIS.filter(x => C[x[0]] && C[x[0]].fat && C[x[0]].res < 0).map(x => x[2] || x[1]);
+      if(neg.length) L.push({id: 'mkt', t: neg.join(', ') + ' no prejuízo no mês (depois de Ads).'}); }
+  }catch(e){ console.error('sala alertas:', e); }
+  SL.alertas = {dia: slHoje(), user: SESSION.user, L}; return L;
+}
+function slAlertasPintar(){
+  const box = document.getElementById('slAlertasMapa'), lst = document.getElementById('slAlertasLista'); if(!box) return;
+  const L = slAlertas(), S = slPlanta();
+  box.innerHTML = L.map(a => { const s = S[a.id]; if(!s) return ''; const y = s.cima ? s.y0 + 10 : s.y1 - 10;
+    return '<div class="sl-alerta" data-sl="ir:' + a.id + '" title="' + slEsc(a.t) + '" style="left:' + ((s.x1 - 12) / SL_W * 100) + '%;top:' + (y / SL_H * 100) + '%">!</div>'; }).join('');
+  if(lst){ lst.style.display = L.length ? '' : 'none';
+    lst.innerHTML = '<h4>Alertas</h4>' + L.map(a => '<div class="sl-li" data-sl="ir:' + a.id + '"><em>!</em><span><b>' + slEsc(S[a.id] ? S[a.id].nome : a.id) + ':</b> ' + slEsc(a.t) + '</span></div>').join(''); }
+}
+
+/* =================== TV DA RECEPCAO: termometro da meta + maior pedido =================== */
+function slRecDados(){
+  const ch = slHoje().slice(0, 7), rit = slRitmo(() => true, slMetaTotal(ch));
+  const vis = r => SESSION.isAdmin || SESSION.ehModerador || VEND_VIS.has(r.v);
+  let dia = ''; ROWS.forEach(r => { if(r.venda && r.d && r.d <= slHoje() && vis(r) && r.d > dia) dia = r.d; });
+  const por = {}; ROWS.forEach(r => { if(!r.venda || r.d !== dia || !vis(r)) return; const k = r.nf || r.cn; const o = por[k] || (por[k] = {v: r.v, cli: (typeof cliName === 'function' ? cliName(r.cn) : '') || r.cli || r.cn, fat: 0}); o.fat += r.fat || 0; });
+  const top = Object.values(por).sort((a, b) => b.fat - a.fat)[0] || null;
+  return {rit, dia, top};
+}
+function slTvRecepcao(){
+  const s = slPlanta().rec; if(!s) return ''; let T; try{ T = slRecDados(); }catch(e){ return ''; }
+  const pct = T.rit ? Math.max(0, Math.min(1, T.rit.pct || 0)) : 0;
+  return '<div class="sl-tvrec" style="left:' + ((s.x0 + s.x1) / 2 / SL_W * 100) + '%;top:' + ((s.y0 + 30) / SL_H * 100) + '%">' +
+    (T.rit ? 'Meta do mês <b>' + slP(T.rit.pct) + '</b><div class="bar"><i style="width:' + (pct * 100) + '%"></i></div>' : '') +
+    (T.top ? '🏆 <b>' + slEsc(slR(T.top.fat)) + '</b> ' + slEsc(String(T.top.cli).slice(0, 16)) : '') + '</div>';
+}
+
+/* =================== COMEMORACAO: meta batida e maior pedido do dia (1 vez por navegador) =================== */
+function slToast(html, ms){ const d = document.createElement('div'); d.className = 'sl-toast'; d.innerHTML = html; document.body.appendChild(d);
+  setTimeout(() => { d.style.opacity = '0'; setTimeout(() => d.remove(), 500); }, ms || 4200); }
+function slConfete(){
+  const c = document.createElement('canvas'); c.width = innerWidth; c.height = innerHeight; c.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:9998';
+  document.body.appendChild(c); const g = c.getContext('2d'), cores = ['#F5C400', '#2A3E7E', '#4A6EC8', '#7EB3F0', '#38B764', '#EF7D57'];
+  const P = Array.from({length: 160}, () => ({x: Math.random() * c.width, y: -20 - Math.random() * c.height * 0.5, vx: (Math.random() - 0.5) * 3, vy: 2 + Math.random() * 3, r: Math.random() * 6, cor: cores[Math.floor(Math.random() * cores.length)], w: 6 + Math.random() * 5}));
+  const t0 = performance.now(); (function q(t){ g.clearRect(0, 0, c.width, c.height); P.forEach(p => { p.x += p.vx; p.y += p.vy; p.r += 0.1; g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.fillStyle = p.cor; g.fillRect(-p.w / 2, -3, p.w, 6); g.restore(); });
+    if(t - t0 < 3800) requestAnimationFrame(q); else c.remove(); })(t0);
+}
+function slFestaVista(ch){ try{ const k = 'sala_festa:' + SESSION.user + ':' + ch; if(localStorage.getItem(k)) return true; localStorage.setItem(k, '1'); }catch(e){} return false; }
+function slFesta(){
+  if(SL.onde !== 'mapa' || CURRENT !== 'sala') return;
+  const ch = slHoje().slice(0, 7), mes = MESES_ORD[new Date().getMonth()], msgs = [];
+  /* meta do mes batida: a pessoa, a equipe que ela supervisiona, ou todos (admin/moderador) */
+  slVendsVisiveis().forEach(v => { const meta = slMetaVend(v, ch); if(!meta) return; const real = slAgg(r => r.v === v, {tipo: 'mes', mes}).fat;
+    if(real >= meta && !slFestaVista('meta:' + ch + ':' + v)) msgs.push('🎉 <b>' + slEsc(v === SESSION.user ? 'Você' : slPrimeiro(v)) + '</b> bateu a meta de ' + mes.toLowerCase() + ': ' + slR(real) + ' de ' + slR(meta) + '!'); });
+  const T = slRecDados();
+  if(T.top && !slFestaVista('top:' + T.dia)) msgs.push('🏆 Maior pedido de ' + slEsc(slDiaTxt(T.dia)) + ': <b>' + slEsc(T.top.cli) + '</b>, ' + slR(T.top.fat) + ' (' + slEsc(slPrimeiro(T.top.v)) + ')');
+  if(!msgs.length) return;
+  slConfete(); msgs.slice(0, 4).forEach((m, i) => setTimeout(() => slToast(m), i * 4600));
+}
+
+/* =================== RONDA DO PEDRO (Igor, 12/12/2026) ===================
+   O Pedro sai da Diretoria, passa de sala em sala, e em cada uma o executivo diz uma frase (a mesma da Sala de reuniao).
+   Com voz quando o navegador tem; sem voz, espera o tempo de leitura. Sair do mapa para a ronda. */
+function slFalar(txt, k, cfg, fim, vivo){
+  const ok = vivo || (() => !!SL.ronda);
+  if(!('speechSynthesis' in window) || !slVozes().length){ setTimeout(fim, 2600 + txt.length * 45); return; }
+  const frs = txt.split(/(?<=[.!?])\s+/).filter(x => x.trim()); let i = 0;
+  const e = cfg || SL_EXE[k] || {};
+  const prox = () => { if(!ok()) return; if(i >= frs.length){ setTimeout(fim, 700); return; }
+    const u = new SpeechSynthesisUtterance(frs[i++]); u.lang = 'pt-BR'; const v = slVozDe(k, cfg); if(v) u.voice = v; u.pitch = e.tom || 1; u.rate = e.vel || 1.05;
+    u.onend = prox; u.onerror = prox; speechSynthesis.speak(u); };
+  prox();
+}
+function slRondaBalao(id, k, html){
+  SL.rondaBalao = {id, k, html};
+  const wrap = document.querySelector('.sl-mapa-wrap'); if(!wrap) return; let b = document.getElementById('slRonda');
+  if(!b){ b = document.createElement('div'); b.id = 'slRonda'; b.className = 'sl-ronda'; wrap.appendChild(b); }
+  const s = slPlanta()[id] || slPlanta().dir, cx = Math.max(24, Math.min(76, (s.x0 + s.x1) / 2 / SL_W * 100));
+  b.style.left = cx + '%'; b.style.top = ((s.cima ? s.y1 - 4 : s.y0 + 4) / SL_H * 100) + '%'; b.style.transform = s.cima ? 'translate(-50%,0)' : 'translate(-50%,-100%)';
+  b.innerHTML = '<b class="q">' + slEsc((SL_EXE[k] || {}).n || '') + '</b>' + html;
+}
+async function slRonda(modo){
+  if(SL.onde !== 'mapa') return;
+  const P = slPeriodo(); SL.ronda = {i: 0, modo: modo || 'ronda'}; slAtualizarBotaoRonda();
+  const pedro = SL.ag.find(a => a.k === 'pedro'); if(!pedro){ SL.ronda = null; return; }
+  if(modo === 'tour'){ try{ localStorage.setItem(slTourChave(), '1'); }catch(e){}
+    const sr = slPlanta().rec; pedro.x = pedro.tx = sr.porta; pedro.y = pedro.ty = (SL_COR[0] + SL_COR[1]) / 2 + 6; pedro.rota = [];  /* o Pedro ja espera na porta da recepcao */
+    SL.ronda.paradas = slTourParadas(); pedro.rondaOn = true; slRondaProx(); return; }
+  slRondaBalao('dir', 'pedro', 'Vou pegar os números e já começo a ronda…');
+  const L = [];
+  if(typeof mgCarregar === 'function' && typeof MKT === 'object' && !(MKT.d && TTK.d && AMZ.d)) L.push(Promise.resolve(mgCarregar(false)).catch(() => {}));
+  if(typeof pedCarregar === 'function' && typeof PED === 'object' && !PED.d && !PED.erro) L.push(Promise.resolve(pedCarregar(false)).catch(() => {}));
+  await Promise.race([Promise.all(L), new Promise(r => setTimeout(r, 20000))]);
+  if(!SL.ronda) return;
+  const paradas = ['dir', 'com', 'r1', 'r2', 'ka', 'fin', 'mkt', 'log'].map(id => { let t = ''; try{ const f = slFalas(id, P, true); t = (f && f.falas[0]) || ''; }catch(e){}
+    if(/Um instante|não estão nesta|Não consegui/.test(t)) t = ''; return {id, k: slExeDaSala(id), t}; }).filter(x => x.t);
+  paradas.push({id: 'reu', k: 'pedro', t: 'Ronda feita! Para conversar com alguém, é só clicar na sala.'});
+  SL.ronda.paradas = paradas; pedro.rondaOn = true; slRondaProx();
+}
+function slRondaProx(){
+  const R = SL.ronda; if(!R) return; const pedro = SL.ag.find(a => a.k === 'pedro'); const p = R.paradas[R.i];
+  if(!p){ slRondaParar(); return; }
+  const s = slPlanta()[p.id], meio = (SL_COR[0] + SL_COR[1]) / 2 + 6, dentro = s.cima ? s.y1 - 8 : s.y0 + 30;
+  pedro.rota = [[pedro.x, meio], [s.porta, meio], [s.porta, dentro]]; const q = pedro.rota.shift(); pedro.tx = q[0]; pedro.ty = q[1];
+  pedro.chegar = () => { if(!SL.ronda) return; slRondaBalao(p.id, p.k, p.t);
+    slFalar(slTextoPuro(p.t), p.k, null, () => { if(!SL.ronda) return; R.i++; slRondaProx(); }); };
+}
+function slRondaParar(){
+  if(!SL.ronda) return; SL.ronda = null; SL.rondaBalao = null; try{ speechSynthesis.cancel(); }catch(e){}
+  const pedro = (SL.ag || []).find(a => a.k === 'pedro'); if(pedro){ pedro.rondaOn = false; pedro.rota = []; pedro.chegar = null; pedro.sala = 'dir'; const q = slPontoLivre(slPlanta().dir); pedro.tx = q.x; pedro.ty = q.y; }
+  const b = document.getElementById('slRonda'); if(b) setTimeout(() => { if(!SL.ronda && b.parentNode) b.remove(); }, 2500);
+  slAtualizarBotaoRonda();
+}
+function slAtualizarBotaoRonda(){ const r = SL.ronda && SL.ronda.modo !== 'tour', t = SL.ronda && SL.ronda.modo === 'tour';
+  document.querySelectorAll('#v-sala [data-sl="ronda"]').forEach(b => { b.textContent = r ? '■ Parar a ronda' : '🚶 Ronda do Pedro'; });
+  document.querySelectorAll('#v-sala [data-sl="tour"]').forEach(b => { b.textContent = t ? '■ Parar a visita' : '🧭 Visita guiada'; }); }
+
+/* =================== PLACAR DA SEMANA (Igor, 12/12/2026) ===================
+   Semana = segunda ate hoje, comparada com os MESMOS dias da semana passada.
+   Mede esforco: clientes positivados e crescimento em %. Sem R$, porque o placar fica a vista de todos. */
+function slSemana(){
+  const h = new Date(slHoje() + 'T12:00:00'), dw = (h.getDay() + 6) % 7;
+  const ini = new Date(h); ini.setDate(h.getDate() - dw);
+  const iniA = new Date(ini); iniA.setDate(ini.getDate() - 7); const fimA = new Date(h); fimA.setDate(h.getDate() - 7);
+  const f = d => d.toLocaleDateString('sv');
+  return {de: f(ini), ate: f(h), deA: f(iniA), ateA: f(fimA)};
+}
+function slPlacar(){
+  if(SL.placar && SL.placar.dia === slHoje()) return SL.placar;
+  const W = slSemana(), fora = /^(INATIVO|Outras entradas|Em Aberto|COTA|Dobro|MKT Dobro|A definir)?$/i, por = {};
+  ROWS.forEach(r => { if(!(r.venda || r.tipo === 0) || !r.v || fora.test(String(r.v).trim()) || r.mo === 'Desconsiderar' || !r.d) return;
+    const a = r.d >= W.de && r.d <= W.ate, b = r.d >= W.deA && r.d <= W.ateA; if(!a && !b) return;
+    const o = por[r.v] || (por[r.v] = {v: r.v, cli: new Set(), f: 0, fA: 0});
+    if(a){ o.f += r.fat || 0; if(r.venda && r.cn) o.cli.add(r.cn); } else o.fA += r.fat || 0; });
+  const L = Object.values(por);
+  const pos = L.filter(o => o.cli.size).sort((x, y) => y.cli.size - x.cli.size || y.f - x.f).slice(0, 5).map(o => ({v: o.v, n: o.cli.size}));
+  /* crescimento so para quem vendeu pelo menos R$ 1 mil na semana passada: evita "+900%" sobre quase nada */
+  const cre = L.filter(o => o.fA >= 1000 && o.f > o.fA).map(o => ({v: o.v, g: o.f / o.fA - 1})).sort((x, y) => y.g - x.g).slice(0, 5);
+  SL.placar = {dia: slHoje(), W, pos, cre}; return SL.placar;
+}
+function slPlacarHtml(){
+  let P; try{ P = slPlacar(); }catch(e){ console.error('sala placar:', e); return ''; }
+  const med = i => ['🥇', '🥈', '🥉', '4º', '5º'][i];
+  const lin = (o, i, val) => '<div class="pl' + (o.v === SESSION.user ? ' eu' : '') + '"><span>' + med(i) + ' ' + slEsc(o.v === SESSION.user ? 'Você' : slPrimeiro(o.v)) + '</span><b>' + val + '</b></div>';
+  const d = iso => iso.slice(8, 10) + '/' + iso.slice(5, 7);
+  return '<div class="sl-painel sl-placar" id="slPlacar"><h4>📋 Placar da semana</h4><div class="sl-pq">' + d(P.W.de) + ' a ' + d(P.W.ate) + ', comparado com os mesmos dias da semana passada</div>' +
+    '<h5>Mais clientes positivados</h5>' + (P.pos.length ? P.pos.map((o, i) => lin(o, i, slPl(o.n, 'cliente'))).join('') : '<div class="pl">ninguém vendeu ainda esta semana</div>') +
+    '<h5>Quem mais cresceu</h5>' + (P.cre.length ? P.cre.map((o, i) => lin(o, i, '+' + slP(o.g))).join('') : '<div class="pl">ninguém passou a semana anterior ainda</div>') + '</div>';
+}
+
+/* =================== PERGUNTE AO EXECUTIVO (Igor, 12/12/2026) ===================
+   Busca por cliente (nome ou CNPJ), produto (nome ou codigo), categoria ou vendedor.
+   So olha as linhas que o perfil pode ver; quem responde e o executivo do Modelo do cliente/vendedor. */
+const slNorm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+function slVisRow(r){ return SESSION.isAdmin || SESSION.ehModerador || VEND_VIS.has(r.v); }
+const SL_EXE_MOD = {'RCA': 'fellipe', 'Regionais 2 + Distr/Aliment': 'jonas', 'Key Account': 'julia'};
+function slCliNome(r){ return (typeof cliName === 'function' && cliName(r.cn)) || r.cli || r.cn; }
+function slPergunte(q){
+  const n = slNorm(q); if(n.length < 3){ slResp(null); return; }
+  const dig = String(q).replace(/\D/g, ''), cli = {}, sku = {}, cat = {}, ven = {};
+  ROWS.forEach(r => { if(!r.venda || !slVisRow(r)) return;
+    const nome = slCliNome(r);
+    if(slNorm(nome).includes(n) || (dig.length >= 5 && String(r.cn || '').replace(/\D/g, '').startsWith(dig))) (cli[r.cn] = cli[r.cn] || {k: 'c', id: r.cn, rot: nome, f: 0}).f += r.fat || 0;
+    if(r.sk){ const pn = (typeof prodName === 'function' && prodName(r.sk)) || r.sk; if(slNorm(pn).includes(n) || slNorm(r.sk).includes(n)) (sku[r.sk] = sku[r.sk] || {k: 's', id: r.sk, rot: pn, f: 0}).f += r.fat || 0; }
+    if(r.cat && slNorm(r.cat).includes(n)) (cat[r.cat] = cat[r.cat] || {k: 'g', id: r.cat, rot: r.cat + ' (categoria)', f: 0}).f += r.fat || 0; });
+  slVendsVisiveis().forEach(v => { if(slNorm(v).includes(n)) ven[v] = {k: 'v', id: v, rot: v.replace(/^RCA - /, '') + ' (vendedor)', f: 0}; });
+  const L = [...Object.values(ven), ...Object.values(cat).sort((a, b) => b.f - a.f), ...Object.values(cli).sort((a, b) => b.f - a.f), ...Object.values(sku).sort((a, b) => b.f - a.f)];
+  SL.respOps = L.slice(0, 10);
+  if(!L.length){ slResp('enzo', 'Não achei nada com "<b>' + slEsc(q) + '</b>" nas vendas que você pode ver. Tente parte do nome do cliente, o CNPJ, o nome do produto ou do vendedor.'); return; }
+  const exato = L.find(o => slNorm(o.rot.replace(/ \((categoria|vendedor)\)$/, '')) === n);
+  if(L.length === 1 || exato){ slRespIr(exato || L[0]); return; }
+  slResp('enzo', 'Achei mais de uma coisa com "<b>' + slEsc(q) + '</b>". Qual delas?', '<div class="ops">' + SL.respOps.map((o, i) => '<button class="sl-pil" data-sl="resp:' + i + '">' + slEsc(o.rot) + '</button>').join('') + (L.length > 10 ? '<span>… e mais ' + (L.length - 10) + '. Escreva mais do nome.</span>' : '') + '</div>');
+}
+function slRespIr(o){
+  const mes = MESES_ORD[new Date().getMonth()], hoje = slHoje(), ano = hoje.slice(0, 4);
+  const f = {c: r => r.cn === o.id, s: r => r.sk === o.id, g: r => r.cat === o.id, v: r => r.v === o.id}[o.k];
+  const lim60 = (() => { const d = new Date(); d.setDate(d.getDate() - 60); return d.toLocaleDateString('sv'); })();
+  const A = {fat: 0, mes: 0, ped: new Set(), cli: {}, ven: {}, cat: {}, catAntes: {}, catRec: {}, q: 0, ult: '', mo: {}};
+  ROWS.forEach(r => { if(!(r.venda || r.tipo === 0) || !slVisRow(r) || !f(r)) return; if(r.d && r.d.slice(0, 4) !== ano) return;
+    A.fat += r.fat || 0; if(r.m === mes) A.mes += r.fat || 0;
+    if(!r.venda) return;
+    if(r.nf) A.ped.add(r.nf); A.q += r.q || 0; if(r.d > A.ult) A.ult = r.d;
+    const cn = slCliNome(r); A.cli[cn] = (A.cli[cn] || 0) + (r.fat || 0); A.ven[r.v] = (A.ven[r.v] || 0) + (r.fat || 0); A.mo[r.mo] = (A.mo[r.mo] || 0) + (r.fat || 0);
+    if(r.cat){ A.cat[r.cat] = (A.cat[r.cat] || 0) + (r.fat || 0); if(r.d >= lim60) A.catRec[r.cat] = 1; else A.catAntes[r.cat] = 1; } });
+  const top = (obj, n) => Object.keys(obj).sort((a, b) => obj[b] - obj[a]).slice(0, n);
+  const dias = A.ult ? Math.round((new Date(hoje + 'T12:00:00') - new Date(A.ult + 'T12:00:00')) / 864e5) : null;
+  const ultTxt = A.ult ? A.ult.slice(8, 10) + '/' + A.ult.slice(5, 7) + (dias === 0 ? ' (hoje)' : dias === 1 ? ' (ontem)' : ', há ' + dias + ' dias') : 'nenhum este ano';
+  const moTop = top(A.mo, 1)[0], k = (o.k === 'c' || o.k === 'v') ? (SL_EXE_MOD[moTop] || 'enzo') : 'enzo';
+  const np = A.ped.size, tot = A.fat || 1;
+  let t;
+  if(o.k === 'c'){
+    const cats = top(A.cat, 3), parou = Object.keys(A.catAntes).filter(c => !A.catRec[c]).sort((a, b) => A.cat[b] - A.cat[a]).slice(0, 3);
+    t = '<b>' + slEsc(o.rot) + '</b> é da carteira de <b>' + slEsc(slPrimeiro(top(A.ven, 1)[0] || '')) + '</b>. Em ' + ano + ' comprou <b>' + slR(A.fat) + '</b> em ' + slPl(np, 'pedido') + (np ? ' (ticket médio ' + slR(A.fat / np) + ')' : '') + '; em ' + mes.toLowerCase() + ', ' + slR(A.mes) + '. ' +
+      'Último pedido: <b>' + ultTxt + '</b>. ' + (cats.length ? 'O que mais compra: ' + cats.map(c => slEsc(c) + ' (' + slP(A.cat[c] / tot) + ')').join(', ') + '. ' : '') +
+      (parou.length ? '⚠️ Comprava e não compra há 60 dias: <b>' + parou.map(slEsc).join(', ') + '</b>.' : '');
+  } else if(o.k === 's' || o.k === 'g'){
+    const cl = top(A.cli, 3), vs = top(A.ven, 3), nc = Object.keys(A.cli).length;
+    t = '<b>' + slEsc(o.rot.replace(/ \(categoria\)$/, '')) + '</b>: em ' + ano + ', <b>' + slR(A.fat) + '</b>, ' + slN(A.q) + ' unidades para ' + slPl(nc, 'cliente') + '. Em ' + mes.toLowerCase() + ', ' + slR(A.mes) + '. ' +
+      (cl.length ? 'Quem mais compra: ' + cl.map(slEsc).join(', ') + '. ' : '') + (vs.length > 1 ? 'Quem mais vende: ' + vs.map(v => slEsc(slPrimeiro(v))).join(', ') + '.' : '');
+  } else {
+    const meta = slMetaVend(o.id, hoje.slice(0, 7)), lz = slLuz(o.id), cl = top(A.cli, 3);
+    t = '<b>' + slEsc(o.id === SESSION.user ? 'Você' : slPrimeiro(o.id)) + '</b>: em ' + mes.toLowerCase() + ', <b>' + slR(A.mes) + '</b>' + (meta ? ' (' + slP(A.mes / meta) + ' da meta de ' + slR(meta) + ')' : '') + '; no ano, ' + slR(A.fat) + ' para ' + slPl(Object.keys(A.cli).length, 'cliente') + '. ' +
+      'Último pedido: ' + ultTxt + '. ' + ({v: 'Está no ritmo da meta. ', a: 'Está atrás do ritmo da meta. '}[lz.c] || '') + (cl.length ? 'Maiores clientes no ano: ' + cl.map(slEsc).join(', ') + '.' : '');
+  }
+  slResp(k, t);
+}
+function slResp(k, html, extra){
+  const box = document.getElementById('slResp'); if(!box) return;
+  SL.respTok = (SL.respTok || 0) + 1; try{ if(!SL.ronda) speechSynthesis.cancel(); }catch(e){}
+  if(!k){ box.style.display = 'none'; return; }
+  SL.respAtual = {k, html};
+  box.style.display = ''; box.innerHTML = '<canvas></canvas><div><b class="q">' + slEsc(SL_EXE[k].n) + ' · ' + slEsc(SL_EXE[k].c) + '</b><div>' + html + '</div>' + (extra || '') +
+    '<div class="ops">' + (extra ? '' : '<button class="sl-pil ama" data-sl="resp:ouvir">▶ Ouvir</button>') + '<button class="sl-pil" data-sl="resp:x">Fechar</button></div></div>';
+  slCanvasDe(SL_EXE[k], 2, box.querySelector('canvas'));
+}
+
+/* =================== VISITA GUIADA (Igor, 12/12/2026) ===================
+   Na primeira vez que a pessoa entra no mapa (por navegador), o Pedro leva o boneco por todas as salas
+   e cada executivo se apresenta. Depois fica no botao "Visita guiada". */
+function slTourChave(){ return 'sala_tour:' + SESSION.user; }
+function slTourVisto(){ try{ return !!localStorage.getItem(slTourChave()); }catch(e){ return true; } }
+function slTourParadas(){
+  const nome = slPrimeiro(SESSION.user), adm = slPerfil() === 'admin';
+  return [
+    {id: 'rec', k: 'pedro', t: 'Oi, ' + slEsc(nome) + '! Eu sou o Pedro, Diretor Geral. Vou te mostrar o escritório. Cada sala é uma área da Dobro, e quem está lá apresenta os números que o seu perfil pode ver.'},
+    {id: 'fin', k: 'naira', t: adm ? 'Eu sou a Naira, do Financeiro. Aqui tem margem, CMV, impostos e frete, e as TVs de margem por Modelo.' : 'Eu sou a Naira, do Financeiro. Para você eu mostro as devoluções e os totais.'},
+    {id: 'dir', k: 'pedro', t: 'Esta é a Diretoria, a minha sala: o total da Dobro, a meta do mês e quanto falta por dia útil.'},
+    {id: 'com', k: 'enzo', t: 'Eu sou o Enzo, Diretor Comercial. Aqui você vê o comercial inteiro: Regional 1, Regional 2 e Key Account. Em Ver gráficos tem 4 TVs, e na cadeira você escolhe um vendedor.'},
+    {id: 'log', k: 'luisa', t: 'Eu sou a Luisa, da Logística: pedidos em aberto, atrasados e entregas. Em Ver gráficos tem o caminho dos envios.'},
+    {id: 'mkt', k: 'igor', t: 'Eu sou o Igor, de Marketplaces: Mercado Livre, TikTok, Amazon, Centauro e Shopee, canal por canal.'},
+    {id: 'r2', k: 'jonas', t: 'Eu sou o Jonas, da Regional 2, com Distribuidores e Alimentar: a equipe e o ritmo de cada um.'},
+    {id: 'r1', k: 'fellipe', t: 'Eu sou o Fellipe, da Regional 1: quem está no ritmo da meta, quem está atrás e quem está há muito tempo sem pedido.'},
+    {id: 'ka', k: 'julia', t: 'Eu sou a Júlia, do Key Account: as grandes redes e quanto cada conta comprou.'},
+    {id: 'tre', k: 'pedro', t: 'Esta é a sala de Treinamento: para que serve cada produto, como usar, o que se vende junto e os preços de tabela e sugeridos.'},
+    {id: 'reu', k: 'pedro', t: 'E esta é a Sala de reunião: todo mundo apresenta em sequência. Lá fora, na rua, fica a sua carteira: cada cliente é uma loja. Mais dicas: o ponto de exclamação vermelho em cima de uma sala é um alerta; o placar da semana fica ao lado do mapa; e no campo Pergunte você digita um cliente, um produto ou um vendedor. Boa visita!'}];
+}
+function slBotoesMapa(){
+  const r = SL.ronda && SL.ronda.modo !== 'tour', t = SL.ronda && SL.ronda.modo === 'tour';
+  return '<button class="sl-pil ama" data-sl="rua">🚗 Rua da carteira</button><button class="sl-pil ama" data-sl="ronda">' + (r ? '■ Parar a ronda' : '🚶 Ronda do Pedro') + '</button>' +
+    '<button class="sl-pil" data-sl="tour">' + (t ? '■ Parar a visita' : '🧭 Visita guiada') + '</button><button class="sl-pil" data-sl="boneco">Trocar meu boneco</button>';
+}
+
+/* =================== CONQUISTAS DO BONECO (Igor, 12/12/2026) ===================
+   Tudo calculado das vendas (nada gravado no banco): cada navegador chega no mesmo resultado.
+   Valem so no mes corrente. A coroa vem do mes ANTERIOR: maior % da meta entre vendedores, supervisores e Marketplaces.
+   Supervisor (dono de Modelo) ganha pela equipe: bone se a equipe somou 10 clientes na semana, o resto se alguem da equipe ganhou. */
+const SL_CONQ = [
+  {k: 'coroa', ic: '👑', n: 'Coroa', d: 'maior % da meta no mês passado'},
+  {k: 'bone', ic: '🧢', n: 'Boné', d: '10 clientes positivados na semana'},
+  {k: 'cracha', ic: '🪪', n: 'Crachá', d: 'cliente novo no mês (primeira compra do ano)'},
+  {k: 'tenis', ic: '👟', n: 'Tênis', d: '5 dias úteis seguidos com pedido'},
+  {k: 'medalha', ic: '🏅', n: 'Medalha', d: 'recuperou cliente parado há mais de 90 dias'}];
+const SL_EXE_PESSOA = {fellipe: 'Fellipe Argentati', jonas: 'Jonas de Paula', julia: 'Júlia Barros', igor: 'Igor Supino'};
+function slMkOk(){ return typeof MKT === 'object' && !!(MKT && MKT.d && TTK.d && AMZ.d); }
+function slConqCalc(){
+  const mk = slMkOk();
+  if(SL.conq && SL.conq.dia === slHoje() && SL.conq.mk === mk && SL.conq.n === ROWS.length) return SL.conq;
+  const hoje = slHoje(), ini = hoje.slice(0, 8) + '01', W = slSemana();
+  const menos90 = d => { const x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() - 90); return x.toLocaleDateString('sv'); };
+  const porV = {}, P = v => porV[v] || (porV[v] = {sem: new Set(), novos: new Set(), recup: new Set(), dias: new Set()});
+  const porCli = {};
+  ROWS.forEach(r => { if(!r.venda || !r.v || !r.d) return;
+    if(r.cn) (porCli[r.cn] = porCli[r.cn] || []).push([r.d, r.v]);
+    if(r.d >= W.de && r.d <= W.ate && r.cn) P(r.v).sem.add(r.cn);
+    if(r.d >= ini && r.d <= hoje) P(r.v).dias.add(r.d); });
+  Object.keys(porCli).forEach(cn => { const L = porCli[cn].sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
+    const i = L.findIndex(x => x[0] >= ini); if(i < 0) return;
+    if(i === 0) P(L[0][1]).novos.add(cn);                                  /* primeira compra do ano caiu neste mes */
+    else if(L[i - 1][0] < menos90(L[i][0])) P(L[i][1]).recup.add(cn); });   /* voltou depois de 90+ dias parado */
+  const uteis = []; for(const d = new Date(ini + 'T12:00:00'); d.toLocaleDateString('sv') <= hoje; d.setDate(d.getDate() + 1)){ const w = d.getDay(); if(w && w < 6) uteis.push(d.toLocaleDateString('sv')); }
+  const seguidos = set => { let m = 0, c = 0; uteis.forEach(d => { if(set.has(d)){ c++; m = Math.max(m, c); } else c = 0; }); return m; };
+  const M = {}, add = (v, k) => (M[v] = M[v] || new Set()).add(k);
+  Object.keys(porV).forEach(v => { const o = porV[v]; if(o.sem.size >= 10) add(v, 'bone'); if(o.novos.size) add(v, 'cracha'); if(seguidos(o.dias) >= 5) add(v, 'tenis'); if(o.recup.size) add(v, 'medalha'); });
+  Object.keys(SL_DONO).forEach(id => { const dono = SL_DONO[id], eq = new Set([...slVendsDoModelo(SL_MOD[id]), dono]), u = {sem: new Set(), dias: new Set(), novos: 0, recup: 0};
+    eq.forEach(v => { const o = porV[v]; if(!o) return; o.sem.forEach(x => u.sem.add(x)); o.dias.forEach(x => u.dias.add(x)); u.novos += o.novos.size; u.recup += o.recup.size; });
+    if(u.sem.size >= 10) add(dono, 'bone'); if(u.novos) add(dono, 'cracha'); if(seguidos(u.dias) >= 5) add(dono, 'tenis'); if(u.recup) add(dono, 'medalha'); });
+  /* coroa: mes anterior */
+  const dA = new Date(hoje + 'T12:00:00'); dA.setDate(1); dA.setMonth(dA.getMonth() - 1);
+  const ymA = dA.toLocaleDateString('sv').slice(0, 7), mesA = MESES_ORD[dA.getMonth()], cand = [];
+  const fimA = new Date(dA.getFullYear(), dA.getMonth() + 1, 0).toLocaleDateString('sv');
+  if(ymA.slice(0, 4) === hoje.slice(0, 4)){
+    const real = {}; ROWS.forEach(r => { if((r.venda || r.tipo === 0) && r.v && r.m === mesA) real[r.v] = (real[r.v] || 0) + (r.fat || 0); });
+    Object.keys(((typeof METAS_D === 'object' && METAS_D) || {}).vend || {}).forEach(v => { const meta = slMetaVend(v, ymA); if(meta > 0) cand.push({v, pct: (real[v] || 0) / meta, real: real[v] || 0, meta}); });
+    const mm = (METAS_D.mkt || {})[ymA];
+    if(mm > 0 && mk && typeof mgMetaReal === 'function'){ try{ const t = mgMetaReal(ymA + '-01', fimA).tot; const o = cand.find(x => x.v === 'Igor Supino'); const novo = {v: 'Igor Supino', pct: t / mm, real: t, meta: mm, mkt: 1}; if(o) Object.assign(o, novo); else cand.push(novo); }catch(e){} }
+  }
+  cand.sort((a, b) => b.pct - a.pct); const rei = cand[0] || null; if(rei) add(rei.v, 'coroa');
+  SL.conq = {dia: slHoje(), mk, n: ROWS.length, M, rei, mesA, temMkt: mk && (METAS_D.mkt || {})[ymA] > 0};
+  return SL.conq;
+}
+function slConqDe(nome){ if(!nome) return []; try{ const C = slConqCalc(); return C.M[nome] ? SL_CONQ.map(c => c.k).filter(k => C.M[nome].has(k)) : []; }catch(e){ return []; } }
+function slPessoaDoCfg(cfg){
+  if(!cfg) return null; if(cfg.pn) return cfg.pn; if(cfg === SL.eu) return SESSION.user;
+  const k = Object.keys(SL_EXE).find(x => SL_EXE[x] === cfg); return k ? (SL_EXE_PESSOA[k] || null) : null;
+}
+/* desenha os itens por cima do boneco (o desenho ganha 4 px em cima para a coroa e 2 do lado para a aba do bone) */
+function slBoneco(cfg){
+  const base = slBonecoBase(cfg), q = slConqDe(slPessoaDoCfg(cfg)); if(!q.length) return base;
+  const key = 'Q|' + JSON.stringify(cfg) + '|' + q.join(','); if(SL.cache[key]) return SL.cache[key];
+  const c = document.createElement('canvas'); c.width = base.width + 2; c.height = base.height + 4;
+  const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(base, 0, 4);
+  const bw = base.width, h = base.height, d = base.getContext('2d').getImageData(0, 0, bw, h).data;
+  const lin = y => { let a = -1, z = -1; for(let x = 0; x < bw; x++) if(d[(y * bw + x) * 4 + 3]){ if(a < 0) a = x; z = x; } return [a, z]; };
+  const R = (x, y, w, hh, cor) => { g.fillStyle = cor; g.fillRect(x, y, w, hh); };
+  const t1 = lin(1), cx = Math.round((t1[0] + t1[1]) / 2), corpo = lin(h - 6), bx = Math.round((corpo[0] + corpo[1]) / 2), yc = h - 9 + 4;
+  if(q.includes('tenis')) for(let y = h - 2; y < h; y++) for(let x = 0; x < bw; x++) if(d[(y * bw + x) * 4 + 3]) R(x, y + 4, 1, 1, y === h - 1 ? '#F4F4F4' : '#E04B3A');
+  if(q.includes('bone')){ for(let y = 0; y < 3; y++){ const l = lin(y); if(l[0] >= 0) R(l[0], y + 4, l[1] - l[0] + 1, 1, y ? '#2A3E7E' : '#1E2E60'); }
+    const l = lin(2); R(cx, 7, Math.max(3, l[1] + 3 - cx), 1, '#F5C400'); }
+  if(q.includes('coroa')){ const y = q.includes('bone') ? 0 : 1; R(cx - 3, y + 2, 7, 2, '#F5C400'); R(cx - 3, y + 1, 1, 1, '#F5C400'); R(cx, y, 1, 2, '#F5C400'); R(cx + 3, y + 1, 1, 1, '#F5C400'); R(cx, y + 2, 1, 1, '#E04B3A'); }
+  if(q.includes('cracha')){ R(bx + 1, yc, 3, 4, '#FFFFFF'); R(bx + 1, yc, 3, 1, '#4A6EC8'); }
+  if(q.includes('medalha')){ R(bx - 3, yc - 1, 1, 2, '#E04B3A'); R(bx - 4, yc + 1, 3, 3, '#F5C400'); R(bx - 3, yc + 2, 1, 1, '#C98B00'); }
+  return SL.cache[key] = c;
+}
+function slConqHtml(){
+  let C; try{ C = slConqCalc(); }catch(e){ console.error('sala conquistas:', e); return ''; }
+  const por = {}; Object.keys(C.M).forEach(v => C.M[v].forEach(k => (por[k] = por[k] || []).push(v)));
+  const nm = v => v === SESSION.user ? 'Você' : slPrimeiro(v);
+  return '<div class="sl-painel sl-conq" id="slConqPainel"><h4>🏅 Conquistas do mês</h4><div class="sl-pq">Aparecem no boneco de quem ganhou. Valem só neste mês.</div>' +
+    SL_CONQ.map(c => { const L = (por[c.k] || []).sort((a, b) => (a === SESSION.user ? -1 : b === SESSION.user ? 1 : a.localeCompare(b, 'pt')));
+      const extra = c.k === 'coroa' && C.rei ? ' <small>(' + slP(C.rei.pct) + ' em ' + C.mesA.toLowerCase() + ')</small>' : '';
+      return '<div class="cq' + (L.includes(SESSION.user) ? ' eu' : '') + '"><span class="ic">' + c.ic + '</span><div><b>' + c.n + '</b> <span class="d">' + c.d + '</span><div class="q">' +
+        (L.length ? L.slice(0, 12).map(v => slEsc(nm(v))).join(', ') + (L.length > 12 ? ' e mais ' + (L.length - 12) : '') + extra : '<i>ninguém ainda</i>') + '</div></div></div>'; }).join('') +
+    (C.temMkt ? '' : '<div class="sl-pq">Marketplaces entra na disputa da coroa quando os números do Marketplace terminam de carregar.</div>') + '</div>';
+}
+
+/* =================== RUA DA CARTEIRA (Igor, 12/12/2026) ===================
+   Cada cliente que comprou no ano vira uma loja. Tamanho = faturamento do ano. Cor do toldo = dias sem comprar:
+   verde ate 30, amarelo 31-60, vermelho 61-120; acima de 120 a loja fica cinza, empoeirada e com teia de aranha.
+   O boneco vai de carrinho, estaciona na frente e o resumo do cliente aparece embaixo. */
+const RUA_H = 172, RUA_BASE = 112, RUA_PARK = 131, RUA_PISTA = 152, RUA_ESC = 2;
+function slRuaDados(){
+  const v = SL.ruaV, ano = slHoje().slice(0, 4), hoje = slHoje(), por = {};
+  ROWS.forEach(r => { if(!r.venda || r.v !== v || !r.cn || !r.d || r.d.slice(0, 4) !== ano) return;
+    const o = por[r.cn] || (por[r.cn] = {cn: r.cn, nome: slCliNome(r), fat: 0, ult: ''}); o.fat += r.fat || 0; if(r.d > o.ult) o.ult = r.d; });
+  const L = Object.values(por).filter(o => o.fat > 0);
+  L.forEach(o => { o.dias = Math.round((new Date(hoje + 'T12:00:00') - new Date(o.ult + 'T12:00:00')) / 864e5); o.est = o.dias <= 30 ? 'v' : o.dias <= 60 ? 'a' : o.dias <= 120 ? 'r' : 'p'; });
+  L.sort(SL.ruaOrd === 'dias' ? (a, b) => b.dias - a.dias || b.fat - a.fat : (a, b) => b.fat - a.fat);
+  const mx = Math.max(1, ...L.map(o => o.fat)); let x = 40;
+  L.forEach(o => { o.w = Math.round(30 + 34 * Math.sqrt(o.fat / mx)); o.h = Math.round(o.w * 0.75 + 8); o.x = x; x += o.w + 12; });
+  return {L, W: Math.max(640, x + 40)};
+}
+function slRuaSemente(s){ let h = 0; String(s).split('').forEach(ch => { h = (h * 31 + ch.charCodeAt(0)) >>> 0; }); return () => { h = (h * 1103515245 + 12345) >>> 0; return (h >>> 8) / 16777216; }; }
+function slRuaFundo(D){
+  const c = document.createElement('canvas'); c.width = D.W; c.height = RUA_H; const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+  const R = (x0, y0, w, h, cor) => { g.fillStyle = cor; g.fillRect(Math.round(x0), Math.round(y0), Math.round(w), Math.round(h)); };
+  R(0, 0, D.W, RUA_BASE, '#8EC5E8'); R(0, RUA_BASE - 30, D.W, 30, '#B7DDF2');
+  for(let x = 0; x < D.W; x += 140){ R(x + 20, 14, 26, 6, '#FFFFFF'); R(x + 26, 10, 16, 4, '#FFFFFF'); }
+  R(0, RUA_BASE, D.W, 10, '#C9C3B6'); R(0, RUA_BASE + 10, D.W, 2, '#8A8478');
+  R(0, RUA_BASE + 12, D.W, 44, '#3E4048'); for(let x = 6; x < D.W; x += 30) R(x, RUA_PISTA - 8, 14, 1, '#E8E2D4');
+  R(0, RUA_BASE + 56, D.W, RUA_H - RUA_BASE - 56, '#5E8C3A');
+  /* escritorio da Dobro no comeco da rua */
+  R(2, RUA_BASE - 56, 32, 56, '#2A3E7E'); R(2, RUA_BASE - 58, 32, 3, '#1E2E60'); R(12, RUA_BASE - 16, 10, 16, '#F5C400');
+  for(let i = 0; i < 3; i++) R(6 + i * 9, RUA_BASE - 48, 6, 8, '#94B0C2');
+  const COR = {v: '#38B764', a: '#F5C400', r: '#E04B3A', p: '#7A7A7A'};
+  D.L.forEach(o => { const x = o.x, w = o.w, h = o.h, top = RUA_BASE - h, p = o.est === 'p', rnd = slRuaSemente(o.cn);
+    R(x, top, w, h, p ? '#9A9A98' : '#F4EBDD');                                   /* parede */
+    R(x - 1, top - 4, w + 2, 4, p ? '#5C5C5C' : '#566C86');                       /* telhado */
+    R(x + 3, top + 2, w - 6, 7, p ? '#6A6A6A' : '#2A3E7E');                      /* placa */
+    const aw = top + 11; for(let i = 0; i < w; i += 4) R(x + i, aw, Math.min(4, w - i), 5, (i / 4) % 2 ? (p ? '#8C8C8C' : '#FFFFFF') : COR[o.est]);   /* toldo listrado */
+    for(let i = 0; i < w; i += 4) R(x + i + 1, aw + 5, 2, 1, COR[o.est]);
+    const dw = Math.max(8, Math.round(w * 0.2)); R(x + (w - dw) / 2, RUA_BASE - 15, dw, 15, p ? '#4E4A44' : '#7A4A22'); R(x + (w + dw) / 2 - 3, RUA_BASE - 8, 1, 1, '#F5C400');
+    if(w >= 40){ [x + 4, x + w - 4 - Math.round(w * 0.22)].forEach(wx => { const ww = Math.round(w * 0.22), wy = aw + 9, wh = Math.max(8, RUA_BASE - 18 - wy);
+      R(wx, wy, ww, wh, p ? '#5E646C' : '#94B0C2'); R(wx, wy, ww, 1, '#FFFFFF');
+      if(p){ g.strokeStyle = '#7A5530'; g.lineWidth = 2; g.beginPath(); g.moveTo(wx, wy); g.lineTo(wx + ww, wy + wh); g.moveTo(wx + ww, wy); g.lineTo(wx, wy + wh); g.stroke(); g.lineWidth = 1; } }); }
+    if(p){ /* empoeirada: manchas, teia nos cantos, placa torta */
+      for(let i = 0; i < 14; i++) R(x + rnd() * w, top + rnd() * h, 1, 1, '#6E6E6C');
+      g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 0.6;
+      [[x + 1, aw + 6, 1], [x + w - 1, aw + 6, -1]].forEach(([cx, cy, s]) => { g.beginPath();
+        for(let k = 0; k < 4; k++){ const a = k * Math.PI / 6; g.moveTo(cx, cy); g.lineTo(cx + s * Math.cos(a) * 10, cy + Math.sin(a) * 10); }
+        [4, 7, 10].forEach(r => { for(let k = 0; k < 3; k++){ const a0 = k * Math.PI / 6, a1 = (k + 1) * Math.PI / 6; g.moveTo(cx + s * Math.cos(a0) * r, cy + Math.sin(a0) * r); g.lineTo(cx + s * Math.cos(a1) * r, cy + Math.sin(a1) * r); } });
+        g.stroke(); });
+      g.lineWidth = 1; R(x + w - 6, RUA_BASE - 3, 5, 3, '#6B6B6B'); }
+    else if(o.est === 'v') R(x + w - 5, RUA_BASE - 6, 3, 6, '#38B764');            /* vasinho na porta */
+  });
+  return c;
+}
+function slRuaCarro(g, x, y, vira){
+  const R = (x0, y0, w, h, cor) => { g.fillStyle = cor; g.fillRect(Math.round(x0), Math.round(y0), w, h); };
+  g.save(); if(vira){ g.translate(Math.round(x) * 2, 0); g.scale(-1, 1); }
+  const x0 = x - 17, y0 = y - 14;
+  R(x0 + 2, y0 + 6, 32, 7, '#2A3E7E'); R(x0 + 8, y0, 18, 7, '#2A3E7E'); R(x0 + 10, y0 + 1, 6, 5, '#94B0C2'); R(x0 + 18, y0 + 1, 6, 5, '#94B0C2');
+  R(x0 + 2, y0 + 9, 32, 1, '#F5C400'); R(x0 + 33, y0 + 7, 2, 2, '#FFF3B0'); R(x0 + 1, y0 + 7, 2, 2, '#E04B3A');
+  if(SL.eu){ const s = slBonecoBase(SL.eu); g.drawImage(s, 0, 0, s.width, 10, x0 + 18, y0 + 1, Math.round(s.width * 0.45), 5); }
+  [[x0 + 8, y0 + 13], [x0 + 27, y0 + 13]].forEach(([cx, cy]) => { g.fillStyle = '#1A1C2C'; g.beginPath(); g.arc(cx, cy, 3, 0, 7); g.fill(); R(cx - 1, cy - 1, 2, 2, '#94B0C2'); });
+  g.restore();
+}
+function slRuaQuadro(ts){
+  const R = SL.rua; if(!R || SL.onde !== 'rua' || !R.cv || !document.body.contains(R.cv)){ if(R) R.raf = 0; return; }
+  const k = Math.min(20, Math.max(1, ((ts || 0) - (R.ts || ts || 0)) / 16.7)); R.ts = ts;
+  const g = R.cv.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(R.fundo, 0, 0);
+  const c = R.carro, v = 2.4 * k;
+  if(c.rota.length){ const [tx, ty] = c.rota[0], dx = tx - c.x, dy = ty - c.y, d = Math.hypot(dx, dy);
+    if(d <= v){ c.x = tx; c.y = ty; c.rota.shift(); if(!c.rota.length && c.chegar){ const f = c.chegar; c.chegar = null; f(); } }
+    else { c.x += dx / d * v; c.y += dy / d * v; if(Math.abs(dx) > 0.5) c.vira = dx < 0; } }
+  slRuaCarro(g, c.x, c.y, c.vira);
+  if(R.aPe){ const s = slBoneco(SL.eu); g.drawImage(s, Math.round(R.aPe - s.width / 2), RUA_BASE + 2 - s.height); }
+  const wrap = R.cv.parentElement; if(c.rota.length && wrap){ const px = c.x * RUA_ESC; if(px < wrap.scrollLeft + 80 || px > wrap.scrollLeft + wrap.clientWidth - 80) wrap.scrollLeft = px - wrap.clientWidth / 2; }
+  R.raf = requestAnimationFrame(slRuaQuadro);
+}
+function slRuaIr(i){
+  const R = SL.rua, o = R && R.D.L[i]; if(!o) return;
+  const c = R.carro, alvo = o.x + o.w / 2; R.aPe = 0; slResp(null);
+  c.rota = []; if(Math.abs(c.y - RUA_PISTA) > 1) c.rota.push([c.x + (alvo > c.x ? 14 : -14), RUA_PISTA]);
+  c.rota.push([alvo + (alvo > c.x ? -18 : 18), RUA_PISTA], [alvo, RUA_PARK]);
+  c.chegar = () => { R.aPe = alvo + 22; slRespIr({k: 'c', id: o.cn, rot: o.nome});
+    const b = document.getElementById('slResp'); if(b) b.scrollIntoView({block: 'nearest', behavior: 'smooth'}); };
+  if(!R.raf) R.raf = requestAnimationFrame(slRuaQuadro);
+}
+function slDesenharRua(){
+  const box = document.getElementById('v-sala'); const vs = slVendsVisiveis();
+  if(!SL.ruaV || !vs.includes(SL.ruaV)) SL.ruaV = vs.includes(SESSION.user) ? SESSION.user : (vs[0] || SESSION.user);
+  const D = slRuaDados(); const ant = SL.rua;
+  SL.rua = {D, fundo: slRuaFundo(D), carro: {x: 18, y: RUA_PARK, rota: [], vira: false}, aPe: 0, raf: 0};
+  if(ant && ant.raf) cancelAnimationFrame(ant.raf);
+  const cont = {v: 0, a: 0, r: 0, p: 0}; D.L.forEach(o => cont[o.est]++);
+  const leg = [['v', 'até 30 dias'], ['a', '31 a 60'], ['r', '61 a 120'], ['p', 'mais de 120 (empoeirada)']].map(x => '<span class="lg ' + x[0] + '"><i></i>' + x[1] + ' · <b>' + cont[x[0]] + '</b></span>').join('');
+  const sel = vs.length > 1 ? '<label>Carteira de: <select id="slRuaV">' + vs.map(v => '<option value="' + slEsc(v) + '"' + (v === SL.ruaV ? ' selected' : '') + '>' + slEsc(v.replace(/^RCA - /, '')) + '</option>').join('') + '</select></label>' : '';
+  const ord = '<label>Ordem: <select id="slRuaOrd"><option value="fat"' + (SL.ruaOrd !== 'dias' ? ' selected' : '') + '>maior faturamento primeiro</option><option value="dias"' + (SL.ruaOrd === 'dias' ? ' selected' : '') + '>mais tempo sem comprar primeiro</option></select></label>';
+  const et = D.L.map((o, i) => '<div class="sl-rua-et ' + o.est + '" data-sl="rua:' + i + '" title="' + slEsc(o.nome + ' · ' + slR(o.fat) + ' no ano · última compra há ' + o.dias + ' dias') + '" style="left:' + ((o.x + o.w / 2) * RUA_ESC) + 'px;top:' + ((RUA_BASE - o.h + 2) * RUA_ESC) + 'px;max-width:' + ((o.w - 4) * RUA_ESC) + 'px">' + slEsc(o.nome) + '</div>').join('');
+  box.innerHTML = slBarraTopo('Rua da carteira', 'Cada loja é um cliente que comprou em ' + slHoje().slice(0, 4) + ': maior = comprou mais. Clique numa loja e vá de carro até lá.', true) +
+    '<div class="sl-rua-ctl">' + sel + ord + '<span class="sl-rua-tot">' + slPl(D.L.length, 'cliente') + '</span></div><div class="sl-rua-leg">' + leg + '</div>' +
+    '<div class="sl-rua-wrap"><div class="sl-rua-in" style="width:' + (D.W * RUA_ESC) + 'px;height:' + (RUA_H * RUA_ESC) + 'px"><canvas id="slRuaCv" width="' + D.W + '" height="' + RUA_H + '" style="width:' + (D.W * RUA_ESC) + 'px;height:' + (RUA_H * RUA_ESC) + 'px"></canvas>' + et + '</div></div>' +
+    (D.L.length ? '' : '<div class="sl-painel">Nenhum cliente com compra em ' + slHoje().slice(0, 4) + ' nesta carteira.</div>') +
+    '<div class="sl-resp" id="slResp" style="display:none;margin-top:12px"></div>';
+  SL.rua.cv = document.getElementById('slRuaCv');
+  SL.rua.cv.addEventListener('click', ev => { const b = SL.rua.cv.getBoundingClientRect(), x = (ev.clientX - b.left) / RUA_ESC; const i = D.L.findIndex(o => x >= o.x - 4 && x <= o.x + o.w + 4); if(i >= 0) slRuaIr(i); });
+  SL.rua.raf = requestAnimationFrame(slRuaQuadro);
+}
+
+/* =================== SALA DE TREINAMENTO (Igor, 12/12/2026) ===================
+   Uma familia por vez: para que serve e como usar (texto do site soudobro.com.br, lido em 12/12/2026),
+   os numeros da familia (so o que o perfil ve), o que se vende junto na mesma nota e os precos:
+   preco do site e tabelas Especializado/Supermercado/Distribuidor da calculadora, e o preco sugerido na ponta
+   (tabela x markup do lojista, a mesma conta da tela Precificacao). */
+const SL_TREINO = {
+  'Carbs Gel': {s: 'Gel de carboidrato líquido, fácil de tomar em movimento, para repor energia em treinos longos e provas. Mistura maltodextrina, glicose e frutose, com eletrólitos.', u: '1 sachê uns 5 minutos antes do treino ou a cada 45 minutos durante o treino.', d: ['21 g de carboidrato e 84 kcal por sachê de 30 g', 'Sódio 100 mg por sachê', 'Versões com e sem cafeína', 'Sem glúten e sem corantes artificiais'], sab: 'Neutro Fresh, Neutro Fresh com cafeína, Maracujá, Tropical com cafeína, Jabuticaba'},
+  'Carbs 40': {s: 'Gel com dose maior de carboidrato, para endurance com alta demanda de energia. Maltodextrina, glicose e frutose com sódio.', u: '1 sachê uns 5 minutos antes ou a cada 45 minutos de exercício, com alguns goles de água.', d: ['40 g de carboidrato e 160 kcal por sachê de 55 g', 'Sódio 180 mg por sachê', 'Com cafeína (de guaraná) ou sem', 'Sem glúten e sem corantes'], sab: 'Neutro Fresh, Neutro Fresh com cafeína'},
+  'Hidrogel': {s: 'Gel de carboidrato com muita água e textura de gelatina, para quem sente desconforto com gel tradicional. Glicose e frutose com eletrólitos.', u: 'Uns 15 minutos antes ou a cada 45 minutos de treino; feito para exercícios de mais de uma hora.', d: ['25 g de carboidrato e 100 kcal por sachê de 40 g', 'Sódio 108 mg por sachê', 'Versão com cafeína: 100 mg por sachê', 'Sem glúten, corantes e aromatizantes artificiais'], sab: 'Neutro, Neutro com cafeína, Limão, Morango com Kiwi'},
+  'BT Nitrato Gel': {s: 'Gel de carboidrato com nitrato de beterraba e eletrólitos, para pré e intra-treino. O nitrato vira óxido nítrico, que favorece a circulação e a resistência.', u: 'Antes do treino (o nitrato faz efeito em 1 a 2 horas) e durante, pelos carboidratos.', d: ['400 mg de nitrato por sachê', '22 g de carboidrato e 90 kcal por sachê de 30 g', 'Sódio 200 mg e magnésio 63 mg', 'Vegano, sem glúten e sem lactose'], sab: 'Açaí Frooty, Blueberry, Laranja com Morango, Limão com Gengibre (cafeína), Pink Lemonade (cafeína), Redberry (cafeína)'},
+  'BT Gel': {s: 'Gel 100% natural à base de beterraba, com três fontes de carboidrato de absorção diferente, para energia constante em treinos longos. Não tem nitrato padronizado.', u: '5 minutos antes do treino ou a cada 45 minutos durante.', d: ['20 g de carboidrato e 80 kcal por sachê de 30 g', 'Sódio 150 mg e magnésio 63 mg', 'Sem conservantes, corantes e glúten', 'Vegano; cafeína natural no Guaraná e no Limão'], sab: 'Acerola, Guaraná (cafeína), Laranja, Limão (cafeína)'},
+  'BT Nitrato Lata': {s: 'BTNIT400: pré e intra-treino em pó com nitrato de beterraba, carboidrato e eletrólitos. Prepara o corpo antes e sustenta energia e hidratação em exercícios longos.', u: '2 scoops (30 g) em 300 ml de água antes do treino; em treino longo, 4 scoops (60 g) em 600 ml.', d: ['400 mg de nitrato por dose', '25 g de carboidrato e 103 kcal por dose de 30 g', 'Sódio 100 mg e magnésio 63 mg', 'Pote de 450 g, cerca de 15 doses'], sab: 'Blueberry, Laranja com Morango, Pink Lemonade (cafeína), Redberry (cafeína), Açaí, Limão e Gengibre'},
+  'BT Nitrato Shot': {s: 'BTSHOT400: nitrato de beterraba em pó para tomar todo dia, sem carboidrato adicionado. Ajuda circulação, disposição e fadiga, dentro e fora dos treinos.', u: '1 scoop (10 g) em 300 ml de água por dia; pode ser 1 a 2 horas antes do treino.', d: ['400 mg de nitrato por dose de 10 g', '8 g de carboidrato e 32 kcal', 'Sem cafeína e sem açúcar adicionado', 'Pote de 300 g = 30 doses; também em stick 10x10 g'], sab: 'Original (beterraba), Laranja, Pink Lemonade'},
+  'Hidra Eletrólitos': {s: 'Repositor de eletrólitos para hidratar e repor os minerais perdidos no suor. Sem açúcar adicionado, com água de coco, frutas em pó e vitamina C.', u: '1 sachê dissolvido em água, antes, durante ou depois; principalmente em treino intenso, calor ou muito suor.', d: ['Sódio 311 mg, potássio 129 mg e magnésio 63 mg por sachê de 7 g', 'Vitamina C 45 mg', '4 g de carboidrato e 16 kcal', 'Sem açúcar adicionado e sem corantes'], sab: 'Frutas Vermelhas, Limão, Laranja'},
+  'Hidra Iso': {s: 'Hidra em pastilha efervescente: os mesmos eletrólitos do Hidra, em formato de bolso para levar no treino.', u: 'Dissolver a pastilha em água, antes, durante ou depois da atividade.', d: ['Tubo de 37 g (10 pastilhas)', 'Display com 6 tubos para a loja', 'Sem açúcar adicionado'], sab: 'Laranja, Limão'},
+  'Proteína': {s: 'Sport Protein: proteína vegetal de ervilha, arroz e lentilha, com vitamina B12 e leite de coco em pó, para recuperação muscular e o dia a dia. Sem lactose.', u: '2 scoops (30 g) em água ou leite, no pós-treino e no uso diário.', d: ['20 g de proteína por dose de 30 g (15 doses no pote)', '117 kcal e 180 mg de sódio por dose', 'Vegano, sem lactose e sem glúten', 'Vitamina B12'], sab: 'Baunilha, Chocolate Belga, Doce de Leite, Chocolate Branco (Julia Sette), Cookies, Chocolate com Avelã'},
+  'Whey': {s: 'Sport Whey Protein: whey concentrado do soro do leite para completar a proteína do dia e a recuperação depois do treino. Adoçado com estévia.', u: '2 scoops (30 g) em 200 ml de água ou leite, 1 vez ao dia, no pós-treino ou em qualquer refeição.', d: ['21 g (Choco Mousse) a 23 g (Baunilha) de proteína por dose', '113 kcal e 3 g de carboidrato', 'Contém lactose; sem glúten e sem açúcar adicionado', 'Pote de 450 g = 15 doses'], sab: 'Baunilha Creamy, Choco Mousse'},
+  'Isolados': {s: 'Creatina Creapure (força, potência e recuperação) e Beta-alanina (segura a acidez do músculo e retarda a fadiga em esforço intenso).', u: 'Creatina: 3 g por dia, todo dia, até no descanso. Beta-alanina: 2 g em água, de preferência dividida ao longo do dia; efeito em cerca de 4 semanas.', d: ['Creatina: 3 g por dose, zero caloria, 50 doses no pote de 150 g', 'Creatina também em sabor (210 g) e em stick 10x3,5 g', 'Beta-alanina: 2 g por dose, 75 doses no pote', 'Veganas e sem glúten'], sab: 'Creatina sem sabor, Frutas Tropicais, Frutas Vermelhas; Beta-alanina sem sabor'}};
+const SL_TREINO_MK = {Especializado: 1.85, Supermercados: 1.70, Distribuidores: 1.30 * 1.85};
+function slFam(r){ return String(r.sk || '').indexOf('DBR-SPT-WHY') === 0 ? 'Whey' : (r.cat || 'Outros'); }
+function slTreinoFams(){
+  const f = {}; ROWS.forEach(r => { if(r.venda && slVisRow(r)) { const k = slFam(r); if(k === 'Outros' || k === 'Brinde/Acessório' || k === 'Granel') return; f[k] = (f[k] || 0) + (r.fat || 0); } });
+  Object.keys(SL_TREINO).forEach(k => { if(!(k in f)) f[k] = 0; });
+  return Object.keys(f).sort((a, b) => f[b] - f[a]);
+}
+function slDesenharTreino(box, P){
+  const fams = slTreinoFams(); if(!SL.treFam || !fams.includes(SL.treFam)) SL.treFam = fams[0];
+  const F = SL.treFam, T = SL_TREINO[F], ano = slHoje().slice(0, 4), mes = MESES_ORD[new Date().getMonth()];
+  /* numeros da familia e "vende junto" (mesma nota), so nas linhas que o perfil ve */
+  let fat = 0, fatMes = 0, q = 0, tot = 0; const cli = {}, notas = {}, comF = new Set();
+  ROWS.forEach(r => { if(!r.venda || !slVisRow(r) || !r.d || r.d.slice(0, 4) !== ano) return; tot += r.fat || 0;
+    const k = slFam(r); if(r.nf) (notas[r.nf] = notas[r.nf] || new Set()).add(k);
+    if(k !== F) return; fat += r.fat || 0; q += r.q || 0; if(r.m === mes) fatMes += r.fat || 0; const cn = slCliNome(r); cli[cn] = (cli[cn] || 0) + (r.fat || 0); if(r.nf) comF.add(r.nf); });
+  const junto = {}; comF.forEach(nf => notas[nf].forEach(k => { if(k !== F && k !== 'Outros' && k !== 'Brinde/Acessório') junto[k] = (junto[k] || 0) + 1; }));
+  const jt = Object.keys(junto).sort((a, b) => junto[b] - junto[a]).slice(0, 4);
+  const topCli = Object.keys(cli).sort((a, b) => cli[b] - cli[a]).slice(0, 3);
+  /* precos: so os SKUs que tem preco no site ou em alguma tabela */
+  const K = (typeof CALC === 'object' && CALC) || {}, TAB = (typeof calcTabelasDoExcel === 'function' ? calcTabelasDoExcel() : (K.tabelas || {})) || {};
+  const skus = Object.keys(K.skus || {}).filter(s => { const o = K.skus[s]; return !o.brinde && (String(s).indexOf('DBR-SPT-WHY') === 0 ? 'Whey' : o.cat) === F; })
+    .filter(s => (K.precos || {})[s] || ['Especializado', 'Supermercados', 'Distribuidores'].some(t => (TAB[t] || {})[s]));
+  const rs = v => v ? 'R$ ' + (+v).toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2}) : '—';
+  const linhas = skus.map(s => { const o = K.skus[s], t = n => +((TAB[n] || {})[s]) || 0;
+    return '<tr><td>' + slEsc(String(o.prod || s).replace(/^Dobro /, '')) + '<small>' + slEsc(s) + '</small></td><td class="n site">' + rs((K.precos || {})[s]) + '</td>' +
+      ['Especializado', 'Supermercados', 'Distribuidores'].map(n => '<td class="n">' + rs(t(n)) + '</td>').join('') +
+      ['Especializado', 'Supermercados', 'Distribuidores'].map(n => '<td class="n sug">' + rs(t(n) * SL_TREINO_MK[n]) + '</td>').join('') + '</tr>'; }).join('');
+  const pills = fams.map(f => '<button class="sl-pil' + (f === F ? ' on' : '') + '" data-sl="tre:' + slEsc(f) + '">' + slEsc(f === 'BT Nitrato Lata' ? 'BTNIT400 (pote)' : f === 'BT Nitrato Shot' ? 'BTSHOT400' : f) + '</button>').join('');
+  box.innerHTML = slBarraTopo('Sala de treinamento', 'Tudo sobre cada família: para que serve, como usar, o que se vende junto e os preços.', true) +
+    '<div class="sl-tre-fams">' + pills + '</div><div class="sl-tre">' +
+    '<div class="sl-painel"><h3>' + slEsc(F === 'BT Nitrato Lata' ? 'BTNIT400 (BT Nitrato em pote)' : F === 'BT Nitrato Shot' ? 'BTSHOT400 (BT Nitrato Shot)' : F) + '</h3>' +
+      (T ? '<p><b>Para que serve:</b> ' + slEsc(T.s) + '</p><p><b>Como usar:</b> ' + slEsc(T.u) + '</p><ul>' + T.d.map(x => '<li>' + slEsc(x) + '</li>').join('') + '</ul><p><b>Sabores:</b> ' + slEsc(T.sab) + '</p><p class="sl-pq">Fonte: soudobro.com.br, lido em 12/12/2026.</p>'
+        : '<p class="sl-aviso">Ficha em construção: o site não tem página desta família. Por enquanto, só os números e os preços.</p>') + '</div>' +
+    '<div class="sl-painel"><h4>Na sua visão do Portal, em ' + ano + '</h4><div class="sl-tre-kpis"><div><b>' + slR(fat) + '</b><span>no ano (' + (tot && fat > 0 && fat / tot < 0.01 ? 'menos de 1%' : slP(tot ? fat / tot : null)) + ' do total)</span></div><div><b>' + slR(fatMes) + '</b><span>em ' + mes.toLowerCase() + '</span></div><div><b>' + slN(q) + '</b><span>unidades</span></div><div><b>' + slN(Object.keys(cli).length) + '</b><span>clientes</span></div></div>' +
+      (jt.length ? '<p><b>Vende junto</b> (na mesma nota): ' + jt.map(k => slEsc(k) + ' <small>(' + slP(junto[k] / comF.size) + ' das notas)</small>').join(', ') + '.</p>' : '') +
+      (topCli.length ? '<p><b>Quem mais compra:</b> ' + topCli.map(slEsc).join(', ') + '.</p>' : '') + '</div>' +
+    '<div class="sl-painel sl-tre-precos"><h4>Preços</h4>' + (linhas ? '<div class="sl-tre-tw"><table><thead><tr><th rowspan="2">Produto</th><th rowspan="2">Site</th><th colspan="3">Tabela (preço para o lojista)</th><th colspan="3">Sugerido na prateleira</th></tr><tr><th>Especializado</th><th>Supermercado</th><th>Distribuidor</th><th>Especializado</th><th>Supermercado</th><th>Distribuidor</th></tr></thead><tbody>' + linhas + '</tbody></table></div>' +
+      '<p class="sl-pq">Site = preço de referência da calculadora. Sugerido na prateleira = tabela × markup do lojista (Especializado 1,85; Supermercado 1,70; Distribuidor 1,30 × 1,85), a mesma conta da tela Precificação.</p>' : '<p>Sem preço cadastrado na calculadora para esta família.</p>') + '</div></div>';
 }
 
 /* ---------- Minha sala: os proprios numeros em grafico ---------- */
@@ -27947,7 +28842,17 @@ function slAtualizarBotaoVoz(){ document.querySelectorAll('#v-sala [data-sl="ouv
 /* ---------- cliques ---------- */
 function slClique(ev){
   const b = ev.target.closest('[data-sl]'); if(!b) return; const a = b.dataset.sl;
-  if(a.indexOf('per:') === 0){ SL.per = a.slice(4); if(SL.per === 'pers' && !SL.de){ SL.ate = slHoje(); SL.de = slHoje().slice(0, 8) + '01'; }
+  if(a === 'ronda' || a === 'tour'){ if(SL.ronda) slRondaParar(); else slRonda(a); return; }
+  if(a === 'rua'){ slRondaParar(); slPararVoz(); SL.onde = 'rua'; vSala(); window.scrollTo(0, 0); return; }
+  if(a.indexOf('rua:') === 0){ slRuaIr(+a.slice(4)); return; }
+  if(a.indexOf('tre:') === 0){ SL.treFam = a.slice(4); slDesenharSala(); return; }
+  if(a === 'busca'){ const i = document.getElementById('slPerg'); if(i) slPergunte(i.value); return; }
+  if(a === 'resp:x'){ slResp(null); return; }
+  if(a === 'resp:ouvir'){ if(!SL.respAtual) return; try{ speechSynthesis.cancel(); }catch(e){} const tok = SL.respTok; slFalar(slTextoPuro(SL.respAtual.html), SL.respAtual.k, null, () => {}, () => SL.respTok === tok); return; }
+  if(a.indexOf('resp:') === 0){ const o = (SL.respOps || [])[+a.slice(5)]; if(o) slRespIr(o); return; }
+  if(a === 'tv:naira'){ SL.tv = {modo: 'naira', mi: 0}; vSala(); return; }
+  if(a === 'tv:luisa'){ SL.tv = {modo: 'luisa'}; vSala(); return; }
+  if(a.indexOf('per:') === 0){ slRondaParar(); SL.per = a.slice(4); if(SL.per === 'pers' && !SL.de){ SL.ate = slHoje(); SL.de = slHoje().slice(0, 8) + '01'; }
     if(SL.onde === 'sala'){ slPararVoz(); slMontarFalas(); } vSala(); return; }
   if(a === 'mapa'){ slPararVoz(); SL.onde = 'mapa'; SL.sala = null; SL.chat = []; SL.extra = '';
     const s = slPlanta()[SL.sala] || null; if(SL.euAg){ SL.euAg.rota = []; SL.euAg.chegar = null; SL.euAg.y = (SL_COR[0] + SL_COR[1]) / 2 + 6; SL.euAg.ty = SL.euAg.y; SL.euAg.tx = SL.euAg.x; }
@@ -27956,15 +28861,30 @@ function slClique(ev){
   if(a === 'ouvir'){ if(SL.fala){ slPararVoz(); slPintarChat(); slAtualizarBotaoVoz(); } else slOuvir(0); return; }
   if(a.indexOf('perg:') === 0){ slPerguntar(+a.slice(5)); return; }
   if(a.indexOf('v1:') === 0){ slUmAUm(+a.slice(3)); return; }
+  if(a === 'tv:abrir'){ SL.tv = {modo: 'enzo', vend: null, mi: 0}; vSala(); return; }
+  if(a === 'tv:mkt'){ SL.tv = {modo: 'mkt', canal: 0}; vSala(); return; }
+  if(a === 'tv:fechar'){ SL.tv = null; slPararVoz(); vSala(); return; }
+  if(a.indexOf('tv:mi:') === 0){ SL.tv.mi += +a.slice(6); vSala(); return; }
+  if(a.indexOf('tv:canal:') === 0){ SL.tv.canal = +a.slice(9); vSala(); return; }
   if(a === 'boneco'){ SL.rasc = Object.assign({}, SL.eu); SL.eu = null; vSala(); return; }
   if(a.indexOf('esc:') === 0){ const [, campo, val] = a.split(':');
     if(campo === 'ok'){ SL.eu = Object.assign({}, SL.rasc); slGravarEu(SL.eu); SL.rasc = null; SL.fundo = null; vSala(); return; }
     SL.rasc[campo] = val; slTelaEscolha(document.getElementById('v-sala')); return; }
 }
-function slMudou(ev){ if(ev.target.id === 'slDe' || ev.target.id === 'slAte'){ SL[ev.target.id === 'slDe' ? 'de' : 'ate'] = ev.target.value; if(SL.de && SL.ate){ if(SL.onde === 'sala'){ slPararVoz(); slMontarFalas(); } vSala(); } } }
+/* depois do "Canal por canal" aparece o "Detalhar os canais" (Igor, 12/12/2026) */
+function slMkLiberarDetalhe(){
+  if((SL.pergs || []).some(q => q.tv)) return;
+  SL.pergs.push({rot: '📺 Detalhar os canais', tv: 1, resp: () => { setTimeout(() => { SL.tv = {modo: 'mkt', canal: 0}; vSala(); }, 30); return ['Vamos para as TVs: um canal por vez.']; }});
+  setTimeout(slPintarPergs, 0);
+}
+function slMudou(ev){
+  if(ev.target.id === 'slRuaV'){ SL.ruaV = ev.target.value; slDesenharRua(); return; }
+  if(ev.target.id === 'slRuaOrd'){ SL.ruaOrd = ev.target.value; slDesenharRua(); return; }
+  if(ev.target.id === 'slPerg'){ slPergunte(ev.target.value); return; }
+  if(ev.target.id === 'slTvVend'){ const v = ev.target.value; if(v){ SL.tv = {modo: 'enzo', vend: v, mi: 0}; vSala(); } return; } if(ev.target.id === 'slDe' || ev.target.id === 'slAte'){ SL[ev.target.id === 'slDe' ? 'de' : 'ate'] = ev.target.value; if(SL.de && SL.ate){ if(SL.onde === 'sala'){ slPararVoz(); slMontarFalas(); } vSala(); } } }
 /* sair da aba para o rafa parar; voltar reabre no corredor */
 (function(){ const f = window.showView; if(typeof f !== 'function') return;
-  window.showView = function(){ if(typeof CURRENT !== 'undefined' && CURRENT !== 'sala'){ slPararVoz(); if(SL.raf){ cancelAnimationFrame(SL.raf); SL.raf = 0; } } return f.apply(this, arguments); }; })();
+  window.showView = function(){ if(typeof CURRENT !== 'undefined' && CURRENT !== 'sala'){ if(SL.rua && SL.rua.raf){ cancelAnimationFrame(SL.rua.raf); SL.rua.raf = 0; } slRondaParar(); slPararVoz(); if(SL.raf){ cancelAnimationFrame(SL.raf); SL.raf = 0; } } return f.apply(this, arguments); }; })();
 try{ slRegistrar(); }catch(e){ console.error('sala: registrar', e); }
 </script>
 
