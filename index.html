@@ -22935,7 +22935,7 @@ try{ spRegistrar(); }catch(e){ console.error('shopee: registrar', e); }
 <script>
 /* ===================== ABA GERAL DO MARKETPLACE (ML + TikTok + Amazon + Centauro + Shopee) ===================== */
 const MKG = {carregando: false, erro: null, patch: false, ver: 'sku', aba: 'proj', fam: '', busca: '', ord: 'v', chart: null};
-const MKG_ABAS = [['proj', 'Projeção de fechamento'], ['sku', 'Por SKU'], ['dre', 'DRE'], ['estoca', 'Pedidos na Estoca']];   /* 26/11/2026 (Igor): a Projecao abre primeiro */
+const MKG_ABAS = [['proj', 'Projeção de fechamento'], ['sku', 'Por SKU'], ['uf', 'Por estado'], ['dre', 'DRE'], ['estoca', 'Pedidos na Estoca']];   /* 15/12/2026: Por estado */   /* 26/11/2026 (Igor): a Projecao abre primeiro */
 const MKG_COR = {ml: ['#E6C700', 'rgba(255,230,0,.45)'], tt: ['#111111', 'rgba(17,17,17,.25)'], az: ['#FF9900', 'rgba(255,153,0,.35)'], ce: ['#E30613', 'rgba(227,6,19,.30)'], sp: ['#EE4D2D', 'rgba(238,77,45,.30)']};
 const MKG_CANAIS = [['ml', 'Mercado Livre', 'ML'], ['tt', 'TikTok Shop', 'TikTok'], ['az', 'Amazon 3P', 'Amazon'], ['ce', 'Centauro', 'Centauro'], ['sp', 'Shopee', 'Shopee']];
 /* 08/12/2026: Centauro entra em tudo; se o centauro.json faltar, ela vale zero e o resto da Geral segue */
@@ -22959,7 +22959,8 @@ function mgRegistrar(){
         if(a === 'atualizar') mgCarregar(true);
         else if(a === 'aba'){ MKG.aba = v; mgDesenhar(); }
         else if(a === 'ord'){ MKG.ord = v; mgDesenhar(); }
-        else if(a === 'ver'){ MKG.ver = v; MKG.fam = ''; mgDesenhar(); } });
+        else if(a === 'ver'){ MKG.ver = v; MKG.fam = ''; mgDesenhar(); }
+        else if(a === 'uf'){ mgUfPop(v); } });
       div.addEventListener('change', ev => { const x = ev.target;
         if(x.id === 'mgFam'){ MKG.fam = x.value; mgDesenhar(); }
         if(x.id === 'mgBusca'){ MKG.busca = x.value; mgDesenhar(); } });
@@ -23090,7 +23091,7 @@ function mgDesenhar(){
   if(MKG.avisoCe) h += '<div class="mk-note warn">⚠ ' + mkEsc(MKG.avisoCe) + '</div>';
   try{ h += mgMetaCard(p); }catch(e){ console.error('mkgeral: meta', e); }
   h += '<div class="mk-tabs">' + MKG_ABAS.map(a => '<button data-mg="aba:' + a[0] + '" class="' + (MKG.aba === a[0] ? 'on' : '') + '">' + a[1] + '</button>').join('') + '</div>';
-  try{ h += ({dre: mgCorpo, sku: mgSkus, proj: mgProj, estoca: () => pedMktGeralCard(() => { if(typeof CURRENT !== 'undefined' && CURRENT === 'mkgeral') mgDesenhar(); })}[MKG.aba] || mgProj)(p); }
+  try{ h += ({dre: mgCorpo, sku: mgSkus, uf: mgUf, proj: mgProj, estoca: () => pedMktGeralCard(() => { if(typeof CURRENT !== 'undefined' && CURRENT === 'mkgeral') mgDesenhar(); })}[MKG.aba] || mgProj)(p); }
   catch(e){ console.error('mkgeral: tela', e); h += mkCard('Erro ao montar a tela', '', '<div class="mk-note">' + mkEsc(e.message) + '</div>'); }
   const y = window.scrollY;
   alvo.innerHTML = h;
@@ -23436,6 +23437,77 @@ function mgSkus(p){
   return h;
 }
 
+/* ---------------- VENDA POR ESTADO (15/12/2026, Igor: "o quadro de venda por estado que nem tem no MELI, e clicar
+   no estado abrir um pop-up por SKU"). Mesma fonte do quadro de cada aba (bloco uf do JSON de cada canal, por MES):
+   ML = pedidos pelo estado de entrega; TikTok, Amazon, Centauro e Shopee = notas pelo estado do comprador.
+   O pop-up le o bloco uf_sku de cada canal ([mes, uf, indice do sku no bloco skus do canal, unidades, valor]); canal sem o bloco aparece como
+   "sem detalhe por SKU". Mes parcial do filtro entra inteiro (os blocos sao mensais). */
+const MKG_UF_NOME = {AC: 'Acre', AL: 'Alagoas', AP: 'Amapá', AM: 'Amazonas', BA: 'Bahia', CE: 'Ceará', DF: 'Distrito Federal', ES: 'Espírito Santo',
+  GO: 'Goiás', MA: 'Maranhão', MT: 'Mato Grosso', MS: 'Mato Grosso do Sul', MG: 'Minas Gerais', PA: 'Pará', PB: 'Paraíba', PR: 'Paraná', PE: 'Pernambuco',
+  PI: 'Piauí', RJ: 'Rio de Janeiro', RN: 'Rio Grande do Norte', RS: 'Rio Grande do Sul', RO: 'Rondônia', RR: 'Roraima', SC: 'Santa Catarina', SP: 'São Paulo',
+  SE: 'Sergipe', TO: 'Tocantins'};
+function mgUfDados(c){
+  const d = c === 'ml' ? MKT.d : c === 'tt' ? TTK.d : c === 'az' ? AMZ.d : c === 'ce' ? (mgCeOk() ? CEN.d : null) : (mgSpOk() ? SHP.d : null);
+  return d || {};
+}
+function mgUfMeses(p){ const M = new Set(); for(let x = p.ini; x <= p.fim; x = mkDia(x, 1)) M.add(x.slice(0, 7)); return M; }
+function mgUfCalc(p){
+  const M = mgUfMeses(p), U = {}; let tot = 0, totN = 0;
+  MKG_IDS.forEach(c => (mgUfDados(c).uf || []).forEach(x => { if(!M.has(x[0])) return; const uf = String(x[1] || '?').toUpperCase();
+    const o = U[uf] || (U[uf] = {uf, n: 0, v: 0, ml: 0, tt: 0, az: 0, ce: 0, sp: 0});
+    const v = +x[3] || 0; o.n += +x[2] || 0; o.v += v; o[c] += v; tot += v; totN += +x[2] || 0; }));
+  return {L: Object.values(U).sort((a, b) => b.v - a.v), tot, totN, M};
+}
+function mgUf(p){
+  MKG.ufP = p;
+  const {L, tot, totN, M} = mgUfCalc(p), mesesTxt = [...M].sort().map(mkNomeMes).join(', ');
+  const top3 = L.slice(0, 3).reduce((a, o) => a + o.v, 0);
+  let h = '<div class="kpirow">' + mkKpi('Venda no período', mkR(tot), mkN(totN) + ' pedidos/notas · ' + L.filter(o => o.uf !== '?').length + ' estados') +
+    mkKpi('Maior estado', L[0] ? (MKG_UF_NOME[L[0].uf] || L[0].uf) : '—', L[0] ? mkR(L[0].v) + ' · ' + mkP(tot ? L[0].v / tot : 0) + ' do total' : '', 'accent') +
+    mkKpi('3 maiores estados', mkP(tot ? top3 / tot : 0), L.slice(0, 3).map(o => o.uf).join(' + ') + ' · o resto do país divide ' + mkP(tot ? 1 - top3 / tot : 0)) + '</div>';
+  const barra = o => '<div class="mg-ufbar">' + MKG_IDS.filter(c => o[c] > 0).map(c => '<i style="width:' + (o.v ? o[c] / o.v * 100 : 0).toFixed(1) + '%;background:' + MKG_COR[c][0] + '" title="' + MKG_NOME[c] + ': ' + mkR(o[c]) + '"></i>').join('') + '</div>';
+  h += mkCard('Venda por estado · ' + mesesTxt, 'clique num estado para ver a venda por SKU · ML = pedidos pelo estado de entrega; demais canais = notas pelo estado do comprador · meses inteiros do período',
+    '<div class="mk-scroll"><table class="mk-dre mg-uf"><thead><tr><th style="text-align:left">Estado</th><th>Venda</th><th>%</th><th>Pedidos</th><th>Ticket médio</th>' +
+    MKG_CANAIS.map(x => '<th>' + x[2] + '</th>').join('') + '<th style="min-width:120px">Canais</th></tr></thead><tbody>' +
+    L.map(o => '<tr data-mg="uf:' + mkEsc(o.uf) + '" class="mg-uflin" title="ver por SKU"><td style="text-align:left"><b>' + mkEsc(o.uf) + '</b> <small class="mk-sub" style="display:inline">' + mkEsc(MKG_UF_NOME[o.uf] || (o.uf === '?' ? 'sem estado' : '')) + '</small></td>' +
+      '<td><b>' + mkR(o.v) + '</b></td><td>' + mkP(tot ? o.v / tot : 0) + '</td><td>' + mkN(o.n) + '</td><td>' + (o.n ? mkR(o.v / o.n) : '—') + '</td>' +
+      MKG_IDS.map(c => '<td>' + (o[c] ? mkR(o[c]) : '<span class="mg-na">—</span>') + '</td>').join('') + '<td>' + barra(o) + '</td></tr>').join('') +
+    '<tr class="mk-tot"><td style="text-align:left">Total</td><td>' + mkR(tot) + '</td><td>100%</td><td>' + mkN(totN) + '</td><td>' + (totN ? mkR(tot / totN) : '—') + '</td>' +
+      MKG_IDS.map(c => '<td>' + mkR(L.reduce((a, o) => a + o[c], 0)) + '</td>').join('') + '<td></td></tr>' +
+    '</tbody></table></div>' +
+    '<div class="mk-note">Valores antes das devoluções. O Mercado Livre entra pelo valor dos pedidos (a aba dele mostra o mesmo quadro); por isso a soma não fecha com o faturamento das notas da DRE. Os blocos por estado são mensais: com o filtro no meio do mês, o mês entra inteiro.</div>');
+  return h;
+}
+function mgUfPop(uf){
+  const p = MKG.ufP || mkPeriodo(), M = mgUfMeses(p), K = (typeof CALC === 'object' && CALC && CALC.skus) || {};
+  const nomes = {}; try{ Object.values(mgSkuPeriodo(p.ini, p.fim)).forEach(o => nomes[o.k] = o.t); }catch(e){}
+  const S = {}, semDet = [], tot = {ml: 0, tt: 0, az: 0, ce: 0, sp: 0};
+  MKG_IDS.forEach(c => { const d = mgUfDados(c);
+    (d.uf || []).forEach(x => { if(M.has(x[0]) && String(x[1] || '?').toUpperCase() === uf) tot[c] += +x[3] || 0; });
+    if(!Array.isArray(d.uf_sku)){ if(tot[c] > 0) semDet.push(MKG_NOME[c]); return; }
+    /* x[2] = indice no bloco skus do proprio canal (S[i].p = codigo Dobro) ou o codigo ja pronto */
+    const cod = v => typeof v === 'number' ? (((d.S || [])[v] || {}).dob || ((d.S || [])[v] || {}).p || ((d.S || [])[v] || {}).c || ((d.S || [])[v] || {}).s || '?') : v;
+    d.uf_sku.forEach(x => { if(!M.has(x[0]) || String(x[1] || '?').toUpperCase() !== uf) return; const k = String(cod(x[2]) || '?').toUpperCase();
+      const o = S[k] || (S[k] = {k, t: nomes[k] || (K[k] || {}).prod || k, q: 0, v: 0, ml: 0, tt: 0, az: 0, ce: 0, sp: 0});
+      o.q += +x[3] || 0; o.v += +x[4] || 0; o[c] += +x[4] || 0; }); });
+  const L = Object.values(S).sort((a, b) => b.v - a.v), tv = L.reduce((a, o) => a + o.v, 0), tq = L.reduce((a, o) => a + o.q, 0);
+  let b = document.getElementById('mgUfBox');
+  if(!b){ b = document.createElement('div'); b.id = 'mgUfBox'; document.body.appendChild(b);
+    b.addEventListener('click', ev => { if(ev.target === b || ev.target.closest('[data-mguf="x"]')) b.style.display = 'none'; });
+    document.addEventListener('keydown', ev => { if(ev.key === 'Escape' && b.style.display !== 'none') b.style.display = 'none'; }); }
+  b.innerHTML = '<div class="mguf-card"><div class="mguf-top"><div><small>Venda por SKU · ' + [...M].sort().map(mkNomeMes).join(', ') + '</small><h3>' + mkEsc(uf) + ' · ' + mkEsc(MKG_UF_NOME[uf] || '') + '</h3></div>' +
+    '<button data-mguf="x" title="fechar (Esc)">✕</button></div>' +
+    '<div class="kpirow">' + mkKpi('Venda no estado', mkR(MKG_IDS.reduce((a, c) => a + tot[c], 0)), MKG_IDS.filter(c => tot[c]).map(c => MKG_NOME[c] + ' ' + mkR(tot[c])).join(' · ')) +
+      mkKpi('Unidades', mkN(tq), L.length + ' SKUs') + '</div>' +
+    (L.length ? '<div class="mk-scroll" style="max-height:55vh"><table class="mk-dre"><thead><tr><th style="text-align:left">Produto</th><th>Unidades</th><th>Venda</th><th>%</th><th>Preço médio</th>' +
+      MKG_CANAIS.map(x => '<th>' + x[2] + '</th>').join('') + '</tr></thead><tbody>' +
+      L.map(o => '<tr><td style="text-align:left"><b>' + mkEsc(o.t) + '</b><small class="mk-sub">' + mkEsc(o.k) + '</small></td><td>' + mkN(o.q) + '</td><td><b>' + mkR(o.v) + '</b></td><td>' + mkP(tv ? o.v / tv : 0) + '</td><td>' + (o.q ? mkR2(o.v / o.q) : '—') + '</td>' +
+        MKG_IDS.map(c => '<td>' + (o[c] ? mkR(o[c]) : '<span class="mg-na">—</span>') + '</td>').join('') + '</tr>').join('') +
+      '</tbody></table></div>' : '<div class="mk-note">Ainda sem o detalhe por SKU deste estado.</div>') +
+    (semDet.length ? '<div class="mk-note warn">Sem detalhe por SKU: ' + mkEsc(semDet.join(', ')) + ' (o canal só manda o total do estado).</div>' : '') + '</div>';
+  b.style.display = 'flex';
+}
+
 /* ---------------- PROJECAO DE FECHAMENTO (26/11/2026) ----------------
    Soma das projecoes de cada aba, com as premissas de cada uma: ML = mkProjCalc (aba Mercado Livre),
    TikTok e Amazon = mxpCalc (abas TikTok Shop e Amazon). Mudou premissa la, muda aqui. */
@@ -23729,6 +23801,22 @@ function mgeGrafico(){
 #mgoBox table.mge-tab tr.mge-ev td{color:#8A6D00;background:#FFFBE6}
 #mgoBox .mge-graf{height:240px;margin-bottom:8px}
 
+#v-mkgeral tr.mg-uflin{cursor:pointer}
+#v-mkgeral table.mg-uf td{white-space:nowrap}
+#mgUfBox .mk-dre td{white-space:nowrap}
+#v-mkgeral tr.mg-uflin:hover td{background:#F1F4FB}
+#v-mkgeral .mg-ufbar{display:flex;height:9px;border-radius:5px;overflow:hidden;background:#EEF1F7;min-width:110px}
+#v-mkgeral .mg-ufbar i{display:block;height:100%}
+#mgUfBox{position:fixed;inset:0;background:rgba(20,28,58,.45);z-index:9999;display:none;align-items:center;justify-content:center;padding:20px}
+#mgUfBox .mguf-card{background:#fff;border-radius:18px;max-width:1100px;width:100%;max-height:90vh;overflow:auto;padding:18px 22px;box-shadow:0 20px 60px rgba(20,28,58,.35)}
+#mgUfBox .mguf-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+#mgUfBox .mguf-top small{color:#6B7490;font-weight:700;text-transform:uppercase;letter-spacing:.05em;font-size:11px}
+#mgUfBox .mguf-top h3{font-family:'Barlow Condensed',sans-serif;font-size:28px;color:#2A3E7E;margin:2px 0 0}
+#mgUfBox .mguf-top button{border:0;background:#EEF1F7;border-radius:10px;width:34px;height:34px;font-size:16px;cursor:pointer;color:#2A3E7E}
+#mgUfBox .mk-dre td,#mgUfBox .mk-dre th{padding:6px 9px;font-size:12.5px;text-align:right;border-bottom:1px solid #EEF1F7}
+#mgUfBox .mk-dre th{color:#6B7490;font-size:11px;text-transform:uppercase;letter-spacing:.04em;position:sticky;top:0;background:#fff}
+#mgUfBox .mk-sub{display:block;color:#6B7490;font-size:11px}
+#mgUfBox .mg-na{color:#B4BACB}
 #v-mkgeral .mg-falta{color:var(--mk-warn);font-style:italic;font-weight:700}
 #v-mkgeral .mg-na{color:#B4BACB}
 #v-mkgeral tr.mg-sec td{background:var(--mk-soft);color:var(--mk-navy);font-weight:800;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;padding-top:12px}
