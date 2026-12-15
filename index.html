@@ -26488,6 +26488,10 @@ try{ rdRegistrar(); }catch(e){ console.error('radar: registrar', e); }
 #v-dre table.dre-mod th.dm-tot, #v-dre table.dre-mod td.dm-tot{background:#FFF7D6;border-left:2px solid #D8C733;border-right:2px solid #D8C733;font-weight:700}
 #v-dre table.dre-mod thead th.dm-tot{background:#D8C733;color:#2A3E7E}
 #v-dre table.dre-mod td.dm-zero{color:#a3abbb}
+#v-dre .dm-vis{display:inline-flex;margin-left:14px;vertical-align:middle;border:1px solid #2A3E7E;border-radius:8px;overflow:hidden}
+#v-dre .dm-vis button{border:none;background:#fff;color:#2A3E7E;font-family:inherit;font-weight:600;font-size:12px;padding:5px 12px;cursor:pointer}
+#v-dre .dm-vis button+button{border-left:1px solid #2A3E7E}
+#v-dre .dm-vis button.on{background:#2A3E7E;color:#fff}
 #v-dre table.dre-mod th small{display:block;font-weight:500;opacity:.75;font-size:10.5px}
 /* 27/11/2026 (Igor): mesmo visual da DRE do Marketplace (mkDreHtml) */
 #v-dre table.dre-b2b{font-variant-numeric:tabular-nums;border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
@@ -26522,9 +26526,23 @@ try{ rdRegistrar(); }catch(e){ console.error('radar: registrar', e); }
   const vw = VIEWS.find(v => v.id === 'dre'); if(!vw || vw._porCanal) return;
   const orig = vw.fn;
   const sel = campo => { const f = FILTER[campo]; if(Array.isArray(f)) return f.filter(x => x && x !== '(todos)'); return (f && f !== '(todos)') ? [f] : []; };
+  /* 15/12/2026 (Igor): dois botoes ao lado do titulo - "Acumulado por canal" (a visao acima) ou
+     "Mes a mes" (a DRE mes a mes do atendimento, sem abrir canal; e a propria DRE da aba com o filtro). */
+  window.DRE_MOD_VISAO = window.DRE_MOD_VISAO || 'canal';
+  window.dreModVisao = function(v){ window.DRE_MOD_VISAO = v; const w = VIEWS.find(x => x.id === 'dre'); if(w) w.fn(); };
+  const botoes = atual => '<span class="dm-vis">' +
+    [['canal', 'Acumulado por canal'], ['mes', 'Mês a mês']].map(([k, t]) =>
+      '<button type="button" class="' + (atual === k ? 'on' : '') + '" onclick="dreModVisao(\'' + k + '\')">' + t + '</button>').join('') + '</span>';
   vw.fn = function(){
     const mods = sel('mod');
     if(!mods.length || typeof dre !== 'function' || typeof dreRowsFor !== 'function') return orig.apply(this, arguments);
+    const nMeses = MESES.filter(m => linhas().some(r => r.m === m)).length;
+    if(window.DRE_MOD_VISAO === 'mes' && nMeses > 1){
+      const x = orig.apply(this, arguments);
+      const h3 = document.querySelector('#v-dre .card-h h3');
+      if(h3) h3.innerHTML = 'DRE — ' + (mods.length === 1 ? mods[0] : mods.join(' + ')) + ' mês a mês' + botoes('mes');
+      return x;
+    }
     let promoAntes; try{ promoAntes = PROMO_CTX; PROMO_CTX = {}; }catch(e){}
     try{
       const L = linhas();
@@ -26553,7 +26571,7 @@ try{ rdRegistrar(); }catch(e){ console.error('radar: registrar', e); }
           cel(T, 'dm-tot') + C.map(x => cel(x.d, '', !x.n)).join('') + '</tr>';
       }).join('');
       const titulo = 'DRE — ' + nome + ' por canal';
-      el('v-dre').innerHTML = '<div class="card"><div class="card-h"><h3>' + titulo + '</h3><span class="hint">' + meses.length + ' mês(es) somados · total do atendimento + cada canal · canal sem venda fica zerado</span></div>' +
+      el('v-dre').innerHTML = '<div class="card"><div class="card-h"><h3>' + titulo + (meses.length > 1 ? botoes('canal') : '') + '</h3><span class="hint">' + meses.length + ' mês(es) somados · total do atendimento + cada canal · canal sem venda fica zerado</span></div>' +
         '<div class="scroll"><table class="dre-mensal dre-mod"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div></div>';
     } finally { try{ PROMO_CTX = promoAntes === undefined ? null : promoAntes; }catch(e){} }
   };
