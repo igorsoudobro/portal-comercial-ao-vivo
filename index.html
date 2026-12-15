@@ -23479,6 +23479,8 @@ function mgUf(p){
   return h;
 }
 function mgUfPop(uf){
+  /* 15/12/2026 (Igor): botao Faturamento | Unidades - muda as colunas de canal e a ordem da lista */
+  MKG.ufUlt = uf; const vis = MKG.ufVis === 'q' ? 'q' : 'v';
   const p = MKG.ufP || mkPeriodo(), M = mgUfMeses(p), K = (typeof CALC === 'object' && CALC && CALC.skus) || {};
   const nomes = {}; try{ Object.values(mgSkuPeriodo(p.ini, p.fim)).forEach(o => nomes[o.k] = o.t); }catch(e){}
   const S = {}, semDet = [], tot = {ml: 0, tt: 0, az: 0, ce: 0, sp: 0};
@@ -23488,21 +23490,25 @@ function mgUfPop(uf){
     /* x[2] = indice no bloco skus do proprio canal (S[i].p = codigo Dobro) ou o codigo ja pronto */
     const cod = v => typeof v === 'number' ? (((d.S || [])[v] || {}).dob || ((d.S || [])[v] || {}).p || ((d.S || [])[v] || {}).c || ((d.S || [])[v] || {}).s || '?') : v;
     d.uf_sku.forEach(x => { if(!M.has(x[0]) || String(x[1] || '?').toUpperCase() !== uf) return; const k = String(cod(x[2]) || '?').toUpperCase();
-      const o = S[k] || (S[k] = {k, t: nomes[k] || (K[k] || {}).prod || k, q: 0, v: 0, ml: 0, tt: 0, az: 0, ce: 0, sp: 0});
-      o.q += +x[3] || 0; o.v += +x[4] || 0; o[c] += +x[4] || 0; }); });
-  const L = Object.values(S).sort((a, b) => b.v - a.v), tv = L.reduce((a, o) => a + o.v, 0), tq = L.reduce((a, o) => a + o.q, 0);
+      const o = S[k] || (S[k] = {k, t: nomes[k] || (K[k] || {}).prod || k, q: 0, v: 0, ml: 0, tt: 0, az: 0, ce: 0, sp: 0, qml: 0, qtt: 0, qaz: 0, qce: 0, qsp: 0});
+      o.q += +x[3] || 0; o.v += +x[4] || 0; o[c] += +x[4] || 0; o['q' + c] += +x[3] || 0; }); });
+  const L = Object.values(S).sort((a, b) => vis === 'q' ? (b.q - a.q || b.v - a.v) : (b.v - a.v)), tv = L.reduce((a, o) => a + o.v, 0), tq = L.reduce((a, o) => a + o.q, 0);
   let b = document.getElementById('mgUfBox');
   if(!b){ b = document.createElement('div'); b.id = 'mgUfBox'; document.body.appendChild(b);
-    b.addEventListener('click', ev => { if(ev.target === b || ev.target.closest('[data-mguf="x"]')) b.style.display = 'none'; });
+    b.addEventListener('click', ev => { if(ev.target === b || ev.target.closest('[data-mguf="x"]')){ b.style.display = 'none'; return; }
+      const t = ev.target.closest('[data-mgufvis]'); if(t){ MKG.ufVis = t.dataset.mgufvis; mgUfPop(MKG.ufUlt); } });
     document.addEventListener('keydown', ev => { if(ev.key === 'Escape' && b.style.display !== 'none') b.style.display = 'none'; }); }
   b.innerHTML = '<div class="mguf-card"><div class="mguf-top"><div><small>Venda por SKU · ' + [...M].sort().map(mkNomeMes).join(', ') + '</small><h3>' + mkEsc(uf) + ' · ' + mkEsc(MKG_UF_NOME[uf] || '') + '</h3></div>' +
-    '<button data-mguf="x" title="fechar (Esc)">✕</button></div>' +
+    '<div style="display:flex;gap:10px;align-items:center"><div class="mguf-tog"><button data-mgufvis="v" class="' + (vis === 'v' ? 'on' : '') + '">Faturamento</button><button data-mgufvis="q" class="' + (vis === 'q' ? 'on' : '') + '">Unidades</button></div>' +
+    '<button data-mguf="x" title="fechar (Esc)">✕</button></div></div>' +
     '<div class="kpirow">' + mkKpi('Venda no estado', mkR(MKG_IDS.reduce((a, c) => a + tot[c], 0)), MKG_IDS.filter(c => tot[c]).map(c => MKG_NOME[c] + ' ' + mkR(tot[c])).join(' · ')) +
       mkKpi('Unidades', mkN(tq), L.length + ' SKUs') + '</div>' +
     (L.length ? '<div class="mk-scroll" style="max-height:55vh"><table class="mk-dre"><thead><tr><th style="text-align:left">Produto</th><th>Unidades</th><th>Venda</th><th>%</th><th>Preço médio</th>' +
-      MKG_CANAIS.map(x => '<th>' + x[2] + '</th>').join('') + '</tr></thead><tbody>' +
-      L.map(o => '<tr><td style="text-align:left"><b>' + mkEsc(o.t) + '</b><small class="mk-sub">' + mkEsc(o.k) + '</small></td><td>' + mkN(o.q) + '</td><td><b>' + mkR(o.v) + '</b></td><td>' + mkP(tv ? o.v / tv : 0) + '</td><td>' + (o.q ? mkR2(o.v / o.q) : '—') + '</td>' +
-        MKG_IDS.map(c => '<td>' + (o[c] ? mkR(o[c]) : '<span class="mg-na">—</span>') + '</td>').join('') + '</tr>').join('') +
+      MKG_CANAIS.map(x => '<th>' + x[2] + (vis === 'q' ? ' (un)' : ' (R$)') + '</th>').join('') + '</tr></thead><tbody>' +
+      L.map(o => '<tr><td style="text-align:left"><b>' + mkEsc(o.t) + '</b><small class="mk-sub">' + mkEsc(o.k) + '</small></td><td>' + (vis === 'q' ? '<b>' + mkN(o.q) + '</b>' : mkN(o.q)) + '</td><td>' + (vis === 'q' ? mkR(o.v) : '<b>' + mkR(o.v) + '</b>') + '</td><td>' + mkP(vis === 'q' ? (tq ? o.q / tq : 0) : (tv ? o.v / tv : 0)) + '</td><td>' + (o.q ? mkR2(o.v / o.q) : '—') + '</td>' +
+        MKG_IDS.map(c => { const val = vis === 'q' ? o['q' + c] : o[c]; return '<td>' + (val ? (vis === 'q' ? mkN(val) : mkR(val)) : '<span class="mg-na">—</span>') + '</td>'; }).join('') + '</tr>').join('') +
+      '<tr class="mk-tot"><td style="text-align:left">Total</td><td>' + mkN(tq) + '</td><td>' + mkR(tv) + '</td><td>100%</td><td>' + (tq ? mkR2(tv / tq) : '—') + '</td>' +
+        MKG_IDS.map(c => { const val = L.reduce((a, o) => a + (vis === 'q' ? o['q' + c] : o[c]), 0); return '<td>' + (val ? (vis === 'q' ? mkN(val) : mkR(val)) : '—') + '</td>'; }).join('') + '</tr>' +
       '</tbody></table></div>' : '<div class="mk-note">Ainda sem o detalhe por SKU deste estado.</div>') +
     (semDet.length ? '<div class="mk-note warn">Sem detalhe por SKU: ' + mkEsc(semDet.join(', ')) + ' (o canal só manda o total do estado).</div>' : '') + '</div>';
   b.style.display = 'flex';
@@ -23812,6 +23818,10 @@ function mgeGrafico(){
 #mgUfBox .mguf-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
 #mgUfBox .mguf-top small{color:#6B7490;font-weight:700;text-transform:uppercase;letter-spacing:.05em;font-size:11px}
 #mgUfBox .mguf-top h3{font-family:'Barlow Condensed',sans-serif;font-size:28px;color:#2A3E7E;margin:2px 0 0}
+#mgUfBox .mguf-tog{display:inline-flex;background:#EEF1F7;border-radius:10px;padding:3px}
+#mgUfBox .mguf-top .mguf-tog button{width:auto;height:auto;padding:6px 12px;font-size:12.5px;font-weight:700;background:transparent;color:#6B7490;border-radius:8px}
+#mgUfBox .mguf-top .mguf-tog button.on{background:#2A3E7E;color:#fff}
+#mgUfBox .mk-tot td{font-weight:800;border-top:2px solid #DDE3F0}
 #mgUfBox .mguf-top button{border:0;background:#EEF1F7;border-radius:10px;width:34px;height:34px;font-size:16px;cursor:pointer;color:#2A3E7E}
 #mgUfBox .mk-dre td,#mgUfBox .mk-dre th{padding:6px 9px;font-size:12.5px;text-align:right;border-bottom:1px solid #EEF1F7}
 #mgUfBox .mk-dre th{color:#6B7490;font-size:11px;text-transform:uppercase;letter-spacing:.04em;position:sticky;top:0;background:#fff}
