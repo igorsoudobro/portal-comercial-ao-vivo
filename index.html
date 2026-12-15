@@ -20414,37 +20414,56 @@ function mkProjCalc(cen){
   let a14 = 0, p14 = 0; for(let i = 0; i < 14; i++){ a14 += v(mkDia(ontem, -i)); p14 += v(mkDia(ontem, -14 - i)); }
   const tendRaw = p14 ? a14 / p14 : 1, tend = Math.min(1.2, Math.max(0.85, Math.sqrt(tendRaw)));
   let LV = 1;   /* nivel do cenario (definido depois de medir os desvios) */
+  let KCV = 1;  /* ajuste da curva pelo mes corrente (15/12/2026, definido mais abaixo) */
   const evC = x => { let f = 1; MKT_EVENTOS.forEach(e => { if(e.curva && comCurva) return; const m = MKT.ev[e.id] != null ? MKT.ev[e.id] : e.mult;
     const j = mkEvJan(e, x.slice(0, 4)); if(x >= j[0] && x <= j[1]) f *= mkCenEv(m, cen); }); return f; };
-  const prev = x => { const w = new Date(x + 'T12:00:00').getDay(); return base * LV * fdw[w] * evC(x) * (comCurva ? CV.f(x) : 1) * (MKT.tend ? tend : 1); };
+  const prev = x => { const w = new Date(x + 'T12:00:00').getDay(); return base * LV * fdw[w] * evC(x) * (comCurva ? CV.f(x) * KCV : 1) * (MKT.tend ? tend : 1); };
   const er = []; for(let i = 0; i < 28; i++){ const x = mkDia(ontem, -i), w = new Date(x + 'T12:00:00').getDay(), q = base * fdw[w]; if(q && !mkEhEv(MKT_EVENTOS, x, true)) er.push(v(x) / q - 1); }
   const mu = er.reduce((a, c) => a + c, 0) / Math.max(1, er.length);
   const sd = Math.sqrt(er.reduce((a, c) => a + (c - mu) * (c - mu), 0) / Math.max(1, er.length - 1));
   const NIV = mkCenNivel(er); LV = NIV[cen];
   const NT = mkNotaDia(), nt = x => NT[x] || 0;
+  /* 15/12/2026 (Igor, "Pode aplicar"): de 02 a 14/12 a projecao do dia ficou 39% acima das notas que sairam
+     (R$ 211,7 mil x R$ 152,0 mil). Duas causas:
+     (1) o ritmo e de PEDIDOS e o realizado e de NOTAS - as notas sairam 86% do valor dos pedidos. CONV = notas / pedidos
+         dos ultimos 28 dias comuns (a mesma janela do ritmo) ate ontem (limites 0,60-1,05; menos de 7 dias com venda = 1). Multiplica o que se
+         projeta para o futuro; o realizado e os pedidos ja feitos sem nota ficam como estao.
+     (2) a curva de 2025 dizia que o comeco de dezembro vende 5-17% acima do dia tipico, e este ano nao vendeu. KCV =
+         pedidos dos dias comuns do mes corrente ate ontem / o que a conta (ritmo x dia da semana x curva x tendencia)
+         esperava para eles (limites 0,70-1,30; so com curva e com 5 dias ou mais no mes). Multiplica a curva. */
+  let cN = 0, cP = 0, cD = 0; for(let i = 0; i < 28; i++){ const x = mkDia(ontem, -i); if(mkEhEv(MKT_EVENTOS, x, true) || !(v(x) > 0)) continue; cN += nt(x); cP += v(x); cD++; }
+  const conv = (cD >= 7 && cP > 0) ? Math.min(1.05, Math.max(0.6, cN / cP)) : 1;
+  let kO = 0, kE = 0, kD = 0;
+  if(comCurva) for(let x = mes + '-01'; x < hoje; x = mkDia(x, 1)){ if(mkEhEv(MKT_EVENTOS, x, true)) continue;
+    const w = new Date(x + 'T12:00:00').getDay(); kO += v(x); kE += base * fdw[w] * CV.f(x) * (MKT.tend ? tend : 1); kD++; }
+  const kCv = (comCurva && kD >= 5 && kE > 0) ? Math.min(1.3, Math.max(0.7, kO / kE)) : 1; KCV = kCv;
   /* pedidos ja feitos sem nota: do dia 1 - 7 ate ontem. 03/12/2026 (Igor: "distribua entre os dias, com a media que
      demora pra cair a nota"): cada dia de pedido vai para os dias seguintes pelo atraso medido pedido -> nota
      (25/10 a 30/11, por valor): 80,5% no mesmo dia, 15% no dia seguinte, 3,5% em 2 dias, 1% em 3 dias. Pedido que ja
      tem a idade a fica com o resto da curva (k >= a); mais velho que 3 dias (atrasado fora do normal) = 1/3 hoje,
      amanha e depois. */
-  const LAG = MKT_LAG_NOTA, ini7 = mkDia(mes + '-01', -7); let pend = 0, nPend = 0; const PD = {};
+  const LAG = MKT_LAG_NOTA, ini7 = mkDia(mes + '-01', -7); let pend = 0, nPend = 0, pVelho = 0, nVelho = 0; const PD = {};
   (d.nota_dia || []).forEach(x => { if((x[1] === 'sem_nota' || x[1] === 'nao_consultado') && x[0] >= ini7 && x[0] < hoje){
-    const val = +x[3] || 0; pend += val; nPend += +x[2] || 0;
+    const val = +x[3] || 0;
     const a = Math.round((new Date(hoje + 'T12:00:00') - new Date(x[0] + 'T12:00:00')) / 86400000);
-    if(a >= LAG.length){ for(let k = 0; k < 3; k++){ const y = mkDia(hoje, k); PD[y] = (PD[y] || 0) + val / 3; } return; }
+    /* 15/12/2026 (Igor, "Pode aplicar"): mais velho que a curva de atraso (99% da nota sai em ate 3 dias) = provavel
+       cancelado; antes ia 1/3 para hoje, amanha e depois TODO DIA e repetia o pico. Agora fica fora. */
+    if(a >= LAG.length){ pVelho += val; nVelho += +x[2] || 0; return; }
+    pend += val; nPend += +x[2] || 0;
     const rest = LAG.slice(a).reduce((s2, w) => s2 + w, 0);
     for(let k = a; k < LAG.length; k++){ const y = mkDia(x[0], k); PD[y] = (PD[y] || 0) + val * LAG[k] / rest; } } });
   const fim = new Date(+ano, +mes.slice(5, 7), 0).toLocaleDateString('sv');
   const RU = (MKT.semRuptura || cen === 'otim') ? {porDia: {}, lista: [], perda: 0} : mkRupturaFull(hoje, fim, x => base > 0 ? prev(x) / base : 1, x => mkEhEv(MKT_EVENTOS, x, true));
   const dias = []; let real = 0, proj = 0;
   /* 10/12/2026: decomposicao da projecao (o olho dos cenarios explica o numero) */
-  const DC = {a: 0, sem: 0, curva: 0, ev: 0, rup: 0, evs: {}};
+  const DC = {a: 0, sem: 0, curva: 0, ev: 0, rup: 0, conv: 0, evs: {}};
   const evLista = x => MKT_EVENTOS.filter(e => !(e.curva && comCurva)).filter(e => { const j = mkEvJan(e, x.slice(0, 4)); return x >= j[0] && x <= j[1]; })
     .map(e => ({nome: e.nome, m: mkCenEv(MKT.ev[e.id] != null ? MKT.ev[e.id] : e.mult, cen)}));
   for(let x = mes + '-01'; x <= fim; x = mkDia(x, 1)){
     if(x < hoje){ dias.push({x, real: nt(x), proj: null}); real += nt(x); }
-    else { mkCenAcum(DC, x, base * LV, fdw, (comCurva ? CV.f(x) : 1) * (MKT.tend ? tend : 1), prev(x), RU.porDia[x] || 0, evLista(x));
-      const q = Math.max(0, prev(x) - (RU.porDia[x] || 0)), r = x === hoje ? nt(x) : 0, pe = PD[x] || 0;
+    else { mkCenAcum(DC, x, base * LV, fdw, (comCurva ? CV.f(x) * kCv : 1) * (MKT.tend ? tend : 1), prev(x), RU.porDia[x] || 0, evLista(x));
+      const qb = Math.max(0, prev(x) - (RU.porDia[x] || 0)), q = qb * conv, r = x === hoje ? nt(x) : 0, pe = PD[x] || 0;
+      DC.conv += q - qb;
       /* 05/12/2026 (Igor, "Pode ajustar"): HOJE = o MAIOR entre as notas ja emitidas e o esperado (pedidos do dia +
          pedidos sem nota que caem hoje), igual ao TikTok/Amazon. Somar contava 2x: a nota de hoje e quase toda de
          pedido antigo, o mesmo que ja estava em "sem nota" (sabado 05/12: 4.475 + 5.925 + 13.338 = 23.740). */
@@ -20453,11 +20472,11 @@ function mkProjCalc(cen){
       dias.push({x, real: x === hoje ? r : null, proj: r + falta, ev: [evDe(x).quem, pe ? mkR(pe) + ' de pedidos já feitos sem nota' : ''].filter(Boolean).join(' · ')}); }
   }
   const nRest = dias.filter(o => o.proj != null).length;
-  DC.ajuste = proj - (DC.a + DC.sem + DC.curva + DC.ev - DC.rup);
-  const faixa = 1.28 * sd * base * Math.sqrt(nRest);
+  DC.ajuste = proj - (DC.a + DC.sem + DC.curva + DC.ev - DC.rup + DC.conv);
+  const faixa = 1.28 * sd * base * conv * Math.sqrt(nRest);
   const mesAnt = (() => { const m = new Date(mes + '-01T12:00:00'); m.setMonth(m.getMonth() - 1); return m.toLocaleDateString('sv').slice(0, 7); })();
   let tAnt = 0; Object.keys(NT).forEach(x => { if(x.slice(0, 7) === mesAnt) tAnt += NT[x]; });
-  return {cen, niv: NIV, dc: DC, canal: 'ml', hoje, mes, base, fdw, tendRaw, tend, real, proj, total: real + proj, faixa, nRest, dias, tAnt, mesAnt, sd, pend, nPend, curva: comCurva ? CV : null, rupt: RU};
+  return {cen, niv: NIV, dc: DC, canal: 'ml', hoje, mes, base, fdw, tendRaw, tend, real, proj, total: real + proj, faixa, nRest, dias, tAnt, mesAnt, sd, pend, nPend, pVelho, nVelho, conv, kCv, curva: comCurva ? CV : null, rupt: RU};
 }
 /* quadro dos 3 cenarios (10/12/2026) - ML, TikTok, Amazon e Geral. C = {pess, real, otim}; o = {rup: tem ruptura?} */
 /* soma um dia projetado nos componentes: ritmo (a), dia da semana, curva do mes (x tendencia), eventos, ruptura */
@@ -20478,14 +20497,16 @@ function mkCenTexto(P, R, nome){
     'Vem da média dos dias comuns (sem data comemorativa) dos últimos ' + (P.J || 28) + ' dias, ' + mkR(P.base) + '/dia' +
     (P.cen === 'real' ? '.' : ', ' + (P.cen === 'pess' ? 'reduzida para a semana mais fraca' : 'aumentada para a semana mais forte') + ' do período (' + x2(lv) + ').'));
   if(Math.abs(DC.sem) >= 1) L.push('<b>Dia da semana: ' + sg(DC.sem) + '.</b> Os dias que faltam têm ' + (DC.sem >= 0 ? 'mais' : 'menos') + ' dias fortes da semana do que a média (peso de cada dia medido nas últimas 12 semanas).');
-  if(Math.abs(DC.curva) >= 1) L.push('<b>Curva do mês: ' + sg(DC.curva) + '.</b> ' + (cvMed != null ? 'No mesmo período do ano passado, os dias que faltam venderam em média ' + x2(cvMed) + ' de um dia típico do mês' + (cvMed < 1 ? ' — é aqui que entra a queda de fim de ano (passa o prazo de entrega do Natal e as compras caem).' : '.') : 'Tendência dos últimos 14 dias ligada.'));
+  if(Math.abs(DC.curva) >= 1) L.push('<b>Curva do mês: ' + sg(DC.curva) + '.</b> ' + (cvMed != null ? 'No mesmo período do ano passado, os dias que faltam venderam em média ' + x2(cvMed) + ' de um dia típico do mês' + (cvMed < 1 ? ' — é aqui que entra a queda de fim de ano (passa o prazo de entrega do Natal e as compras caem).' : '.') : 'Tendência dos últimos 14 dias ligada.') +
+    (P.kCv != null && Math.abs(P.kCv - 1) >= 0.005 ? ' A curva foi ajustada por ' + x2(P.kCv) + ': é quanto os dias deste mês já venderam em relação ao que ela previa para eles.' : ''));
   Object.keys(DC.evs || {}).forEach(k => { const e = DC.evs[k]; L.push('<b>' + mkEsc(k) + ': ' + sg(e.extra) + '.</b> ' + e.dias + ' dia(s) valendo ' + x2(e.m) + ' de um dia comum' +
     (P.cen === 'pess' ? ' (metade do extra medido: a data rende menos que no histórico)' : P.cen === 'otim' ? ' (50% a mais de extra que o medido: a data rende mais que no histórico)' : ' (multiplicador medido no histórico)') + '.'); });
   if(DC.rup >= 1){ const top = ((P.rupt || {}).lista || []).slice(0, 3).map(o => (o.sku || o.inv) + ' zera em ' + mkDD(o.zera)).join('; ');
     L.push('<b>Ruptura do Full: − ' + mkR(DC.rup) + '.</b> ' + (P.rupt.lista || []).length + ' SKU(s) acabam no Full antes do fim do mês no ritmo projetado e param de vender (' + mkEsc(top) + '). Não conta reposição.'); }
   else if(P.canal === 'ml' && P.cen === 'otim') L.push('<b>Ruptura do Full: R$ 0.</b> Este cenário supõe que a reposição do Full chega antes dos SKUs zerarem.');
+  if(Math.abs(DC.conv || 0) >= 1) L.push('<b>Pedido vira nota: ' + sg(DC.conv) + '.</b> O ritmo é medido em pedidos, mas o realizado é em notas; nos últimos 28 dias comuns as notas saíram ' + (P.conv * 100).toFixed(0).replace('.', ',') + '% do valor dos pedidos, e o futuro é projetado nessa proporção.');
   if(Math.abs(DC.ajuste) >= 1) L.push('<b>' + (P.canal === 'ml' ? 'Pedidos já feitos e nota de hoje' : 'Nota já emitida hoje') + ': ' + sg(DC.ajuste) + '.</b> ' +
-    (P.canal === 'ml' ? mkR(P.pend || 0) + ' de ' + mkN(P.nPend || 0) + ' pedidos já feitos ainda sem nota entram pelo atraso normal até a nota; o que já foi faturado hoje é descontado para não contar duas vezes.' : 'o que já tem nota hoje sai da projeção do dia para não contar duas vezes.'));
+    (P.canal === 'ml' ? mkR(P.pend || 0) + ' de ' + mkN(P.nPend || 0) + ' pedidos já feitos ainda sem nota entram pelo atraso normal até a nota; o que já foi faturado hoje é descontado para não contar duas vezes.' + (P.pVelho >= 1 ? ' Ficam fora ' + mkR(P.pVelho) + ' de ' + mkN(P.nVelho || 0) + ' pedidos com mais de 3 dias sem nota (provável cancelamento).' : '') : 'o que já tem nota hoje sai da projeção do dia para não contar duas vezes.'));
   let h = '<p style="margin:0 0 6px"><b>' + mkEsc(nome) + ' — ' + MK_CEN[P.cen].nome + ': ' + mkR(P.total) + '</b></p>' +
     '<p style="margin:0 0 6px">Já faturado: <b>' + mkR(P.real) + '</b> em notas de ' + mkNomeMes(P.mes) + (P.atrasado ? ' (as notas só vão até ' + mkDD(P.corte) + ')' : ' até hoje') + '. ' +
     'Faltam <b>' + n + ' dias</b>' + (n ? ' (' + mkDD(fut[0].x) + ' a ' + mkDD(fut[n - 1].x) + ')' : '') + ', projetados em <b>' + mkR(P.proj) + '</b>:</p>' +
@@ -20503,7 +20524,7 @@ function mkCenConfia(canal){
   return '<p style="margin:6px 0 0;color:var(--muted)"><b>Quão confiável:</b> num teste de 10/12/2026, refazendo a projeção em 8 datas de setembro a novembro, ' +
     (dia < 20 ? 'antes do dia 20 o realista do Mercado Livre errou de 56% para menos a 43% para mais em relação ao que fechou (choques que a conta não prevê, como a queda e a volta das vendas no começo de outubro); do dia 20 em diante, errou de 6% a 16%.'
               : 'do dia 20 em diante o realista do Mercado Livre errou de 6% a 16% em relação ao que fechou.') +
-    (canal === 'ml' || canal === 'geral' ? ' Atenção: o Mercado Livre projeta pelo valor dos pedidos, e desde meados de outubro as notas saem 80% a 91% desse valor — o realista do ML tende a ficar ~10% alto (correção em análise).' : '') + '</p>';
+    (canal === 'ml' || canal === 'geral' ? ' Desde 15/12/2026 o Mercado Livre projeta os pedidos já convertidos em nota (as notas saem 80% a 91% do valor dos pedidos) e com a curva do ano passado ajustada pelo que o mês já vendeu; antes disso, o realista do dia ficava ~39% alto.' : '') + '</p>';
 }
 /* olho + linha escondida com a explicacao (e botao de copiar) */
 function mkCenOlho(){ return '<button type="button" class="mgo-olho" data-cenolho="1" title="por que esta previsão" style="margin-right:8px;vertical-align:middle"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>'; }
@@ -22016,8 +22037,18 @@ function mxpCalc(D, canal, cen){
   else { const ml = (typeof mkCurvaML === 'function') ? mkCurvaML() : null; if(ml && ml.ok){ CV = ml; cvFonte = 'do Mercado Livre (o canal era pequeno demais no ano anterior)'; } }
   comCurva = !!CV;
   let LV = 1;
+  /* 15/12/2026 (Igor, "Pode aplicar na Amazon"): AJUSTE PELO MES CORRENTE, so na Amazon. De 02 a 14/12 a projecao do
+     dia deu R$ 5.194 e sairam R$ 1.954 em notas: o ritmo carregava o fim de novembro (R$ 349/dia) e dezembro vende
+     ~R$ 140/dia. KM = notas dos dias comuns do mes ate o corte / o que a conta (ritmo x dia da semana x curva x
+     tendencia) esperava para eles; limites 0,70-1,30, so com 5 dias ou mais. No TikTok o teste deu +8% e o ajuste
+     cortaria 24% do resto do mes - fica de fora. */
+  let KM = 1;
+  if(canal === 'az'){ let kO = 0, kE = 0, kD = 0;
+    for(let x = mes + '-01'; x <= corte; x = mkDia(x, 1)){ if(fora(x)) continue; const w = new Date(x + 'T12:00:00').getDay();
+      kO += v(x); kE += base * fdw[w] * (CV ? CV.f(x) : 1) * (MXP.tend[canal] ? tend : 1); kD++; }
+    if(kD >= 5 && kE > 0) KM = Math.min(1.3, Math.max(0.7, kO / kE)); }
   const evC = x => { let f = 1; evs.forEach(e => { if(e.curva && comCurva) return; const j = mkEvJan(e, x.slice(0, 4)); if(x >= j[0] && x <= j[1]) f *= mkCenEv(mult(e), cen); }); return f; };
-  const prev = x => { const w = new Date(x + 'T12:00:00').getDay(); return base * LV * fdw[w] * evC(x) * (CV ? CV.f(x) : 1) * (MXP.tend[canal] ? tend : 1); };
+  const prev = x => { const w = new Date(x + 'T12:00:00').getDay(); return base * LV * fdw[w] * evC(x) * (CV ? CV.f(x) : 1) * KM * (MXP.tend[canal] ? tend : 1); };
   const er = []; for(let i = 0; i < J; i++){ const x = mkDia(corte, -i), w = new Date(x + 'T12:00:00').getDay(), q = base * fdw[w]; if(q && !fora(x)) er.push(v(x) / q - 1); }
   const mu = er.reduce((a, c) => a + c, 0) / Math.max(1, er.length);
   const sd = Math.sqrt(er.reduce((a, c) => a + (c - mu) * (c - mu), 0) / Math.max(1, er.length - 1));
@@ -22026,7 +22057,7 @@ function mxpCalc(D, canal, cen){
   const dias = []; let real = 0, proj = 0;
   const DC = {a: 0, sem: 0, curva: 0, ev: 0, rup: 0, evs: {}};   /* 10/12/2026: decomposicao (olho dos cenarios) */
   const evLista = x => evs.filter(e => !(e.curva && comCurva)).filter(e => { const j = mkEvJan(e, x.slice(0, 4)); return x >= j[0] && x <= j[1]; }).map(e => ({nome: e.nome, m: mkCenEv(mult(e), cen)}));
-  const acum = x => mkCenAcum(DC, x, base * LV, fdw, (CV ? CV.f(x) : 1) * (MXP.tend[canal] ? tend : 1), prev(x), 0, evLista(x));
+  const acum = x => mkCenAcum(DC, x, base * LV, fdw, (CV ? CV.f(x) : 1) * KM * (MXP.tend[canal] ? tend : 1), prev(x), 0, evLista(x));
   for(let x = mes + '-01'; x <= fim; x = mkDia(x, 1)){
     if(x > corte) acum(x);
     if(x <= corte){ dias.push({x, real: v(x), proj: null}); real += v(x); }
@@ -22037,10 +22068,10 @@ function mxpCalc(D, canal, cen){
   }
   const nRest = dias.filter(o => o.proj != null).length;
   DC.ajuste = proj - (DC.a + DC.sem + DC.curva + DC.ev - DC.rup);
-  const faixa = 1.28 * sd * base * Math.sqrt(nRest);
+  const faixa = 1.28 * sd * base * KM * Math.sqrt(nRest);
   const mesAnt = (() => { const m = new Date(mes + '-01T12:00:00'); m.setMonth(m.getMonth() - 1); return m.toLocaleDateString('sv').slice(0, 7); })();
   let tAnt = 0; Object.keys(D).forEach(x => { if(x.slice(0, 7) === mesAnt) tAnt += v(x); });
-  return {cen, niv: NIV, dc: DC, canal, hoje, curva: CV, cvFonte, J, mes, base, fdw, tendRaw, tend, real, proj, total: real + proj, faixa, nRest, dias, tAnt, mesAnt, corte, atrasado: ult < ontem, evs, mult};
+  return {cen, niv: NIV, dc: DC, canal, hoje, curva: CV, cvFonte, J, mes, base, fdw, tendRaw, tend, real, proj, total: real + proj, faixa, nRest, dias, tAnt, mesAnt, corte, atrasado: ult < ontem, evs, mult, kCv: KM};
 }
 /* botao do cartao (vai na linha de KPIs da Visao geral) */
 function mxpBotao(attr, aberto, cor){
