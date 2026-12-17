@@ -20398,10 +20398,29 @@ function mkCenNivel(er){
   const r = v => (1 + v) / (1 + mu);
   return {pess: Math.min(1, Math.max(0.6, r(q(0.2)))), real: 1, otim: Math.max(1, Math.min(1.6, r(q(0.8)))), medido: true};
 }
+/* 17/12/2026 (Igor, "Pode aplicar" no backtest de 01/10 a 16/12): a curva do mesmo mes do ano anterior PIORAVA o ML -
+   erro do dia 54% com ela, 37% sem; fechamento de out 38% -> 27%, nov 20% -> 7%. Fica desligada no ML (o Natal volta a
+   entrar como data comemorativa). mkCurvaML continua existindo: o TikTok usa quando o proprio ano anterior e pequeno. */
+const MK_CURVA_ML = false;
+/* HOJE PELA HORA (17/12/2026, mesmo backtest): pedidos de hoje ate a hora do arquivo / parte do dia que costuma ter
+   saido ate essa hora (MKT.d.hora = pedidos por dia da semana x hora dos ultimos 90 dias). Erro do total do dia:
+   37% pela media, 26% as 10h, 15% as 14h, 9% as 18h. Peso da hora = parte do dia ja passada / 0,40 (as 10h ~ metade,
+   a partir de ~14h so a hora); menos de 5% do dia (madrugada) = so a conta de sempre. */
+function mkHojeHora(hoje){
+  const d = MKT.d, H = d.hora || [], g = d.gerado_em ? new Date(d.gerado_em) : null; if(!g || !H.length) return null;
+  const sp = new Date(g.toLocaleString('en-US', {timeZone: 'America/Sao_Paulo'}));
+  if(sp.toLocaleDateString('sv') !== hoje) return null;
+  const dw = sp.getDay() || 7, h = sp.getHours(), mi = sp.getMinutes();
+  let tot = 0, ate = 0; H.forEach(x => { if(+x[0] !== dw) return; const v = +x[3] || 0; tot += v; if(+x[1] < h) ate += v; else if(+x[1] === h) ate += v * mi / 60; });
+  const s = tot > 0 ? ate / tot : 0, o = (d.T[hoje] || {}).preco || (d.T[hoje] || {}).rec || 0;
+  if(s < 0.05) return null;
+  return {s, o, est: o / s, w: Math.min(1, s / 0.4), hora: sp.toTimeString().slice(0, 5)};
+}
 function mkProjCalc(cen){
   cen = MK_CEN[cen] ? cen : 'real';
   const d = MKT.d, hoje = mkHoje(), ontem = mkDia(hoje, -1), ano = hoje.slice(0, 4), mes = hoje.slice(0, 7);
-  const CV = mkCurvaML(), comCurva = !!(CV && CV.ok);
+  const CV = MK_CURVA_ML ? mkCurvaML() : null, comCurva = !!(CV && CV.ok);
+  const HH = mkHojeHora(hoje);
   const evDe = x => { let f = 1, quem = null; MKT_EVENTOS.forEach(e => { if(e.curva && comCurva) return; const m = MKT.ev[e.id] != null ? MKT.ev[e.id] : e.mult;
     const j = mkEvJan(e, x.slice(0, 4)); if(x >= j[0] && x <= j[1]){ f *= m; quem = e.nome; } }); return {f, quem}; };
   const ped = x => (d.T[x] || {}).preco || (d.T[x] || {}).rec || 0;          /* pedidos do dia (valor pago) */
@@ -20462,21 +20481,22 @@ function mkProjCalc(cen){
   for(let x = mes + '-01'; x <= fim; x = mkDia(x, 1)){
     if(x < hoje){ dias.push({x, real: nt(x), proj: null}); real += nt(x); }
     else { mkCenAcum(DC, x, base * LV, fdw, (comCurva ? CV.f(x) * kCv : 1) * (MKT.tend ? tend : 1), prev(x), RU.porDia[x] || 0, evLista(x));
-      const qb = Math.max(0, prev(x) - (RU.porDia[x] || 0)), q = qb * conv, r = x === hoje ? nt(x) : 0, pe = PD[x] || 0;
+      const pv = (x === hoje && HH) ? HH.w * HH.est + (1 - HH.w) * prev(x) : prev(x);
+      const qb = Math.max(0, pv - (RU.porDia[x] || 0)), q = qb * conv, r = x === hoje ? nt(x) : 0, pe = PD[x] || 0;
       DC.conv += q - qb;
       /* 05/12/2026 (Igor, "Pode ajustar"): HOJE = o MAIOR entre as notas ja emitidas e o esperado (pedidos do dia +
          pedidos sem nota que caem hoje), igual ao TikTok/Amazon. Somar contava 2x: a nota de hoje e quase toda de
          pedido antigo, o mesmo que ja estava em "sem nota" (sabado 05/12: 4.475 + 5.925 + 13.338 = 23.740). */
       const esp = q + pe, falta = Math.max(0, esp - r);
       real += r; proj += falta;
-      dias.push({x, real: x === hoje ? r : null, proj: r + falta, ev: [evDe(x).quem, pe ? mkR(pe) + ' de pedidos já feitos sem nota' : ''].filter(Boolean).join(' · ')}); }
+      dias.push({x, real: x === hoje ? r : null, proj: r + falta, ev: [evDe(x).quem, (x === hoje && HH) ? mkR(HH.o) + ' em pedidos até ' + HH.hora + ' (' + Math.round(HH.s * 100) + '% do dia costuma sair até essa hora)' : '', pe ? mkR(pe) + ' de pedidos já feitos sem nota' : ''].filter(Boolean).join(' · ')}); }
   }
   const nRest = dias.filter(o => o.proj != null).length;
   DC.ajuste = proj - (DC.a + DC.sem + DC.curva + DC.ev - DC.rup + DC.conv);
   const faixa = 1.28 * sd * base * conv * Math.sqrt(nRest);
   const mesAnt = (() => { const m = new Date(mes + '-01T12:00:00'); m.setMonth(m.getMonth() - 1); return m.toLocaleDateString('sv').slice(0, 7); })();
   let tAnt = 0; Object.keys(NT).forEach(x => { if(x.slice(0, 7) === mesAnt) tAnt += NT[x]; });
-  return {cen, niv: NIV, dc: DC, canal: 'ml', hoje, mes, base, fdw, tendRaw, tend, real, proj, total: real + proj, faixa, nRest, dias, tAnt, mesAnt, sd, pend, nPend, pVelho, nVelho, conv, kCv, curva: comCurva ? CV : null, rupt: RU};
+  return {cen, niv: NIV, dc: DC, canal: 'ml', hoje, mes, base, fdw, tendRaw, tend, real, proj, total: real + proj, faixa, nRest, dias, tAnt, mesAnt, sd, pend, nPend, pVelho, nVelho, conv, kCv, curva: comCurva ? CV : null, rupt: RU, hh: HH};
 }
 /* quadro dos 3 cenarios (10/12/2026) - ML, TikTok, Amazon e Geral. C = {pess, real, otim}; o = {rup: tem ruptura?} */
 /* soma um dia projetado nos componentes: ritmo (a), dia da semana, curva do mes (x tendencia), eventos, ruptura */
@@ -20579,7 +20599,7 @@ function mkRupturaCard(P){
 }
 /* linha "Curva do mes" das premissas (03/12/2026): fator medio dos dias que faltam, do menor ao maior */
 function mkCurvaLinha(P, fonte){
-  if(!P.curva) return '<tr><td>Curva do mês (ano anterior)</td><td>sem dado do ano anterior</td><td style="text-align:left">vale só o ritmo + dia da semana + datas</td></tr>';
+  if(!P.curva) return '<tr><td>Curva do mês (ano anterior)</td><td>' + (MK_CURVA_ML ? 'sem dado do ano anterior' : 'desligada no ML (17/12/2026: no teste de out–dez ela piorava a projeção)') + '</td><td style="text-align:left">vale só o ritmo + dia da semana + datas</td></tr>';
   const fs = P.dias.filter(o => o.proj != null).map(o => P.curva.f(o.x)); if(!fs.length) return '';
   const md = fs.reduce((a, c) => a + c, 0) / fs.length, mn = Math.min.apply(null, fs), mx = Math.max.apply(null, fs);
   const f2 = v => '×' + v.toFixed(2).replace('.', ',');
@@ -22016,6 +22036,27 @@ function mxpUltGeral(hoje){
   try{ if(typeof MKT === 'object' && MKT.d) (MKT.d.erp_dia || []).forEach(x => { if(x[1] === 'omie' && x[0] <= hoje && x[0] > u && +x[3]) u = x[0]; }); }catch(e){}
   return u;
 }
+/* HOJE PELA HORA NO TIKTOK (17/12/2026, Igor "Pode mexer"; backtest out-dez: erro do total do dia 67% pela media,
+   49% as 10h, 38% as 14h, 21% as 18h). Mesma conta do ML (mkHojeHora): pedidos validos da API ate a ultima
+   sincronizacao (ped_sync) / parte do dia que costuma sair ate essa hora (hora = dia da semana x hora, 90 dias),
+   vezes a conversao pedido -> nota dos ultimos 14 dias (notas - devolucoes / pedidos).
+   Peso = parte do dia / 0,40; menos de 5% do dia ou sincronizacao de outro dia = so a conta de sempre. */
+function mxpHojeHora(canal, hoje, v){
+  if(canal !== 'tt' || typeof TTK !== 'object' || !TTK.d) return null;
+  const X = TTK.d, H = X.hora || [], g = X.ped_sync ? new Date(X.ped_sync) : null; if(!g || !H.length) return null;
+  const sp = new Date(g.toLocaleString('en-US', {timeZone: 'America/Sao_Paulo'}));
+  if(sp.toLocaleDateString('sv') !== hoje) return null;
+  const dw = sp.getDay() || 7, h = sp.getHours(), mi = sp.getMinutes();
+  let tot = 0, ate = 0; H.forEach(x => { if(+x[0] !== dw) return; const q = +x[3] || 0; tot += q; if(+x[1] < h) ate += q; else if(+x[1] === h) ate += q * mi / 60; });
+  const s = tot > 0 ? ate / tot : 0; if(s < 0.05) return null;
+  const PD = {}; (X.ped_dia || []).forEach(x => PD[x[0]] = +x[2] || 0);
+  /* conversao em 14 dias (nao 28): a nota do OMIE (desde 01/12) sai ~1,6x o valor pago no pedido da API - o pagamento
+     do comprador (provavel: o desconto bancado pelo TikTok fica fora do pedido - nao conferido); na era Bling era ~1,0. Limites 0,60-2,00. */
+  let cN = 0, cP = 0, cD = 0; for(let i = 1; i <= 14; i++){ const y = mkDia(hoje, -i); if(!(PD[y] > 0)) continue; cN += v(y); cP += PD[y]; cD++; }
+  const conv = (cD >= 7 && cP > 0) ? Math.min(2, Math.max(0.6, cN / cP)) : 1;
+  const o = PD[hoje] || 0;
+  return {s, o, est: o / s, conv, w: Math.min(1, s / 0.4), hora: sp.toTimeString().slice(0, 5)};
+}
 function mxpCalc(D, canal, cen){
   cen = (typeof MK_CEN === 'object' && MK_CEN[cen]) ? cen : 'real';   /* 10/12/2026: cenarios (ver mkCenNivel) */
   const hoje = mkHoje(), ontem = mkDia(hoje, -1), ano = hoje.slice(0, 4), mes = hoje.slice(0, 7);
@@ -22073,8 +22114,9 @@ function mxpCalc(D, canal, cen){
     if(x > corte) acum(x);
     if(x <= corte){ dias.push({x, real: v(x), proj: null}); real += v(x); }
     else if(x === hoje){   /* 03/12/2026: o que ja tem nota hoje e realizado (igual a Meta); projeta so o que falta do dia */
-      const r = v(x), q = prev(x); real += r; proj += Math.max(0, q - r);
-      dias.push({x, real: r || null, proj: Math.max(q, r), ev: evDe(x).quem}); }
+      const HH = mxpHojeHora(canal, hoje, v), q = HH ? HH.w * HH.est * HH.conv + (1 - HH.w) * prev(x) : prev(x);
+      real += v(x); proj += Math.max(0, q - v(x));
+      dias.push({x, real: v(x) || null, proj: Math.max(q, v(x)), ev: [evDe(x).quem, HH ? mkR(HH.o) + ' em pedidos até ' + HH.hora + ' (' + Math.round(HH.s * 100) + '% do dia costuma sair até essa hora)' : ''].filter(Boolean).join(' · ')}); }
     else { const q = prev(x); dias.push({x, real: x <= hoje && v(x) ? v(x) : null, proj: q, ev: evDe(x).quem}); proj += q; }
   }
   const nRest = dias.filter(o => o.proj != null).length;
@@ -23581,6 +23623,23 @@ function mgCenCard(CG, CP, CO, P){
     lin('pess', CP.P) + lin('real', P) + lin('otim', CO.P) + '</tbody></table></div>' +
     '<div class="mk-note">Pessimista = semana fraca de cada canal e datas comemorativas rendendo metade do extra; otimista = semana forte, datas rendendo 50% a mais de extra e, no ML, sem ruptura do Full. Clique no olho de cada cenário para ver o porquê de cada canal, em texto, pronto para copiar e reportar. Na tabela por canal, o número pequeno embaixo do fechamento é pessimista a otimista.</div>');
 }
+function mgDicaDia(x, pega){
+  const L = [], tot = X => MKG_IDS.reduce((a, c2) => { const o = (X[c2].dias.find(y => y.x === x) || {}); return a + (o.proj != null ? o.proj : (o.real || 0)); }, 0);
+  const futuro = MKG_IDS.some(c2 => pega(x, c2).proj != null);
+  if(futuro){
+    if(MKG.cen) L.push('Otimista (total do dia): ' + mkR(tot(MKG.cen.otim)));
+    L.push('Realista (total do dia): ' + mkR(tot(MKG.proj)));
+    if(MKG.cen) L.push('Pessimista (total do dia): ' + mkR(tot(MKG.cen.pess)));
+  } else L.push('Realizado (total do dia): ' + mkR(MKG_IDS.reduce((a, c2) => a + (pega(x, c2).real || 0), 0)));
+  L.push('────────────────────────');
+  const hoje = mkHoje();
+  MKG_IDS.forEach(c2 => { const o = pega(x, c2), r = o.real || 0;
+    if(o.proj != null){ if(!(o.proj > 0) && !r) return;            /* canal sem nada no dia nao entra */
+      L.push(MKG_NOME[c2] + ' · projeção do dia: ' + mkR(o.proj));
+      if(x <= hoje) L.push(MKG_NOME[c2] + ' · realizado: ' + mkR(r)); }   /* dia futuro: ainda nao tem realizado */
+    else L.push(MKG_NOME[c2] + ' · realizado: ' + mkR(r)); });
+  return L;
+}
 function mgGrafico(){
   const c = document.getElementById('mgGProj'), P = MKG.proj; if(!c || !P || typeof Chart === 'undefined') return;
   const dias = P.ml.dias.map(o => o.x), pega = (x, c2) => (P[c2].dias.find(o => o.x === x) || {});
@@ -23593,8 +23652,10 @@ function mgGrafico(){
     ds.push({type: 'line', label: 'Pessimista (total do dia)', data: soma(MKG.cen.pess), borderColor: '#D9534F', borderDash: [5, 4], borderWidth: 2, pointRadius: 0, fill: false, stack: 'pess', order: -1}); }
   MKG.chart = new Chart(c, {type: 'bar', data: {labels: dias.map(mkDD), datasets: ds},
     options: Object.assign({maintainAspectRatio: false, plugins: {legend: {position: 'bottom', labels: {boxWidth: 12, font: {size: 11}}},
-      tooltip: {mode: 'index', filter: k => k.raw > 0, callbacks: {label: k => k.dataset.label + ': ' + mkR(k.raw),
-        footer: ks => 'Total do dia (realista): ' + mkR(ks.filter(k => k.dataset.type !== 'line').reduce((a, k) => a + (k.raw || 0), 0))}}},
+      /* 17/12/2026 (Igor): quadro organizado - cenarios em cima (otimista, realista, pessimista), um traco e depois
+         cada canal com a projecao do dia e o realizado. Dia que ja passou: so o realizado. */
+      tooltip: {mode: 'index', displayColors: false, filter: k => k.datasetIndex === 0, bodySpacing: 3,
+        callbacks: {label: k => mgDicaDia(dias[k.dataIndex], pega)}}},
       scales: {x: {stacked: true}, y: {stacked: true, ticks: {callback: v => mkR(v)}}}},
       typeof mkDiaClique === 'function' ? mkDiaClique(dias, x => { const xr = dias.filter(y => MKG_IDS.some(c2 => (pega(y, c2).real || 0) > 0)); if(xr.indexOf(x) >= 0) mkDiaAbrir('geral', x, {xs: xr}); }) : {})});
 }
