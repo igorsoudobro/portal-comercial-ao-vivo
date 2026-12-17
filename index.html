@@ -21973,7 +21973,7 @@ function ttGraficos(p){
   const c = document.getElementById('ttGDia'); if(!c) return;
   /* 04/12/2026: faturado = notas; vendido = pedidos de venda da API (preco cheio - desconto da Dobro - desconto do TikTok = pago) */
   const V = {}; ((TTK.d.api || {}).ped || []).forEach(x => { if(x[1] === 'V') V[x[0]] = (V[x[0]] || 0) + (+x[4] || 0) - (+x[5] || 0) - (+x[6] || 0); });
-  const xs = [], ys = [], vd = []; for(let x = p.ini; x <= p.fim; x = mkDia(x, 1)){ xs.push(x); ys.push((TTK.d.D[x] || {}).lv || 0); vd.push(V[x] || 0); }
+  const xs = [], ys = [], vd = []; for(let x = p.ini; x <= p.fim; x = mkDia(x, 1)){ xs.push(x); { const o = TTK.d.D[x] || {}; ys.push((o.lv || 0) - (o.vd || 0)); }   /* 17/12/2026 (Igor): dia = notas - devolucoes do dia, igual ao relatorio do OMIE */ vd.push(V[x] || 0); }
   MKV.draw.tt = () => { const cc = document.getElementById('ttGDia'); if(cc) TTK.charts.dia = mkVendChart(cc, xs, ys, vd, {fat: '#111', claro: 'rgba(254,44,85,.35)', linha: '#FE2C55', onDia: x => mkDiaAbrir('tt', x, {xs, ys, vd})}); };
   MKV.draw.tt();
 }
@@ -22008,13 +22008,24 @@ function mxpMedeEvento(D, e, ano){
   const mult = Math.round((tw / nw) / (tm / nm) * 100) / 100, dif = Math.round((mult - 1) * 100);
   return {mult, fonte: py + ': ' + mkEvTxt(e, py) + ' venderam ' + Math.abs(dif) + '% ' + (dif >= 0 ? 'acima' : 'abaixo') + ' dos dias comuns do mês no canal'};
 }
+function mxpUltGeral(hoje){
+  let u = '';
+  const ve = D => { if(!D) return; Object.keys(D).forEach(x => { if(x <= hoje && x > u && ((D[x] || {}).lv || 0) !== 0) u = x; }); };
+  try{ if(typeof TTK === 'object' && TTK.d) ve(TTK.d.D); }catch(e){}
+  try{ if(typeof AMZ === 'object' && AMZ.d) ve(AMZ.d.D); }catch(e){}
+  try{ if(typeof MKT === 'object' && MKT.d) (MKT.d.erp_dia || []).forEach(x => { if(x[1] === 'omie' && x[0] <= hoje && x[0] > u && +x[3]) u = x[0]; }); }catch(e){}
+  return u;
+}
 function mxpCalc(D, canal, cen){
   cen = (typeof MK_CEN === 'object' && MK_CEN[cen]) ? cen : 'real';   /* 10/12/2026: cenarios (ver mkCenNivel) */
   const hoje = mkHoje(), ontem = mkDia(hoje, -1), ano = hoje.slice(0, 4), mes = hoje.slice(0, 7);
-  const v = x => (D[x] || {}).lv || 0;
+  const v = x => ((D[x] || {}).lv || 0) - ((D[x] || {}).vd || 0);   /* 17/12/2026 (Igor): realizado = notas - devolucoes */
   const com = Object.keys(D).filter(x => x <= hoje && v(x) !== 0).sort();
+  /* 17/12/2026 (Igor: "se o dia ja passou, nao e pra ter projecao, deixa realizado 0 se nao teve venda"):
+     todo dia ate ONTEM e realizado (zero se nao houve nota), em todos os canais - como no Mercado Livre.
+     So hoje e os dias seguintes sao projetados. */
   const ult = com.length ? com[com.length - 1] : ontem;
-  const corte = ult < ontem ? ult : ontem;          /* ultimo dia "fechado" com nota */
+  const corte = ontem;
   const evs = MXP_EVENTOS.map(e => Object.assign({}, e, mxpMedeEvento(D, e, +ano)));
   const mult = e => { const k = canal + '_' + e.id; return MXP.ev[k] != null ? MXP.ev[k] : e.mult; };
   let comCurva = false;   /* decidido depois da base - ver CURVA abaixo */
@@ -22071,7 +22082,7 @@ function mxpCalc(D, canal, cen){
   const faixa = 1.28 * sd * base * KM * Math.sqrt(nRest);
   const mesAnt = (() => { const m = new Date(mes + '-01T12:00:00'); m.setMonth(m.getMonth() - 1); return m.toLocaleDateString('sv').slice(0, 7); })();
   let tAnt = 0; Object.keys(D).forEach(x => { if(x.slice(0, 7) === mesAnt) tAnt += v(x); });
-  return {cen, niv: NIV, dc: DC, canal, hoje, curva: CV, cvFonte, J, mes, base, fdw, tendRaw, tend, real, proj, total: real + proj, faixa, nRest, dias, tAnt, mesAnt, corte, atrasado: ult < ontem, evs, mult, kCv: KM};
+  return {cen, niv: NIV, dc: DC, canal, hoje, curva: CV, cvFonte, J, mes, base, fdw, tendRaw, tend, real, proj, total: real + proj, faixa, nRest, dias, tAnt, mesAnt, corte, atrasado: false, evs, mult, kCv: KM};
 }
 /* botao do cartao (vai na linha de KPIs da Visao geral) */
 function mxpBotao(attr, aberto, cor){
@@ -22475,7 +22486,7 @@ function azGraficos(p){
   const c = document.getElementById('azGDia'); if(!c) return;
   /* 04/12/2026: faturado = notas; vendido = pedidos da API (total do pedido, FBA + DBA) */
   const V = {}; ((AMZ.d.api || {}).ped || []).forEach(x => V[x[0]] = (V[x[0]] || 0) + (+x[3] || 0));
-  const xs = [], ys = [], vd = []; for(let x = p.ini; x <= p.fim; x = mkDia(x, 1)){ xs.push(x); ys.push((AMZ.d.D[x] || {}).lv || 0); vd.push(V[x] || 0); }
+  const xs = [], ys = [], vd = []; for(let x = p.ini; x <= p.fim; x = mkDia(x, 1)){ xs.push(x); { const o = AMZ.d.D[x] || {}; ys.push((o.lv || 0) - (o.vd || 0)); }   /* 17/12/2026 (Igor): dia = notas - devolucoes do dia, igual ao relatorio do OMIE */ vd.push(V[x] || 0); }
   MKV.draw.az = () => { const cc = document.getElementById('azGDia'); if(cc) AMZ.charts.dia = mkVendChart(cc, xs, ys, vd, {fat: '#232F3E', claro: 'rgba(255,153,0,.4)', linha: '#FF9900', onDia: x => mkDiaAbrir('az', x, {xs, ys, vd})}); };
   MKV.draw.az();
 }
@@ -22688,7 +22699,7 @@ function ceGraficos(p){
   if(typeof Chart === 'undefined' || !CEN.d || !p) return;
   if(CEN.proj && typeof mxpGrafico === 'function'){ const g = mxpGrafico('ce', 'ceGProj', CEN_ESCURO, 'rgba(227,6,19,.35)'); if(g) CEN.charts.proj = g; }
   const c = document.getElementById('ceGDia'); if(!c) return;
-  const xs = [], ys = [], mm = []; for(let x = p.ini; x <= p.fim; x = mkDia(x, 1)){ xs.push(x); ys.push((CEN.d.D[x] || {}).lv || 0); }
+  const xs = [], ys = [], mm = []; for(let x = p.ini; x <= p.fim; x = mkDia(x, 1)){ xs.push(x); { const o = CEN.d.D[x] || {}; ys.push((o.lv || 0) - (o.vd || 0)); }   /* 17/12/2026: notas - devolucoes do dia */ }
   ys.forEach((v, i) => { let s = 0, n = 0; for(let j = Math.max(0, i - 6); j <= i; j++){ s += ys[j]; n++; } mm.push(s / n); });
   CEN.charts.dia = new Chart(c, {type: 'bar', data: {labels: xs.map(mkDD), datasets: [
     {type: 'line', label: 'Média 7 dias', data: mm, borderColor: CEN_COR, backgroundColor: CEN_COR, pointRadius: 0, tension: .3, borderWidth: 2},
@@ -22921,7 +22932,7 @@ function spGraficos(p){
   if(typeof Chart === 'undefined' || !SHP.d || !p) return;
   if(SHP.proj && typeof mxpGrafico === 'function'){ const g = mxpGrafico('sp', 'spGProj', SHP_ESCURO, 'rgba(238,77,45,.35)'); if(g) SHP.charts.proj = g; }
   const c = document.getElementById('spGDia'); if(!c) return;
-  const xs = [], ys = [], mm = []; for(let x = p.ini; x <= p.fim; x = mkDia(x, 1)){ xs.push(x); ys.push((SHP.d.D[x] || {}).lv || 0); }
+  const xs = [], ys = [], mm = []; for(let x = p.ini; x <= p.fim; x = mkDia(x, 1)){ xs.push(x); { const o = SHP.d.D[x] || {}; ys.push((o.lv || 0) - (o.vd || 0)); }   /* 17/12/2026: notas - devolucoes do dia */ }
   ys.forEach((v, i) => { let s = 0, n = 0; for(let j = Math.max(0, i - 6); j <= i; j++){ s += ys[j]; n++; } mm.push(s / n); });
   SHP.charts.dia = new Chart(c, {type: 'bar', data: {labels: xs.map(mkDD), datasets: [
     {type: 'line', label: 'Média 7 dias', data: mm, borderColor: SHP_COR, backgroundColor: SHP_COR, pointRadius: 0, tension: .3, borderWidth: 2},
@@ -23101,9 +23112,10 @@ function mgDesenhar(){
 /* META DE MARKETPLACE (30/11/2026, Igor): uma meta so para os 3 canais, gravada na Premissas > Metas
    (meta_bloco "Marketplace"; nao entra no Comercial). Realizado = FATURAMENTO DAS NOTAS do mes do
    fim do periodo, do dia 1 ate o fim do periodo: ML = notas do OMIE (antes de 22/10, Bling) pela data
-   da nota; TikTok e Amazon = valor das notas (antes das devolucoes). Mesma conta do e-mail. */
+   da nota; TikTok, Amazon, Centauro e Shopee = notas - devolucoes (17/12/2026, Igor). */
 function mgMetaReal(ini, fim){
-  const ml = mkErp(ini, fim).T.vnf || 0, tt = ttTot(ini, fim).lv || 0, az = azTot(ini, fim).lv || 0, ce = mgCeOk() ? (ceTot(ini, fim).lv || 0) : 0, sp = mgSpOk() ? (spTot(ini, fim).lv || 0) : 0;
+  const ml = mkErp(ini, fim).T.vnf || 0, liq = t => (t.lv || 0) - (t.vd || 0),   /* 17/12/2026 (Igor): realizado = notas emitidas - devolucoes */
+    tt = liq(ttTot(ini, fim)), az = liq(azTot(ini, fim)), ce = mgCeOk() ? liq(ceTot(ini, fim)) : 0, sp = mgSpOk() ? liq(spTot(ini, fim)) : 0;
   return {ml, tt, az, ce, sp, tot: ml + tt + az + ce + sp};
 }
 function mgMetaCard(p){
